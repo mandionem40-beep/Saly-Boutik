@@ -9,6 +9,7 @@ import { useAsync } from "@/lib/use-async";
 import { RANGE_OPTIONS, rangeBounds } from "@/lib/analytics-stats";
 import { getMyStats } from "@/lib/server-fns";
 import { cn } from "@/lib/utils";
+import StatsLock from "@/components/merchant/StatsLock";
 
 const SOCIAL_TARGETS = ["instagram", "facebook", "tiktok", "snapchat", "youtube", "linkedin", "telegram"];
 
@@ -26,6 +27,8 @@ export default function HomeSummary() {
 
   const targetCount = (key) => stats?.byTarget?.find((t) => t.key === key)?.count || 0;
   const socials = SOCIAL_TARGETS.reduce((total, key) => total + targetCount(key), 0);
+
+  if (data?.locked) return <StatsLock />;
 
   return (
     <div className="space-y-4">

@@ -8,6 +8,7 @@ import EmptyState from "@/components/admin/EmptyState";
 import { useAsync } from "@/lib/use-async";
 import { RANGE_OPTIONS, rangeBounds } from "@/lib/analytics-stats";
 import { getBusinessStats, getMerchantStats, getMyStats } from "@/lib/server-fns";
+import StatsLock from "@/components/merchant/StatsLock";
 import { cn } from "@/lib/utils";
 
 const inputClass = "min-h-9 rounded-lg border border-[#E5E7EB] bg-white px-2 text-[12px] font-medium text-[#111] outline-none";
@@ -30,8 +31,11 @@ export default function BusinessStats({ businessId, token, mode = "admin" }) {
   }, [businessId, range, customFrom, customTo, mode, token]);
 
   const stats = data?.stats;
+  const locked = data?.locked === true;
   const chartData = useMemo(() => (stats?.byDay || []).slice(-31), [stats]);
   const maxTarget = stats?.byTarget?.[0]?.count || 1;
+
+  if (locked) return <StatsLock linkable={mode === "space"} />;
 
   return (
     <div className="space-y-4">

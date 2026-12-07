@@ -31,6 +31,7 @@ export default function PlanOverview({ plan, validity, subscription, order, prod
     Number(plan?.max_stories) > 0 ? `${plan.max_stories} stories` : "Stories non incluses",
     plan?.catalog_enabled ? "Catalogue complet" : "Catalogue simplifié",
     plan?.custom_theme ? "Couleurs personnalisées" : "Thème standard",
+    plan?.stats_enabled ? "Statistiques complètes" : "Statistiques : forfait Premium",
   ];
 
   return (

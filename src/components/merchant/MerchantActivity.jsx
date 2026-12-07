@@ -12,6 +12,8 @@ export default function MerchantActivity() {
     return fetchStats({ data: { from: from.toISOString(), to: to.toISOString() } });
   }, []);
 
+  if (data?.locked) return null;
+
   return (
     <div>
       <p className="mb-2 font-display text-[13px] font-bold text-[#111]">Activité de ma boutique</p>

@@ -4,7 +4,7 @@
 const MAX_INPUT_BYTES = 12 * 1024 * 1024;
 const IMAGE_EXT = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp|tiff?)$/i;
 
-export async function compressImage(file, { max = 1600, quality = 0.86 } = {}) {
+export async function compressImage(file, { max = 1200, quality = 0.8 } = {}) {
   if (!file) throw new Error("Aucune photo sélectionnée.");
   const type = String(file.type || "").toLowerCase();
   if (!type.startsWith("image/") && !IMAGE_EXT.test(file.name || "")) {

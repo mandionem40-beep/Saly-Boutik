@@ -6,7 +6,7 @@ import { optimizedImage } from "@/lib/image-url";
 import { computeStats } from "@/lib/analytics-stats";
 import { requireUser } from "@/lib/auth-middleware";
 import { merchantSessionBusiness } from "@/lib/merchant-token.server";
-import { activeStories, expireStories, planForBusiness, subscriptionState } from "@/lib/plan-limits.server";
+import { activeStories, expireStories, planForBusiness, statsEnabledFor, subscriptionState } from "@/lib/plan-limits.server";
 import { allowsContentType, allowsPromoBadges, galleryLimit, planValidity } from "@/lib/plan-limits";
 import { activityFor } from "@/lib/activity-config";
 import { currencyCode } from "@/lib/currencies";
@@ -155,7 +155,7 @@ export const resolveQrCode = createServerFn({ method: "GET" })
       last_scan_at: new Date().toISOString(),
     });
 
-    await base44.asServiceRole.entities.AnalyticsEvent.create({
+    if (await statsEnabledFor(base44, business)) await base44.asServiceRole.entities.AnalyticsEvent.create({
       business_id: business.id,
       qr_code_id: qr.id,
       event_type: "scan",
@@ -184,6 +184,8 @@ export const trackEvent = createServerFn({ method: "POST" })
     const base44 = context.getBase44();
     const business = await base44.asServiceRole.entities.Business.get(data.businessId).catch(() => null);
     if (!business || business.status !== "PUBLISHED") return { ok: false };
+    // Statistiques réservées au forfait Premium : rien n'est stocké sinon.
+    if (!(await statsEnabledFor(base44, business))) return { ok: true, skipped: true };
 
     // Une visite n'est comptée qu'une fois par session (30 minutes glissantes).
     if (data.eventType === "page_view" && data.sessionKey) {
@@ -390,6 +392,7 @@ export const getMerchantStats = createServerFn({ method: "POST" })
     const base44 = context.getBase44();
     const business = await resolveMerchantBusiness(base44, data.businessId, data.token);
     if (!business) return null;
+    if (!(await planForBusiness(base44, business)).stats_enabled) return { locked: true, business: { id: business.id, name: business.name, slug: business.slug, status: business.status }, stats: null, recent: [] };
     return statsFor(base44, business, data.from, data.to);
   });
 
@@ -557,6 +560,7 @@ export const getMySpace = createServerFn({ method: "POST" })
         locked: plan.locked === true,
         pending_plan: plan.pending_plan || "",
         expired_plan: plan.expired_plan || "",
+        stats_enabled: plan.stats_enabled === true,
         billing: plan.billing || null,
       },
       order: order
@@ -581,6 +585,7 @@ export const getMyStats = createServerFn({ method: "POST" })
     const base44 = context.getBase44();
     const business = await myBusiness(base44, context.user);
     if (!business) return null;
+    if (!(await planForBusiness(base44, business)).stats_enabled) return { locked: true, business: { id: business.id, name: business.name, slug: business.slug, status: business.status }, stats: null, recent: [] };
 
     const events = rows(await base44.asServiceRole.entities.AnalyticsEvent.filter({ business_id: business.id }, { sort: "-created_date", limit: 2000 }));
 

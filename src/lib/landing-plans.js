@@ -36,7 +36,7 @@ export function landingPlans(offers = []) {
       featured: false,
       slug: "",
       cta: "Créer ma boutique gratuitement",
-      limits: { products: free.max_products, gallery: free.max_gallery, categories: false, badges: false },
+      limits: { products: free.max_products, gallery: free.max_gallery, categories: false, badges: false, stats: false },
     },
   ];
 
@@ -55,6 +55,7 @@ export function landingPlans(offers = []) {
         gallery: limits.max_gallery,
         categories: limits.max_categories > 0,
         badges: limits.promo_badges === true,
+        stats: limits.stats_enabled === true,
       },
     });
   });

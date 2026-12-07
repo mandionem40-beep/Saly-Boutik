@@ -46,8 +46,9 @@ export const DEFAULT_PLAN = {
   name: "Saly Boutik",
   max_products: 4,
   max_categories: 0,
-  max_gallery: 5,
+  max_gallery: 2,
   promo_badges: false,
+  stats_enabled: false,
   content_types: ["product", "dish", "rental", "vehicle", "service", "portfolio"],
   max_promotions: 0,
   max_links: 12,
@@ -70,12 +71,20 @@ export const DEFAULT_PLAN = {
  * serveur. Un forfait reconnu par son nom ou son identifiant applique
  * exactement ces limites, quelles que soient les valeurs de l'offre.
  */
+// Les statistiques (visites, scans, clics) sont réservées au forfait le plus
+// élevé : elles ne sont même pas enregistrées pour les autres, ce qui ménage
+// l'espace de la base. Photos et produits sont plafonnés pour le stockage.
 export const PLAN_TIERS = {
-  free: { max_products: 4, max_gallery: 5, categories: false, promo_badges: false },
-  starter: { max_products: 20, max_gallery: 8, categories: true, promo_badges: true },
-  business: { max_products: 60, max_gallery: 10, categories: true, promo_badges: true },
-  premium: { max_products: 200, max_gallery: 15, categories: true, promo_badges: true },
+  free: { max_products: 4, max_gallery: 2, categories: false, promo_badges: false, stats: false },
+  starter: { max_products: 10, max_gallery: 3, categories: true, promo_badges: true, stats: false },
+  business: { max_products: 30, max_gallery: 4, categories: true, promo_badges: true, stats: false },
+  premium: { max_products: 150, max_gallery: 5, categories: true, promo_badges: true, stats: true },
 };
+
+/** Le forfait donne-t-il accès aux statistiques ? */
+export function allowsStats(plan) {
+  return plan?.stats_enabled === true;
+}
 
 const TIER_PATTERNS = [
   ["premium", /(premium|elite|illimit)/i],
@@ -109,7 +118,14 @@ const list = (value, fallback) => (Array.isArray(value) && value.length ? value 
 /** Normalise un forfait (issu de la base) en limites exploitables partout. */
 export function planLimits(offer, orderName = "") {
   if (!offer) {
-    return { ...DEFAULT_PLAN, name: orderName || DEFAULT_PLAN.name, offer_id: "", tier: "free", promo_badges: false };
+    return {
+      ...DEFAULT_PLAN,
+      name: orderName || DEFAULT_PLAN.name,
+      offer_id: "",
+      tier: "free",
+      promo_badges: false,
+      stats_enabled: false,
+    };
   }
   const base = {
     name: orderName || offer.name || DEFAULT_PLAN.name,
@@ -138,7 +154,7 @@ export function planLimits(offer, orderName = "") {
 
   const tier = planTier(offer, orderName);
   const limits = PLAN_TIERS[tier];
-  if (!limits) return { ...base, tier: "", promo_badges: true };
+  if (!limits) return { ...base, tier: "", promo_badges: true, stats_enabled: offer.stats_enabled === true };
 
   return {
     ...base,
@@ -147,6 +163,7 @@ export function planLimits(offer, orderName = "") {
     max_gallery: limits.max_gallery,
     max_categories: limits.categories ? num(offer.max_categories, 5) : 0,
     promo_badges: limits.promo_badges,
+    stats_enabled: limits.stats,
   };
 }
 

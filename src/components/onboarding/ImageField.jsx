@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * Champ image de l'assistant : photo depuis la galerie ou l'appareil,
  * compression automatique puis envoi. Les visuels de vitrine sont publics.
  */
-export default function ImageField({ label, hint, value, onChange, ratio = "aspect-square", max = 1400 }) {
+export default function ImageField({ label, hint, value, onChange, ratio = "aspect-square", max = 1200 }) {
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -22,7 +22,7 @@ export default function ImageField({ label, hint, value, onChange, ratio = "aspe
     setError("");
     setBusy(true);
     try {
-      const { dataUrl, name } = await compressImage(file, { max, quality: 0.82 });
+      const { dataUrl, name } = await compressImage(file, { max, quality: 0.8 });
       const bytes = await (await fetch(dataUrl)).blob();
       const upload = new File([bytes], name, { type: "image/jpeg" });
       const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: upload });

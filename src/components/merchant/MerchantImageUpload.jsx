@@ -17,7 +17,7 @@ export default function MerchantImageUpload({
   onChange,
   label = "Image",
   aspect = "h-24",
-  max = 1400,
+  max = 1200,
 }) {
   const [uploading, setUploading] = useState(false);
   const upload = useServerFn(uploadMerchantPhoto);
@@ -26,7 +26,7 @@ export default function MerchantImageUpload({
     if (!file) return;
     setUploading(true);
     try {
-      const { dataUrl, name } = await compressImage(file, { max, quality: 0.82 });
+      const { dataUrl, name } = await compressImage(file, { max, quality: 0.8 });
       const { url } = await upload({ data: { businessId, token, filename: name, dataUrl } });
       onChange(url);
       toast.success("Image importée");

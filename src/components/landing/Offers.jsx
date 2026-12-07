@@ -19,7 +19,7 @@ const COMPARISON = [
   { label: "Ensuite, chaque mois", value: (p) => (p.price > 0 ? formatFcfa(p.monthly) : "—") },
   { label: "Panier", value: () => yes },
   { label: "Commande WhatsApp", value: () => yes },
-  { label: "Statistiques", value: () => yes },
+  { label: "Statistiques", value: (p) => (p.limits.stats ? yes : "Non") },
   { label: "Contact WhatsApp, appel, localisation", value: () => yes },
 ];
 

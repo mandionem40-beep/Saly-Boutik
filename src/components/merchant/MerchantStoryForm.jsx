@@ -50,7 +50,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
     try {
       let payload = file;
       if (kind === "image") {
-        const prepared = await compressImage(file, { max: 1600, quality: 0.85 });
+        const prepared = await compressImage(file, { max: 1280, quality: 0.8 });
         const bytes = Uint8Array.from(atob(prepared.dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
         payload = new File([bytes], prepared.name, { type: "image/jpeg" });
       }

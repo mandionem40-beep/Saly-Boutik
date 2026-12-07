@@ -156,3 +156,21 @@ export async function storiesSectionActive(business) {
   const entry = sections.find((s) => s.key === "stories");
   return entry ? entry.active !== false : true;
 }
+
+// Statistiques : réservées au forfait qui les inclut (Premium) et à une période
+// payée en cours. Lecture légère (offre gardée 5 minutes en mémoire) car elle
+// est faite à chaque visite d'une vitrine.
+const offerCache = new Map();
+
+export async function statsEnabledFor(base44, business) {
+  const until = business?.plan_paid_until ? new Date(business.plan_paid_until).getTime() : 0;
+  if (!business?.plan_offer_id || !until || until < Date.now()) return false;
+  const id = business.plan_offer_id;
+  const cached = offerCache.get(id);
+  let offer = cached && cached.expires > Date.now() ? cached.offer : undefined;
+  if (offer === undefined) {
+    offer = await base44.asServiceRole.entities.Offer.get(id).catch(() => null);
+    offerCache.set(id, { offer, expires: Date.now() + 5 * 60 * 1000 });
+  }
+  return planLimits(offer).stats_enabled === true;
+}
