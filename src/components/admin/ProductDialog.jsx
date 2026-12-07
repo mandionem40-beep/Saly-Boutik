@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, X } from "lucide-react";
+import { Layers, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,6 +8,8 @@ import { activityFor } from "@/lib/activity-config";
 import { compressImage } from "@/lib/image-compress";
 import { uploadErrorMessage } from "@/lib/upload-error";
 import { cn } from "@/lib/utils";
+import VariantsEditor from "@/components/merchant/variants/VariantsEditor";
+import { normalizeOptions, syncCombinations } from "@/lib/variants";
 
 const inputClass =
   "min-h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-base outline-none focus:border-[#E5242A] sm:text-[13px]";
@@ -37,16 +39,18 @@ export default function ProductDialog({ business, product, categories = [], next
     is_promotion: Boolean(product?.is_promotion),
     is_featured: Boolean(product?.is_featured),
     is_hidden: Boolean(product?.is_hidden),
+    variant_options: product?.variant_options || [],
+    variant_combinations: product?.variant_combinations || [],
+    customization: product?.customization || { enabled: false, label: "Personnalisation", required: false },
   });
+  const [variantsOpen, setVariantsOpen] = useState(Boolean(product?.variants_enabled && product?.variant_options?.length));
 
   const set = (key) => (value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const addGalleryImage = async (file) => {
     try {
       const prepared = await compressImage(file);
-      const bytes = Uint8Array.from(atob(prepared.dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
-      const optimized = new File([bytes], prepared.name, { type: "image/jpeg" });
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: optimized });
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: prepared.file });
       setForm((prev) => ({ ...prev, images: [...prev.images, file_url] }));
     } catch (err) {
       toast.error(uploadErrorMessage(err));
@@ -76,6 +80,16 @@ export default function ProductDialog({ business, product, categories = [], next
         is_promotion: form.is_promotion,
         is_featured: form.is_featured,
         is_hidden: form.is_hidden,
+      };
+      // Variantes : options nettoyées et combinaisons recalculées.
+      const options = variantsOpen ? normalizeOptions(form.variant_options) : [];
+      payload.variant_options = options;
+      payload.variants_enabled = options.length > 0;
+      payload.variant_combinations = options.length ? syncCombinations(options, form.variant_combinations) : [];
+      payload.customization = {
+        enabled: form.customization?.enabled === true,
+        label: String(form.customization?.label || "Personnalisation").slice(0, 60),
+        required: form.customization?.required === true,
       };
 
       if (editing) {
@@ -203,6 +217,26 @@ export default function ProductDialog({ business, product, categories = [], next
                 {flag.label}
               </label>
             ))}
+          </div>
+
+          <div className="rounded-lg border border-[#E5E7EB] p-2.5">
+            <label className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-[#111]">
+              <span className="flex items-center gap-1.5">
+                <Layers className="h-4 w-4 text-[#E5242A]" /> Variantes (tailles, couleurs, pointures…)
+              </span>
+              <input type="checkbox" checked={variantsOpen} onChange={(e) => setVariantsOpen(e.target.checked)} className="h-4 w-4 accent-[#E5242A]" />
+            </label>
+            {variantsOpen ? (
+              <div className="mt-2">
+                <VariantsEditor
+                  value={{ options: form.variant_options || [], combinations: form.variant_combinations || [], customization: form.customization }}
+                  onChange={(next) =>
+                    setForm((prev) => ({ ...prev, variant_options: next.options, variant_combinations: next.combinations, customization: next.customization }))
+                  }
+                  context={{ name: form.name, category: form.category, description: form.description, image: form.image || form.images[0] || "", activity: activityFor(business).key || "" }}
+                />
+              </div>
+            ) : null}
           </div>
 
           <div>

@@ -40,7 +40,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
     const file = event.target.files?.[0];
     if (!file) return;
     const sizeMb = Math.round((file.size / (1024 * 1024)) * 10) / 10;
-    const limit = kind === "video" ? plan.max_story_video_mb : plan.max_image_mb;
+    const limit = kind === "video" ? plan.max_story_video_mb : 0;
     if (limit > 0 && sizeMb > limit) {
       setError(`Fichier trop volumineux : ${limit} Mo maximum pour votre forfait.`);
       return;
@@ -50,9 +50,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
     try {
       let payload = file;
       if (kind === "image") {
-        const prepared = await compressImage(file, { max: 1280, quality: 0.8 });
-        const bytes = Uint8Array.from(atob(prepared.dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
-        payload = new File([bytes], prepared.name, { type: "image/jpeg" });
+        payload = (await compressImage(file, { max: 1600, quality: 0.82 })).file;
       }
       const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: payload });
       setForm((f) => ({
@@ -164,7 +162,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
               )}
             </div>
             <p className="mt-1 text-[10.5px] text-muted-foreground">
-              Image {plan.max_image_mb} Mo max
+              Image : tous formats
               {plan.allow_videos ? ` · Vidéo ${plan.max_story_video_mb} Mo max` : " · Vidéos non incluses dans votre forfait"}
             </p>
           </div>

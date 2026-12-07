@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { monthFolder, storeFile } from "@/lib/cloudinary.server";
+import { cloudinaryConfig, monthFolder, storeFile, uploadTicket } from "@/lib/cloudinary.server";
 import { z } from "zod";
 import { pageDataFromBusiness } from "@/lib/business-page";
 import { absoluteUrl } from "@/lib/whatsapp-order";
@@ -1257,13 +1257,27 @@ export const deleteMerchantPromotion = createServerFn({ method: "POST" })
 
 // Envoi d'une photo déjà compressée par le navigateur. L'envoi passe par le
 // serveur, après vérification du lien ou de la session.
+// Ticket d'envoi direct vers Cloudinary (images lourdes, tous formats) pour un
+// commerçant connecté ou muni de son lien d'accès.
+export const getMerchantUploadTicket = createServerFn({ method: "POST" })
+  .validator(z.object({ businessId: z.string().trim().max(60).optional(), token: z.string().trim().max(80).nullish() }))
+  .handler(async ({ data, context }) => {
+    rateLimit("upload-ticket", { limit: 60, windowMs: 60_000 });
+    const base44 = context.getBase44();
+    const business = await resolveMerchantBusiness(base44, data.businessId, data.token);
+    if (!business) throw Object.assign(new Error("Lien d'accès invalide ou expiré."), { status: 403 });
+    const config = await cloudinaryConfig(base44).catch(() => null);
+    if (!config?.enabled) return { provider: "supabase" };
+    return uploadTicket(config, { folder: monthFolder(`boutiques/${business.id}`) });
+  });
+
 export const uploadMerchantPhoto = createServerFn({ method: "POST" })
   .validator(
     z.object({
       businessId: z.string().trim().max(60).optional(),
       token: z.string().trim().max(80).nullish(),
       filename: z.string().trim().max(80).optional(),
-      dataUrl: z.string().min(64).max(9000000),
+      dataUrl: z.string().min(64).max(12000000),
     })
   )
   .handler(async ({ data, context }) => {
@@ -1272,19 +1286,21 @@ export const uploadMerchantPhoto = createServerFn({ method: "POST" })
     const business = await resolveMerchantBusiness(base44, data.businessId, data.token);
     if (!business) throw Object.assign(new Error("Lien d'accès invalide ou expiré."), { status: 403 });
 
-    const match = /^data:(image\/(?:jpeg|jpg|png|webp|gif|heic|heif|avif));base64,([A-Za-z0-9+/=]+)$/.exec(data.dataUrl);
+    // Toute image est acceptée (Cloudinary convertit à l'affichage).
+    const match = /^data:(image\/[a-z0-9.+-]+|application\/octet-stream);base64,([A-Za-z0-9+/=]+)$/i.exec(data.dataUrl);
     if (!match) throw Object.assign(new Error("Format d'image non pris en charge."), { status: 400 });
 
-    const plan = await planOfBusiness(base44, business);
     const bytes = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
-    if (bytes.length > plan.max_image_mb * 1024 * 1024) {
-      throw Object.assign(new Error(`Photo trop lourde (maximum ${plan.max_image_mb} Mo).`), { status: 400 });
+    if (bytes.length > 25 * 1024 * 1024) {
+      throw Object.assign(new Error("Image trop lourde (25 Mo maximum)."), { status: 400 });
     }
 
+    const mime = match[1].toLowerCase();
     const ext =
-      { "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic", "image/heif": "heif", "image/avif": "avif" }[match[1]] || "jpg";
-    const name = `${(data.filename || "photo").replace(/[^a-z0-9-]/gi, "").slice(0, 40) || "photo"}.${ext}`;
-    const file = new File([bytes], name, { type: match[1] });
+      { "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic", "image/heif": "heif", "image/avif": "avif", "image/svg+xml": "svg", "image/bmp": "bmp", "image/tiff": "tiff", "image/x-icon": "ico", "image/vnd.microsoft.icon": "ico" }[mime] ||
+      ((data.filename || "").match(/\.([a-z0-9]{2,5})$/i)?.[1] || "jpg").toLowerCase();
+    const name = `${(data.filename || "photo").replace(/\.[^.]+$/, "").replace(/[^a-z0-9-]/gi, "").slice(0, 40) || "photo"}.${ext}`;
+    const file = new File([bytes], name, { type: mime === "application/octet-stream" ? "image/" + ext : mime });
     let file_url = "";
     try {
       file_url = await storeFile(base44, file, { folder: monthFolder(`boutiques/${business.id}`) });

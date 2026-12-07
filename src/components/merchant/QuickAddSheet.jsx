@@ -4,8 +4,8 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Image } from "@/components/ui/image";
-import { saveMerchantProduct, uploadMerchantPhoto } from "@/lib/server-fns";
-import { compressImage } from "@/lib/image-compress";
+import { getMerchantUploadTicket, saveMerchantProduct, uploadMerchantPhoto } from "@/lib/server-fns";
+import { uploadMerchantImage } from "@/lib/upload-image";
 import PhotoGalleryField from "./PhotoGalleryField";
 import VariantsEditor from "./variants/VariantsEditor";
 import { PRICE_UNITS } from "@/lib/activity-config";
@@ -58,6 +58,7 @@ export default function QuickAddSheet({
 }) {
   const save = useServerFn(saveMerchantProduct);
   const upload = useServerFn(uploadMerchantPhoto);
+  const ticket = useServerFn(getMerchantUploadTicket);
   const editing = Boolean(product?.id);
 
   const [mode, setMode] = useState(initialMode);
@@ -121,9 +122,7 @@ export default function QuickAddSheet({
     });
 
   const uploadFile = async (file) => {
-    const { dataUrl, name } = await compressImage(file);
-    const { url } = await upload({ data: { businessId, token, filename: name, dataUrl } });
-    return url;
+    return uploadMerchantImage(file, { businessId, token, getTicket: ticket, serverUpload: upload });
   };
 
   const addFiles = async (files, target = "single") => {
@@ -482,7 +481,8 @@ export default function QuickAddSheet({
               </div>
             )}
 
-            {(!activity?.item_type || ["product", "dish"].includes(activity.item_type)) && (
+            {(
+
               <div className="rounded-xl border border-[#E5E7EB] p-2.5">
                 <label className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-[#111]">
                   <span className="flex items-center gap-1.5">

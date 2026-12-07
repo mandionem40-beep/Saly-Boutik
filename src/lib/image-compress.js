@@ -1,35 +1,71 @@
 // Préparation côté navigateur : orientation EXIF corrigée, redimensionnement
-// sans étirement, réencodage JPEG universel (JPG, PNG, WebP, HEIC/HEIF, AVIF,
-// GIF, BMP…). Le fichier envoyé est toujours lisible par tous les navigateurs.
-const MAX_INPUT_BYTES = 12 * 1024 * 1024;
-const IMAGE_EXT = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp|tiff?)$/i;
+// sans étirement. Les photos deviennent des JPEG légers ; les images avec
+// transparence (PNG, WebP, GIF, SVG, logos…) gardent leur fond transparent (WebP).
+// Si le navigateur ne sait pas lire le format (HEIC sur Android, TIFF…), le
+// fichier d'origine est envoyé tel quel : Cloudinary le convertit à l'affichage.
+const MAX_INPUT_BYTES = 80 * 1024 * 1024;
+const IMAGE_EXT = /\.(jpe?g|jfif|jpe|png|webp|heic|heif|avif|gif|bmp|tiff?|svg|ico)$/i;
+const ALPHA = /(png|webp|gif|svg|avif|icon)/i;
 
-export async function compressImage(file, { max = 1200, quality = 0.8 } = {}) {
-  if (!file) throw new Error("Aucune photo sélectionnée.");
-  const type = String(file.type || "").toLowerCase();
-  if (!type.startsWith("image/") && !IMAGE_EXT.test(file.name || "")) {
-    throw new Error("Choisissez une photo (JPG, PNG, WebP, HEIC…).");
-  }
-  if (file.size > MAX_INPUT_BYTES) {
-    throw new Error("Photo trop lourde (12 Mo maximum).");
-  }
+export function isImageFile(file) {
+  const type = String(file?.type || "").toLowerCase();
+  return type.startsWith("image/") || IMAGE_EXT.test(file?.name || "");
+}
 
-  const source = await decode(file);
-  const scale = Math.min(1, max / Math.max(source.width || 1, source.height || 1));
-  const width = Math.max(1, Math.round(source.width * scale));
-  const height = Math.max(1, Math.round(source.height * scale));
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Photo illisible"));
+    reader.readAsDataURL(file);
+  });
+}
+
+export function dataUrlToFile(dataUrl, name) {
+  const [head, body] = String(dataUrl).split(",");
+  const type = (/data:([^;]+)/.exec(head) || [])[1] || "application/octet-stream";
+  const bytes = Uint8Array.from(atob(body || ""), (c) => c.charCodeAt(0));
+  return new File([bytes], name, { type });
+}
+
+export async function compressImage(file, { max = 1600, quality = 0.82 } = {}) {
+  if (!file) throw new Error("Aucune image sélectionnée.");
+  if (!isImageFile(file)) throw new Error("Choisissez une image (JPG, PNG, WebP, HEIC, SVG…).");
+  if (file.size > MAX_INPUT_BYTES) throw new Error("Image trop lourde (80 Mo maximum).");
+  const base = (file.name || "image").replace(/\.[^.]+$/, "").slice(0, 60) || "image";
+
+  let source;
+  try {
+    source = await decode(file);
+  } catch {
+    // Format que le navigateur ne sait pas lire : envoi de l'original.
+    const dataUrl = await readAsDataUrl(file);
+    return { dataUrl, file, raw: true, name: file.name || base, type: file.type || "", width: 0, height: 0 };
+  }
+  const w0 = source.width || source.naturalWidth || 1;
+  const h0 = source.height || source.naturalHeight || 1;
+  const scale = Math.min(1, max / Math.max(w0, h0));
+  const width = Math.max(1, Math.round(w0 * scale));
+  const height = Math.max(1, Math.round(h0 * scale));
+  const alpha = ALPHA.test(file.type || "") || /\.(png|webp|gif|svg|ico)$/i.test(file.name || "");
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, width, height);
+  if (!alpha) {
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, width, height);
+  }
   ctx.drawImage(source, 0, 0, width, height);
   if (source.close) source.close();
 
-  const dataUrl = canvas.toDataURL("image/jpeg", quality);
-  return { dataUrl, width, height, name: (file.name || "photo").replace(/\.[^.]+$/, "").slice(0, 60) + ".jpg" };
+  let dataUrl = alpha ? canvas.toDataURL("image/webp", quality) : canvas.toDataURL("image/jpeg", quality);
+  // Certains navigateurs n'encodent pas le WebP : PNG à la place.
+  if (alpha && !dataUrl.startsWith("data:image/webp")) dataUrl = canvas.toDataURL("image/png");
+  const ext = dataUrl.startsWith("data:image/webp") ? "webp" : dataUrl.startsWith("data:image/png") ? "png" : "jpg";
+  const name = `${base}.${ext}`;
+  return { dataUrl, file: dataUrlToFile(dataUrl, name), raw: false, name, type: `image/${ext === "jpg" ? "jpeg" : ext}`, width, height };
 }
 
 /** Décodage tolérant : bitmap natif (EXIF appliqué), puis <img>, puis nouveau essai. */
@@ -46,11 +82,7 @@ async function decode(file) {
       /* on tente via <img> */
     }
   }
-  try {
-    return await decodeWithImage(file);
-  } catch {
-    throw new Error("Cette photo n'a pas pu être lue. Sur iPhone : Réglages › Appareil photo › Formats › « Le plus compatible », puis réessayez.");
-  }
+  return decodeWithImage(file);
 }
 
 function decodeWithImage(file) {

@@ -9,7 +9,7 @@ import { decryptCredentials } from "@/lib/payment-vault.server";
 
 export const CLOUDINARY_RECORD = "CLOUDINARY";
 export const CLOUDINARY_FOLDER = "saly-boutik";
-export const ALLOWED_FORMATS = "jpg,jpeg,png,webp,gif,heic,heif,avif,mp4,mov,webm,m4v";
+export const ALLOWED_FORMATS = "jpg,jpeg,jpe,jfif,png,webp,gif,heic,heif,avif,bmp,tif,tiff,svg,ico,mp4,mov,webm,m4v";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 

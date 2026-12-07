@@ -47,7 +47,7 @@ export default function AdminProfileDialog({ open, onOpenChange }) {
     setUploading(true);
     try {
       const ready = await compressImage(file, { max: 400, quality: 0.85 });
-      const { file_url } = await base44.integrations.Core.UploadFile({ file: ready });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file: ready.file });
       setAvatar(file_url);
     } catch (err) {
       toast.error(err?.message || "Photo impossible à envoyer.");

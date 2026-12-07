@@ -15,9 +15,7 @@ export default function ImageUpload({ value, onChange, label = "Image", aspect =
     try {
       // Toute photo est convertie en JPEG optimisé avant l'envoi.
       const prepared = await compressImage(file);
-      const bytes = Uint8Array.from(atob(prepared.dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
-      const optimized = new File([bytes], prepared.name, { type: "image/jpeg" });
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: optimized });
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: prepared.file });
       onChange(file_url);
       toast.success("Image importée");
     } catch (err) {

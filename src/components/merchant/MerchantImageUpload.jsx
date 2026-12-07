@@ -3,8 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Image } from "@/components/ui/image";
-import { compressImage } from "@/lib/image-compress";
-import { uploadMerchantPhoto } from "@/lib/server-fns";
+import { getMerchantUploadTicket, uploadMerchantPhoto } from "@/lib/server-fns";
+import { uploadMerchantImage } from "@/lib/upload-image";
 
 /**
  * Import d'image pour l'espace commerçant. L'envoi passe par le serveur
@@ -21,13 +21,13 @@ export default function MerchantImageUpload({
 }) {
   const [uploading, setUploading] = useState(false);
   const upload = useServerFn(uploadMerchantPhoto);
+  const ticket = useServerFn(getMerchantUploadTicket);
 
   const send = async (file) => {
     if (!file) return;
     setUploading(true);
     try {
-      const { dataUrl, name } = await compressImage(file, { max, quality: 0.8 });
-      const { url } = await upload({ data: { businessId, token, filename: name, dataUrl } });
+      const url = await uploadMerchantImage(file, { businessId, token, max: Math.max(max, 1600), getTicket: ticket, serverUpload: upload });
       onChange(url);
       toast.success("Image importée");
     } catch (err) {

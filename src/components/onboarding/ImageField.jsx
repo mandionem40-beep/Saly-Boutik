@@ -22,10 +22,8 @@ export default function ImageField({ label, hint, value, onChange, ratio = "aspe
     setError("");
     setBusy(true);
     try {
-      const { dataUrl, name } = await compressImage(file, { max, quality: 0.8 });
-      const bytes = await (await fetch(dataUrl)).blob();
-      const upload = new File([bytes], name, { type: "image/jpeg" });
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: upload });
+      const prepared = await compressImage(file, { max: Math.max(max, 1600), quality: 0.82 });
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: prepared.file });
       onChange(file_url);
     } catch (err) {
       setError(uploadErrorMessage(err));
