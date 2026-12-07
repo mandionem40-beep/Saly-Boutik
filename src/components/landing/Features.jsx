@@ -35,12 +35,12 @@ const FEATURES = [
   {
     icon: BadgePercent,
     title: "Promotions",
-    text: "Badges Promo et prix promotionnels sur les produits, avec les forfaits Business et Premium.",
+    text: "Badges Promo et prix promotionnels sur les produits, à partir du forfait Starter.",
   },
   {
     icon: Tags,
     title: "Catégories",
-    text: "Un catalogue organisé par catégories avec les forfaits Business et Premium.",
+    text: "Un catalogue organisé par catégories, à partir du forfait Starter.",
   },
   {
     icon: Sparkles,

@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: "Combien de produits puis-je ajouter ?",
-    a: "4 produits avec le forfait Gratuit, 20 en Starter, 60 en Business et 200 en Premium.",
+    a: "4 produits avec le forfait Gratuit, 10 en Starter, 30 en Business et 150 en Premium.",
   },
   {
     q: "Combien de photos puis-je ajouter par produit ?",
