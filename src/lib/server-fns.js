@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { monthFolder, storeFile } from "@/lib/cloudinary.server";
 import { z } from "zod";
 import { pageDataFromBusiness } from "@/lib/business-page";
 import { absoluteUrl } from "@/lib/whatsapp-order";
@@ -1286,7 +1287,7 @@ export const uploadMerchantPhoto = createServerFn({ method: "POST" })
     const file = new File([bytes], name, { type: match[1] });
     let file_url = "";
     try {
-      ({ file_url } = await base44.asServiceRole.integrations.Core.UploadPublicFile({ file }));
+      file_url = await storeFile(base44, file, { folder: monthFolder(`boutiques/${business.id}`) });
     } catch (error) {
       if (error?.status === 402 || /limit of integrations/i.test(String(error?.message || ""))) {
         throw Object.assign(new Error("Le stockage des photos est momentanément indisponible. Réessayez plus tard ou contactez Saly Boutik."), {

@@ -1,5 +1,6 @@
 import * as React from "react"
 import { ResponsiveImage } from "./responsive-image"
+import { cloudinarySrcSet, cloudinaryUrl, isCloudinary } from "@/lib/image-url"
 import {
   getOriginalImageUrl,
   IMAGE_LOAD_MODE,
@@ -61,6 +62,21 @@ const Image = React.forwardRef(
 
     if (!src) {
       return <img ref={ref} src={FALLBACK_IMAGE_URL} {...imageProps} data-empty-image />
+    }
+
+    // Cloudinary : plusieurs largeurs, le navigateur choisit la plus adaptée.
+    if (isCloudinary(src) && mode !== IMAGE_LOAD_MODE.FALLBACK) {
+      const { sizes, ...rest } = imageProps
+      return (
+        <img
+          ref={ref}
+          src={cloudinaryUrl(src, { width: 1080 })}
+          srcSet={cloudinarySrcSet(src)}
+          sizes={sizes || "(max-width: 640px) 100vw, 50vw"}
+          {...rest}
+          onError={() => setLoadState({ src, mode: IMAGE_LOAD_MODE.FALLBACK })}
+        />
+      )
     }
 
     const parsed = mode === IMAGE_LOAD_MODE.OPTIMIZED ? parsedSource : null

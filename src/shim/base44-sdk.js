@@ -334,9 +334,39 @@ function safeName(name) {
     .slice(-80);
 }
 
+// Envoi direct chez Cloudinary avec un ticket signé par le serveur (compte
+// connecté, navigateur uniquement). Renvoie null si Cloudinary n'est pas actif.
+async function uploadViaCloudinary(db, file) {
+  if (!isBrowser) return null;
+  try {
+    const { data } = await db.auth.getSession();
+    const token = data?.session?.access_token;
+    if (!token) return null;
+    const res = await fetch("/api/media/ticket", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) return null;
+    const ticket = await res.json();
+    if (ticket?.provider !== "cloudinary" || !ticket.url) return null;
+    const form = new FormData();
+    Object.entries(ticket.fields || {}).forEach(([key, value]) => form.append(key, String(value)));
+    form.append("file", file);
+    const sent = await fetch(ticket.url, { method: "POST", body: form });
+    const body = await sent.json().catch(() => ({}));
+    if (!sent.ok || !body?.secure_url) {
+      console.warn("[cloudinary] envoi refusé, repli sur Supabase :", body?.error?.message || sent.status);
+      return null;
+    }
+    return body.secure_url;
+  } catch (error) {
+    console.warn("[cloudinary] indisponible, repli sur Supabase :", error?.message);
+    return null;
+  }
+}
+
 function integrations(getDb) {
   const upload = async ({ file }) => {
     if (!file) throw sdkError("Aucun fichier", 400);
+    const viaCloudinary = await uploadViaCloudinary(getDb(), file);
+    if (viaCloudinary) return { file_url: viaCloudinary };
     const path = `${new Date().toISOString().slice(0, 7)}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName(file.name)}`;
     const { error } = await getDb()
       .storage.from(BUCKET)

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/admin/PageHeader";
 import PaymentProvidersPanel from "@/components/admin/payments/PaymentProvidersPanel";
+import MediaStoragePanel from "@/components/admin/MediaStoragePanel";
 import { useAsync, rowsOf } from "@/lib/use-async";
 
 export const Route = createFileRoute("/_authed/admin/parametres")({
@@ -87,7 +88,7 @@ function SettingsPage() {
     <>
       <PageHeader
         title="Paramètres"
-        description="Coordonnées officielles, paiement et contenu des supports imprimés."
+        description="Coordonnées officielles, images, paiement et contenu des supports imprimés."
         actions={
           <button
             type="button"
@@ -118,6 +119,7 @@ function SettingsPage() {
         </div>
 
         <div className="space-y-4">
+          <MediaStoragePanel />
           <PaymentProvidersPanel />
 
           <div className={cardCls}>
