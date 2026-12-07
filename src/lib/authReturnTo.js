@@ -1,5 +1,5 @@
 // Post-auth destination, shared by the auth pages. Security-sensitive: keep the check in one place.
-const AUTH_PAGES = new Set(["/login", "/register", "/forgot-password", "/reset-password"]);
+const AUTH_PAGES = new Set(["/login", "/register", "/forgot-password", "/reset-password", "/apres-connexion"]);
 
 export function safeReturnTo(search) {
   if (typeof window === "undefined") return "/";
