@@ -1,0 +1,55 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { getPublicProduct } from "@/lib/server-fns";
+import { absoluteUrl, productPhotoUrl } from "@/lib/whatsapp-order";
+import { formatMoney } from "@/lib/currencies";
+import ProductDetailView from "@/components/public/ProductDetailView";
+
+export const Route = createFileRoute("/b/$slug_/p/$productId")({
+  loader: async ({ params }) => {
+    const data = await getPublicProduct({ data: { slug: params.slug, productId: params.productId } });
+    if (!data) throw notFound();
+    return data;
+  },
+  head: ({ loaderData }) => {
+    const b = loaderData?.business;
+    const p = loaderData?.product;
+    if (!b || !p) return { meta: [{ title: "Produit — Saly Boutik" }] };
+
+    const origin = b.origin || "";
+    const url = absoluteUrl(`/b/${b.slug}/p/${p.id}`, origin);
+    const photo = productPhotoUrl(b, p);
+    const title = `${p.name} — ${b.name}`;
+    const price = p.on_quote || !Number.isFinite(Number(p.price)) ? "" : formatMoney(p.price, b.currency);
+    const stock = p.stock_status === "out_of_stock" ? "Rupture de stock" : "Disponible";
+    const description = [price, stock, p.description].filter(Boolean).join(" · ").slice(0, 200);
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
+        ...(photo
+          ? [
+              { property: "og:image", content: photo },
+              { property: "og:image:alt", content: p.name },
+              { property: "og:image:secure_url", content: photo },
+            ]
+          : []),
+        { name: "twitter:card", content: photo ? "summary_large_image" : "summary" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        ...(photo ? [{ name: "twitter:image", content: photo }] : []),
+      ],
+      links: url ? [{ rel: "canonical", href: url }] : [],
+    };
+  },
+  component: PublicProductPage,
+});
+
+function PublicProductPage() {
+  const data = Route.useLoaderData();
+  return <ProductDetailView data={data} />;
+}

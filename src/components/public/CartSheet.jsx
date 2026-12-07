@@ -1,0 +1,237 @@
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { AlertTriangle, CheckCircle2, Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Image } from "@/components/ui/image";
+import { formatMoney } from "@/lib/currencies";
+import { buildOrderMessage, lineKey, whatsappOrderHref } from "@/lib/cart";
+import { verifyCart } from "@/lib/server-fns";
+import PlatformIcon from "./PlatformIcon";
+
+const detailsText = (details) =>
+  (details || [])
+    .filter((detail) => detail && detail.value)
+    .map((detail) => `${detail.label} : ${detail.value}`)
+    .join(" · ");
+
+/**
+ * Panier : quantités, précisions, puis vérification serveur avant d'ouvrir
+ * WhatsApp. Le message est prérempli ; la vente reste à confirmer.
+ */
+export default function CartSheet({ business, cart, open, onOpenChange }) {
+  const verify = useServerFn(verifyCart);
+  const [note, setNote] = useState("");
+  const [issues, setIssues] = useState([]);
+  const [check, setCheck] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const theme = business?.theme || {};
+  const shownIssues = issues.length ? issues : check && check.ok === false ? check.issues || [] : [];
+
+  // Vérification des prix et disponibilités lancée dès l'ouverture du panier :
+  // le clic ouvre WhatsApp immédiatement, sans attente ni blocage du navigateur.
+  const signature = cart.lines.map((line) => `${line.productId}x${line.quantity}`).join("|");
+
+  useEffect(() => {
+    if (!open || !cart.count) {
+      setCheck(null);
+      return undefined;
+    }
+    let cancelled = false;
+    setBusy(true);
+    verify({
+      data: {
+        slug: business.slug,
+        items: cart.lines.map((line) => ({
+          productId: line.productId,
+          quantity: line.quantity,
+          options: line.options || {},
+          customization: line.customization || "",
+        })),
+      },
+    })
+      .then((result) => {
+        if (!cancelled) setCheck(result);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setCheck({ ok: false, issues: [{ reason: err?.message || "Vérification impossible. Réessayez." }] });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setBusy(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, cart.count, signature]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const submit = () => {
+    if (!cart.count || busy) return;
+    setIssues([]);
+    setSent(false);
+    if (!check) return;
+    if (!check.ok) {
+      setIssues(check.issues || []);
+      return;
+    }
+    const message = buildOrderMessage({
+      business,
+      lines: check.lines,
+      note,
+      total: check.total,
+    });
+    const href = whatsappOrderHref(check.whatsapp, message);
+    if (!href) {
+      setIssues([{ reason: "Numéro WhatsApp indisponible pour le moment." }]);
+      return;
+    }
+    window.open(href, "_blank", "noopener,noreferrer");
+    setSent(true);
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-2xl p-0">
+        <SheetHeader className="border-b border-[#F1F2F4] px-4 pb-3 pr-12 pt-4 text-left">
+          <SheetTitle className="flex items-center gap-2 text-[15px]">
+            <ShoppingBag className="h-4 w-4" /> Mon panier
+            <span className="ml-auto text-[12px] font-semibold text-muted-foreground">
+              {cart.count} article{cart.count > 1 ? "s" : ""}
+            </span>
+          </SheetTitle>
+        </SheetHeader>
+
+        {cart.lines.length === 0 ? (
+          <div className="px-4 py-12 text-center">
+            <ShoppingBag className="mx-auto h-8 w-8 text-[#C7C7C7]" />
+            <p className="mt-2 text-[13px] font-semibold text-[#111]">Votre panier est vide</p>
+            <p className="mt-1 text-[11.5px] text-muted-foreground">
+              Ajoutez des produits depuis la boutique pour commander en une seule fois.
+            </p>
+          </div>
+        ) : (
+          <>
+            <ul className="divide-y divide-[#F5F5F5] px-4">
+              {cart.lines.map((line) => {
+                const key = lineKey(line);
+                return (
+                  <li key={key} className="flex items-start gap-2.5 py-3">
+                    <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#EFEFEF] bg-[#F8F9FA]">
+                      {line.image ? (
+                        <Image src={line.image} alt="" fittingType="fit" className="h-full w-full" />
+                      ) : null}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-semibold text-[#111]">{line.name}</p>
+                      {detailsText(line.details) ? (
+                        <p className="truncate text-[10.5px] text-muted-foreground">{detailsText(line.details)}</p>
+                      ) : null}
+                      <p className="text-[11px] text-muted-foreground">
+                        {formatMoney(line.price, business.currency)} l'unité
+                      </p>
+
+                      <div className="mt-1 flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => cart.update(key, line.quantity - 1)}
+                          aria-label="Diminuer la quantité"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E7EB] text-[#111]"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="w-6 text-center text-[12.5px] font-bold">{line.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => cart.update(key, line.quantity + 1)}
+                          aria-label="Augmenter la quantité"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E7EB] text-[#111]"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                        <span className="ml-auto text-[12.5px] font-extrabold" style={{ color: theme.primary }}>
+                          {formatMoney((Number(line.price) || 0) * line.quantity, business.currency)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => cart.remove(key)}
+                      aria-label="Retirer du panier"
+                      className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E7EB] text-[#991B1B]"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="px-4 pt-2">
+              <label className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Informations complémentaires (facultatif)
+              </label>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value.slice(0, 400))}
+                rows={2}
+                placeholder="Adresse de livraison, heure souhaitée…"
+                className="mt-1 w-full rounded-lg border border-[#E5E7EB] p-2.5 text-[13px] outline-none focus:border-[#E5242A]"
+              />
+            </div>
+
+            {shownIssues.length > 0 ? (
+              <div className="mx-4 mt-2 rounded-lg bg-[#FEF2F2] p-2.5">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#991B1B]">
+                  <AlertTriangle className="h-3.5 w-3.5" /> Corrigez votre panier
+                </p>
+                <ul className="mt-1 space-y-0.5">
+                  {shownIssues.map((issue, index) => (
+                    <li key={`${issue.productId || "issue"}-${index}`} className="text-[11px] leading-snug text-[#991B1B]">
+                      {issue.name ? `${issue.name} ${issue.reason}` : issue.reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {sent ? (
+              <p className="mx-4 mt-2 flex items-start gap-1.5 rounded-lg bg-[#F0FDF4] p-2.5 text-[11.5px] font-semibold text-[#166534]">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                WhatsApp s'est ouvert avec votre message : envoyez-le pour que le commerçant confirme la disponibilité.
+              </p>
+            ) : null}
+
+            <div className="sticky bottom-0 mt-3 border-t border-[#F1F2F4] bg-white px-4 py-3">
+              <div className="flex items-center justify-between text-[13px] font-bold text-[#111]">
+                <span>Total</span>
+                <span>{formatMoney(cart.total, business.currency)}</span>
+              </div>
+              <button
+                type="button"
+                onClick={submit}
+                disabled={busy || !cart.count}
+                className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] text-[14px] font-extrabold text-white disabled:opacity-60"
+              >
+                {busy ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Préparation…
+                  </>
+                ) : (
+                  <>
+                    <PlatformIcon name="whatsapp" className="h-4 w-4" /> Commander sur WhatsApp
+                  </>
+                )}
+              </button>
+              <p className="mt-1.5 text-center text-[10.5px] leading-snug text-muted-foreground">
+                Vérification des prix et disponibilités avant l'envoi. La commande reste à confirmer par le commerçant.
+              </p>
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}

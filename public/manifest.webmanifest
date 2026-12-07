@@ -1,0 +1,37 @@
+{
+  "name": "Saly Boutik — Ta boutique en une page.",
+  "short_name": "Saly Boutik",
+  "description": "Crée ta boutique en ligne : produits, prix, contacts et réseaux sociaux sur une seule page, partageable par lien et QR code.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E5242A",
+  "lang": "fr",
+  "categories": [
+    "business",
+    "shopping",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "https://media.base44.com/images/public/6b01b765c3a1aa836ab0f75a/f09133d935b24b9dc1c99920a56859b6_generated_image.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://media.base44.com/images/public/6b01b765c3a1aa836ab0f75a/f09133d935b24b9dc1c99920a56859b6_generated_image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://media.base44.com/images/public/6b01b765c3a1aa836ab0f75a/f09133d935b24b9dc1c99920a56859b6_generated_image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

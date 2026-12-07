@@ -1,0 +1,77 @@
+// Catalogue des fournisseurs de paiement.
+// `available: false` signifie que l'intégration technique n'est pas encore
+// opérationnelle : le fournisseur est affiché comme indisponible et ne peut
+// pas être activé pour encaisser de l'argent réel.
+export const PAYMENT_PROVIDERS = [
+  {
+    id: "PAYTECH",
+    label: "PayTech",
+    available: true,
+    currency: "XOF",
+    fields: [
+      { key: "apiKey", label: "API KEY" },
+      { key: "apiSecret", label: "API SECRET" },
+    ],
+    verification: "Notification signée HMAC-SHA256, vérifiée côté serveur.",
+  },
+  {
+    id: "PAYDUNYA",
+    label: "PayDunya",
+    available: true,
+    currency: "XOF",
+    fields: [
+      { key: "masterKey", label: "MASTER KEY" },
+      { key: "privateKey", label: "PRIVATE KEY" },
+      { key: "token", label: "TOKEN" },
+    ],
+    verification: "Chaque notification est re-confirmée auprès de PayDunya côté serveur.",
+  },
+  {
+    id: "WAVE",
+    label: "Wave",
+    available: false,
+    currency: "XOF",
+    fields: [],
+    reason: "Intégration API Wave pas encore opérationnelle : aucun paiement ne peut être traité.",
+  },
+  {
+    id: "ORANGE_MONEY",
+    label: "Orange Money",
+    available: false,
+    currency: "XOF",
+    fields: [],
+    reason: "Intégration API Orange Money pas encore opérationnelle : aucun paiement ne peut être traité.",
+  },
+];
+
+export const ONLINE_PROVIDER_IDS = PAYMENT_PROVIDERS.filter((item) => item.available).map((item) => item.id);
+
+export function providerSpec(id) {
+  return PAYMENT_PROVIDERS.find((item) => item.id === String(id || "").toUpperCase()) || null;
+}
+
+export function providerName(id) {
+  return providerSpec(id)?.label || String(id || "Fournisseur");
+}
+
+export const PROVIDER_STATUS = {
+  NOT_CONFIGURED: { label: "Non configuré", tone: "bg-[#F1F2F4] text-[#111]" },
+  CONFIGURED: { label: "Configuré", tone: "bg-[#DBEAFE] text-[#1E40AF]" },
+  TESTED: { label: "Testé", tone: "bg-[#DCFCE7] text-[#166534]" },
+  ACTIVE: { label: "Actif", tone: "bg-[#DCFCE7] text-[#166534]" },
+  ERROR: { label: "Erreur", tone: "bg-[#FEE2E2] text-[#991B1B]" },
+  DISABLED: { label: "Désactivé", tone: "bg-[#FEF3C7] text-[#92400E]" },
+};
+
+export function statusOf(value) {
+  return PROVIDER_STATUS[value] || PROVIDER_STATUS.NOT_CONFIGURED;
+}
+
+export const LOG_ACTIONS = {
+  save: "Configuration enregistrée",
+  test_ok: "Test de connexion réussi",
+  test_failed: "Test de connexion refusé",
+  activate: "Fournisseur activé",
+  deactivate: "Fournisseur désactivé",
+  toggle: "Paiement en ligne modifié",
+};

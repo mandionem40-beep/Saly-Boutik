@@ -1,0 +1,67 @@
+import { Share2, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
+import Logo from "@/components/site/Logo";
+import { useCart } from "@/hooks/use-cart";
+import { openCart } from "@/lib/cart";
+
+/**
+ * Bande supérieure Saly Boutik — identité officielle, non modifiable par le commerçant.
+ * Le partage et l'ouverture du panier sont fonctionnels.
+ */
+export default function BrandBand({ slug, showCart = true }) {
+  const cart = useCart(slug);
+
+  const pageUrl = () => {
+    if (typeof window === "undefined") return "";
+    return `${window.location.origin}/b/${slug}`;
+  };
+
+  const share = async () => {
+    const url = pageUrl();
+    if (!url) return;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Saly Boutik", text: "Ta boutique en une page.", url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success("Lien de la page copié");
+    } catch {
+      toast.error("Partage indisponible sur cet appareil");
+    }
+  };
+
+  return (
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2.5">
+        <Logo secret withSlogan />
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={share}
+            aria-label="Partager cette page"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EFEFEF] text-[#111] transition-colors hover:border-[#E5242A]/40 hover:text-[#E5242A] active:scale-95"
+          >
+            <Share2 className="h-4 w-4" />
+          </button>
+          {showCart && (
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={`Ouvrir le panier (${cart.count} article${cart.count > 1 ? "s" : ""})`}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#EFEFEF] text-[#111] transition-colors hover:border-[#E5242A]/40 hover:text-[#E5242A] active:scale-95"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              {cart.count > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#E5242A] px-1 text-[9.5px] font-extrabold leading-none text-white">
+                  {cart.count > 99 ? "99+" : cart.count}
+                </span>
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="h-[3px] w-full bg-[#E5242A]" />
+    </header>
+  );
+}

@@ -1,0 +1,9 @@
+import { createStart } from "@tanstack/react-start";
+import { authMiddleware, base44RequestMiddleware } from "@/lib/auth-middleware";
+import { errorCaptureFunctionMiddleware, errorCaptureRequestMiddleware } from "@/lib/error-capture";
+
+// Every server function and server route gets `context.getBase44()`, acting as the visitor.
+export const startInstance = createStart(() => ({
+  requestMiddleware: [errorCaptureRequestMiddleware, base44RequestMiddleware],
+  functionMiddleware: [errorCaptureFunctionMiddleware, authMiddleware],
+}));

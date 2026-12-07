@@ -1,0 +1,559 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 6.7%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 6.7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 6.7%;
+    --primary: 358 79% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 20% 98%;
+    --secondary-foreground: 0 0% 6.7%;
+    --muted: 210 20% 98%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 358 79% 96%;
+    --accent-foreground: 358 79% 40%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 358 79% 52%;
+    --chart-1: 358 79% 52%;
+    --chart-2: 0 0% 6.7%;
+    --chart-3: 0 0% 40%;
+    --chart-4: 358 60% 72%;
+    --chart-5: 220 13% 78%;
+    --radius: 0.75rem;
+    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 6.7%;
+    --sidebar-primary: 358 79% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 358 79% 96%;
+    --sidebar-accent-foreground: 358 79% 40%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 358 79% 52%;
+  }
+
+  .dark {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 358 79% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 0 0% 16%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 358 79% 52%;
+    --sidebar-background: 0 0% 7%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-primary: 358 79% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 358 79% 52%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .surface-grid {
+    background-image:
+      linear-gradient(hsl(var(--primary) / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .hero-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 10%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 10%, transparent 75%);
+  }
+
+  .hero-gradient {
+    background:
+      radial-gradient(120% 95% at 50% -10%, #e5242a 0%, #b2121a 42%, #7d0509 72%, #5a0005 100%);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .reveal {
+    animation: salyFadeUp 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  /* Smartphone du Hero : apparition, profondeur, flottement, ombre vivante */
+  .hero-phone-in {
+    animation: salyPhoneIn 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .hero-phone-depth {
+    transform: perspective(1500px) rotateY(-5deg) rotateX(1.5deg);
+    transform-style: preserve-3d;
+  }
+
+  .hero-phone-float {
+    animation: salyPhoneFloat 7s ease-in-out infinite;
+  }
+
+  .hero-phone-shadow {
+    animation: salyPhoneShadow 7s ease-in-out infinite;
+  }
+
+  /* Démonstrations de la landing : changement fluide et flottement */
+  .demo-swap {
+    animation: salyDemoSwap 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .demo-float {
+    animation: salyDemoFloat 8s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-swap,
+    .demo-float {
+      animation: none !important;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-phone-depth {
+      transform: perspective(1500px) rotateY(-8deg) rotateX(2deg) rotate(-1deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-phone-in,
+    .hero-phone-float,
+    .hero-phone-shadow {
+      animation: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes salyDemoSwap {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes salyDemoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes salyPhoneIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes salyPhoneFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-0.6deg);
+  }
+}
+
+@keyframes salyPhoneShadow {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scaleX(0.88);
+  }
+}
+
+@keyframes salyFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------- Animations de la landing */
+
+@layer utilities {
+  /* Apparition au défilement */
+  .reveal-base {
+    transition:
+      opacity 0.75s cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 0.75s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .reveal-up {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  .reveal-zoom {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  .reveal-fade {
+    opacity: 0;
+  }
+
+  .reveal-base.is-shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Cascade d'enfants dans un bloc révélé */
+  .stagger-item {
+    opacity: 0;
+    translate: 0 18px;
+  }
+
+  .is-shown .stagger-item {
+    opacity: 1;
+    translate: none;
+    animation: salyStaggerIn 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  /* Titre mot par mot */
+  .word-in {
+    opacity: 0;
+  }
+
+  .word-in.is-shown {
+    animation: salyWordIn 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .text-shimmer {
+    background-image: linear-gradient(100deg, #ffffff 0%, #ffffff 32%, #ffd9da 48%, #ffffff 64%, #ffffff 100%);
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: salyShimmer 5s ease-in-out 1.4s infinite;
+  }
+
+  /* Apparitions simples au chargement */
+  .anim-up {
+    animation: salyFadeUp 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .anim-fade {
+    animation: salyFadeIn 0.9s ease both;
+  }
+
+  /* Halos et pastilles qui dérivent doucement */
+  .orb-drift {
+    animation: salyOrb 18s ease-in-out infinite;
+  }
+
+  .orb-drift-slow {
+    animation: salyOrb 26s ease-in-out infinite reverse;
+  }
+
+  /* Appel à l'action : halo qui respire doucement */
+  .cta-glow {
+    animation: salyCtaGlow 2.8s ease-in-out infinite;
+  }
+
+  /* Reflet qui balaie les boutons au survol */
+  .btn-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-130%) skewX(-18deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transition: transform 0.85s cubic-bezier(0.22, 0.61, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .btn-sheen:hover::after {
+    transform: translateX(130%) skewX(-18deg);
+  }
+
+  /* Barres du graphique */
+  .bar-grow {
+    transform-origin: bottom;
+  }
+
+  .is-shown .bar-grow {
+    animation: salyBarGrow 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 180ms);
+  }
+
+  /* Icônes flottantes du Hero : zoom doux + halo au survol / au toucher */
+  .hero-icon-btn {
+    position: relative;
+    transform-origin: center;
+    transition:
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.4s ease;
+    will-change: transform;
+  }
+
+  .hero-icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 70%);
+    opacity: 0;
+    transform: scale(0.72);
+    transition:
+      opacity 0.4s ease,
+      transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+
+  .hero-icon-btn.is-zoomed {
+    transform: scale(1.34) rotate(-4deg);
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.55));
+  }
+
+  .hero-icon-btn.is-zoomed::after {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-icon-btn {
+      transition: none;
+    }
+
+    .hero-icon-btn.is-zoomed {
+      transform: scale(1.12);
+      filter: none;
+    }
+
+    .hero-icon-btn::after {
+      transition: none;
+    }
+  }
+
+  .pulse-ring::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    border-radius: inherit;
+    border: 2px solid currentColor;
+    opacity: 0;
+    animation: salyPulseRing 3s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-base,
+    .stagger-item,
+    .word-in,
+    .text-shimmer,
+    .anim-up,
+    .anim-fade,
+    .orb-drift,
+    .orb-drift-slow,
+    .btn-sheen::after,
+    .cta-glow,
+    .is-shown .bar-grow,
+    .pulse-ring::before {
+      animation: none !important;
+      transition: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      translate: none !important;
+      color: inherit;
+    }
+  }
+}
+
+@keyframes salyStaggerIn {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes salyWordIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.62em) scale(0.97) rotate(1.5deg);
+    filter: blur(8px);
+  }
+  60% {
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes salyFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes salyShimmer {
+  0%,
+  100% {
+    background-position: 190% 0;
+  }
+  50% {
+    background-position: -40% 0;
+  }
+}
+
+@keyframes salyOrb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -22px, 0) scale(1.12);
+  }
+}
+
+@keyframes salyCtaGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55), 0 14px 30px -16px rgba(0, 0, 0, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(255, 255, 255, 0), 0 18px 34px -16px rgba(0, 0, 0, 0.6);
+  }
+}
+
+@keyframes salyBarGrow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes salyPulseRing {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* Barre de progression des stories de démonstration */
+@layer utilities {
+  .story-progress {
+    animation: salyStoryProgress 5.2s linear forwards;
+  }
+}
+
+@keyframes salyStoryProgress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}

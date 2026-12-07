@@ -1,0 +1,250 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { getRequest } from "@tanstack/react-start/server";
+import { requireUser } from "@/lib/auth-middleware";
+import { createPaymentCheckout, ipnUrlFor, paymentConfig } from "@/lib/payments.server";
+import { FREE_PLAN_DAYS, planLimits } from "@/lib/plan-limits";
+import { PAYMENT_COUNTRY_CODES, targetPaymentFor } from "@/lib/payment-countries";
+
+const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
+
+function requestOrigin() {
+  try {
+    const request = getRequest();
+    if (!request?.url) return "";
+    return new URL(request.url).origin;
+  } catch {
+    return "";
+  }
+}
+
+function newOrderNumber() {
+  const d = new Date();
+  const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
+  return `SQ-${ymd}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+}
+
+// Un commerce par compte : le propriétaire vient toujours de la session.
+async function myBusiness(base44, user) {
+  if (!user?.email) return null;
+  const page = await base44.asServiceRole.entities.Business.filter(
+    { owner_email: user.email },
+    { sort: "-created_date", limit: 1 }
+  );
+  return rows(page)[0] || null;
+}
+
+// État de publication + forfaits proposés au commerçant connecté.
+export const getPublishOptions = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const business = await myBusiness(base44, context.user);
+
+    const [offersPage, config, orderPage] = await Promise.all([
+      base44.asServiceRole.entities.Offer.filter({ is_active: true }, { sort: "sort_order", limit: 20 }),
+      paymentConfig(base44),
+      business
+        ? base44.asServiceRole.entities.Order.filter(
+            { business_id: business.id },
+            { sort: "-created_date", limit: 1 }
+          )
+        : Promise.resolve([]),
+    ]);
+
+    const lastOrder = rows(orderPage)[0] || null;
+    const pending = rows(
+      business && lastOrder
+        ? await base44.asServiceRole.entities.Payment.filter(
+            { order_id: lastOrder.id, status: "PENDING" },
+            { limit: 1 }
+          )
+        : []
+    )[0];
+
+    return {
+      business: business
+        ? {
+            id: business.id,
+            name: business.name,
+            slug: business.slug,
+            status: business.status || "DRAFT",
+            published_at: business.published_at || null,
+            plan_name: lastOrder?.offer_name || "",
+            plan_paid: lastOrder?.payment_status === "CONFIRMED",
+          }
+        : null,
+      offers: rows(offersPage).map((offer) => ({
+        id: offer.id,
+        slug: offer.slug,
+        name: offer.name,
+        price: offer.price,
+        description: offer.description || "",
+        features: offer.features || [],
+        is_featured: offer.is_featured === true,
+      })),
+      paymentsReady: config.enabled && config.configured,
+      contactWhatsapp: config.settingsWhatsapp || "",
+      pendingPayment: Boolean(pending),
+      freePlan: {
+        max_products: planLimits(null).max_products,
+        max_gallery: planLimits(null).max_gallery,
+        days: FREE_PLAN_DAYS,
+      },
+    };
+  });
+
+// Publication gratuite immédiate : la vitrine passe en ligne sans paiement.
+// Un seul commerce par compte (déjà garanti par myBusiness), aucune donnée
+// n'est supprimée, et la suspension administrative reste prioritaire.
+export const publishMyShopFree = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const business = await myBusiness(base44, context.user);
+    if (!business) {
+      throw Object.assign(new Error("Crée d'abord ta boutique pour la publier."), { status: 400 });
+    }
+    if (business.status === "SUSPENDED" || business.page_status === "SUSPENDED") {
+      throw Object.assign(
+        new Error("Cette boutique est suspendue. Contacte Saly Boutik pour la réactiver."),
+        { status: 403 }
+      );
+    }
+
+    const patch = {
+      status: "PUBLISHED",
+      page_status: "PUBLISHED",
+      published_at: business.published_at || new Date().toISOString(),
+    };
+    await base44.asServiceRole.entities.Business.update(business.id, patch);
+
+    // QR code créé une seule fois, sans bloquer la publication s'il échoue.
+    const existing = rows(
+      await base44.asServiceRole.entities.QrCode.filter(
+        { business_id: business.id, status: "ACTIVE" },
+        { limit: 1 }
+      )
+    )[0];
+    if (!existing) {
+      await base44.asServiceRole.entities.QrCode
+        .create({
+          business_id: business.id,
+          business_name: business.name,
+          code: `${business.slug}-${Math.random().toString(36).slice(2, 6)}`,
+          label: "QR Code boutique",
+          destination_path: `/b/${business.slug}`,
+          status: "ACTIVE",
+          scans: 0,
+        })
+        .catch(() => null);
+    }
+
+    return { ok: true, slug: business.slug };
+  });
+
+// Ouvre le paiement du forfait choisi. La page n'est publiée qu'après la
+// confirmation du paiement par le fournisseur (notification serveur).
+export const startPublishPayment = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      offerId: z.string().trim().min(1).max(60),
+      country: z.enum(PAYMENT_COUNTRY_CODES).optional(),
+    })
+  )
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const business = await myBusiness(base44, context.user);
+    if (!business) {
+      throw Object.assign(new Error("Crée d'abord ta vitrine pour choisir un forfait."), { status: 400 });
+    }
+
+    const config = await paymentConfig(base44);
+    if (!config.enabled || !config.configured) {
+      throw Object.assign(
+        new Error("Le paiement en ligne n'est pas encore activé. Contacte-nous sur WhatsApp pour publier ta page."),
+        { status: 503 }
+      );
+    }
+
+    const offer = await base44.asServiceRole.entities.Offer.get(data.offerId).catch(() => null);
+    if (!offer || offer.is_active === false) {
+      throw Object.assign(new Error("Ce forfait n'est plus disponible."), { status: 400 });
+    }
+    const amount = Number(offer.price);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw Object.assign(new Error("Le montant de ce forfait est invalide."), { status: 400 });
+    }
+
+    const origin = requestOrigin();
+    const order = await base44.asServiceRole.entities.Order.create({
+      order_number: newOrderNumber(),
+      business_id: business.id,
+      customer_name: business.name,
+      customer_phone: business.phone || business.whatsapp || "",
+      offer_id: offer.id,
+      offer_name: offer.name,
+      amount,
+      status: "PAYMENT_PENDING",
+      payment_status: "PENDING",
+      payment_provider: config.provider,
+      timeline: [
+        {
+          status: "PAYMENT_PENDING",
+          label: "Publication demandée",
+          at: new Date().toISOString(),
+          note: `Forfait ${offer.name} · ${amount} FCFA`,
+        },
+      ],
+    });
+
+    const payment = await base44.asServiceRole.entities.Payment.create({
+      order_id: order.id,
+      order_number: order.order_number,
+      customer_name: order.customer_name,
+      amount,
+      provider: config.provider,
+      provider_env: config.env,
+      method: config.provider,
+      status: "PENDING",
+      reference: "",
+      events: [
+        {
+          key: `checkout_requested:${Date.now()}`,
+          type: "checkout_requested",
+          label: "Lien de paiement demandé",
+          at: new Date().toISOString(),
+          note: `Environnement ${config.env}`,
+        },
+      ],
+    });
+
+    try {
+      const checkout = await createPaymentCheckout(config, {
+        amount,
+        description: `Saly Boutik · ${offer.name}`,
+        orderNumber: order.order_number,
+        ipnUrl: config.urls?.ipn || ipnUrlFor(config.provider, origin),
+        successUrl: config.urls?.success || `${origin}/espace/publier?paiement=ok`,
+        cancelUrl: config.urls?.cancel || `${origin}/espace/publier?paiement=annule`,
+        websiteUrl: origin,
+        targetPayment: targetPaymentFor(data.country),
+        customData: { business_id: business.id, order_id: order.id, order_number: order.order_number },
+      });
+
+      await base44.asServiceRole.entities.Payment.update(payment.id, {
+        provider_reference: checkout.token,
+      });
+
+      return { redirectUrl: checkout.redirectUrl };
+    } catch (error) {
+      await base44.asServiceRole.entities.Payment.update(payment.id, {
+        status: "REJECTED",
+        note: String(error?.message || `Demande ${config.providerLabel} refusée`).slice(0, 300),
+      });
+      throw error;
+    }
+  });
