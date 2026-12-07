@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { trackPlatform } from "@/lib/platform-events";
 import { base44 } from "@/api/base44Client";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AppleButton, AuthError, AuthLink, EmailHint, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import { AuthError, AuthLink, EmailHint, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
 import { useServerFn } from "@tanstack/react-start";
 import { registerAccount } from "@/lib/auth-fns";
 import { Input } from "@/components/ui/input";
@@ -138,11 +138,6 @@ export function RegisterPage() {
   return (
     <AuthLayout icon={UserPlus} title="Créer ton compte" subtitle="Inscris-toi pour commencer">
       <GoogleButton
-        returnTo={`/apres-connexion?returnTo=${encodeURIComponent(returnTo !== "/" ? returnTo : "/creer")}`}
-        onError={setError}
-        compact
-      />
-      <AppleButton
         returnTo={`/apres-connexion?returnTo=${encodeURIComponent(returnTo !== "/" ? returnTo : "/creer")}`}
         onError={setError}
       />
