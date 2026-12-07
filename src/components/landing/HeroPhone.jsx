@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import PhoneMockup from "@/components/site/PhoneMockup";
 import DemoPhone from "@/components/site/DemoPhone";
 
 // Maquette « Tech Store Dakar » affichée dans le Hero (téléphone sur fond transparent).
@@ -16,14 +15,11 @@ const MAX_SHIFT = 14; // déplacement en pixels
 export default function HeroPhone({ demo, children }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
 
+  // La maquette est une capture fixe : elle s'affiche même si la boutique de
+  // démonstration n'est pas chargée (base vide, coupure réseau…).
   const phone = useMemo(
-    () =>
-      demo ? (
-        <DemoPhone image={HERO_SCREEN} plain className="w-[280px] sm:w-[320px] lg:w-[350px]" />
-      ) : (
-        <PhoneMockup className="w-[292px] sm:w-[316px] lg:w-[330px]" />
-      ),
-    [demo]
+    () => <DemoPhone image={HERO_SCREEN} plain className="w-[280px] sm:w-[320px] lg:w-[350px]" />,
+    []
   );
 
   const handleMove = (event) => {
