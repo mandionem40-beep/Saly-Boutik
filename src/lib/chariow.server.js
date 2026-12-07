@@ -82,7 +82,7 @@ export async function createChariowCheckout(config, options) {
   const productId = String(options.chariowProductId || "").trim();
   if (!productId) {
     throw Object.assign(
-      new Error("Ce forfait n'est relié à aucun produit Chariow (Admin → Offres → Produit Chariow)."),
+      new Error("Ce paiement n'est relié à aucun produit Chariow (Admin → Offres → Produit Chariow)."),
       { status: 400 }
     );
   }

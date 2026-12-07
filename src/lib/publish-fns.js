@@ -4,6 +4,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { requireUser } from "@/lib/auth-middleware";
 import { createPaymentCheckout, ipnUrlFor, paymentConfig } from "@/lib/payments.server";
 import { FREE_PLAN_DAYS, planLimits } from "@/lib/plan-limits";
+import { billingState, businessOrders } from "@/lib/plan-limits.server";
 import { PAYMENT_COUNTRY_CODES, targetPaymentFor } from "@/lib/payment-countries";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
@@ -55,6 +56,12 @@ export const getPublishOptions = createServerFn({ method: "POST" })
     ]);
 
     const lastOrder = rows(orderPage)[0] || null;
+    const paidOrder = business ? (await businessOrders(base44, business.id)).paid : null;
+    const planOfferId = business?.plan_offer_id || paidOrder?.offer_id || "";
+    const planOffer = planOfferId
+      ? await base44.asServiceRole.entities.Offer.get(planOfferId).catch(() => null)
+      : null;
+    const billing = business ? billingState(business, paidOrder, planOffer) : null;
     const pending = rows(
       business && lastOrder
         ? await base44.asServiceRole.entities.Payment.filter(
@@ -72,15 +79,17 @@ export const getPublishOptions = createServerFn({ method: "POST" })
             slug: business.slug,
             status: business.status || "DRAFT",
             published_at: business.published_at || null,
-            plan_name: lastOrder?.offer_name || "",
-            plan_paid: lastOrder?.payment_status === "CONFIRMED",
+            plan_name: billing?.plan_name || "",
+            plan_paid: Boolean(billing && !billing.expired),
           }
         : null,
+      billing,
       offers: rows(offersPage).map((offer) => ({
         id: offer.id,
         slug: offer.slug,
         name: offer.name,
         price: offer.price,
+        monthly_price: Number(offer.monthly_price ?? 1500) || 0,
         description: offer.description || "",
         features: offer.features || [],
         is_featured: offer.is_featured === true,
@@ -187,6 +196,7 @@ export const startPublishPayment = createServerFn({ method: "POST" })
       customer_phone: business.phone || business.whatsapp || "",
       offer_id: offer.id,
       offer_name: offer.name,
+      kind: "PLAN",
       amount,
       status: "PAYMENT_PENDING",
       payment_status: "PENDING",
@@ -246,6 +256,112 @@ export const startPublishPayment = createServerFn({ method: "POST" })
         provider_reference: checkout.token,
       });
 
+      return { redirectUrl: checkout.redirectUrl };
+    } catch (error) {
+      await base44.asServiceRole.entities.Payment.update(payment.id, {
+        status: "REJECTED",
+        note: String(error?.message || `Demande ${config.providerLabel} refusée`).slice(0, 300),
+      });
+      throw error;
+    }
+  });
+
+// Mensualité : prolonge de 30 jours le forfait en cours (ou le réactive s'il a
+// expiré). Le montant vient toujours de l'offre configurée côté serveur.
+export const startRenewalPayment = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ country: z.enum(PAYMENT_COUNTRY_CODES).optional() }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const business = await myBusiness(base44, context.user);
+    if (!business) throw Object.assign(new Error("Boutique introuvable."), { status: 400 });
+
+    const { paid } = await businessOrders(base44, business.id);
+    const offerId = business.plan_offer_id || paid?.offer_id;
+    if (!offerId) {
+      throw Object.assign(new Error("Choisis d'abord un forfait : la mensualité s'applique ensuite."), { status: 400 });
+    }
+    const offer = await base44.asServiceRole.entities.Offer.get(offerId).catch(() => null);
+    if (!offer || offer.is_active === false) {
+      throw Object.assign(new Error("Ce forfait n'est plus proposé : choisis-en un autre."), { status: 400 });
+    }
+    const amount = Number(offer.monthly_price ?? 1500);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw Object.assign(new Error("La mensualité de ce forfait n'est pas configurée."), { status: 400 });
+    }
+
+    const config = await paymentConfig(base44);
+    if (!config.enabled || !config.configured) {
+      throw Object.assign(
+        new Error("Le paiement en ligne n'est pas encore activé. Contacte-nous sur WhatsApp pour renouveler."),
+        { status: 503 }
+      );
+    }
+
+    const origin = requestOrigin();
+    const order = await base44.asServiceRole.entities.Order.create({
+      order_number: newOrderNumber(),
+      business_id: business.id,
+      customer_name: business.name,
+      customer_phone: business.phone || business.whatsapp || "",
+      offer_id: offer.id,
+      offer_name: offer.name,
+      kind: "RENEWAL",
+      amount,
+      status: "PAYMENT_PENDING",
+      payment_status: "PENDING",
+      payment_provider: config.provider,
+      timeline: [
+        {
+          status: "PAYMENT_PENDING",
+          label: "Mensualité demandée",
+          at: new Date().toISOString(),
+          note: `Forfait ${offer.name} · ${amount} FCFA / mois`,
+        },
+      ],
+    });
+
+    const payment = await base44.asServiceRole.entities.Payment.create({
+      order_id: order.id,
+      order_number: order.order_number,
+      customer_name: order.customer_name,
+      amount,
+      provider: config.provider,
+      provider_env: config.env,
+      method: config.provider,
+      status: "PENDING",
+      reference: "",
+      events: [
+        {
+          key: `checkout_requested:${Date.now()}`,
+          type: "checkout_requested",
+          label: "Lien de paiement demandé (mensualité)",
+          at: new Date().toISOString(),
+          note: `Environnement ${config.env}`,
+        },
+      ],
+    });
+
+    try {
+      const checkout = await createPaymentCheckout(config, {
+        amount,
+        description: `Saly Boutik · ${offer.name} · mensualité`,
+        orderNumber: order.order_number,
+        ipnUrl: config.urls?.ipn || ipnUrlFor(config.provider, origin),
+        successUrl: config.urls?.success || `${origin}/espace/publier?paiement=ok`,
+        cancelUrl: config.urls?.cancel || `${origin}/espace/publier?paiement=annule`,
+        websiteUrl: origin,
+        targetPayment: targetPaymentFor(data.country),
+        customData: { business_id: business.id, order_id: order.id, order_number: order.order_number },
+        chariowProductId: offer.chariow_monthly_product_id || "",
+        customer: {
+          email: context.user.email || business.owner_email || business.email || "",
+          name: context.user.full_name || business.name,
+          phone: business.phone || business.whatsapp || "",
+          countryCode: data.country || "SN",
+        },
+      });
+      await base44.asServiceRole.entities.Payment.update(payment.id, { provider_reference: checkout.token });
       return { redirectUrl: checkout.redirectUrl };
     } catch (error) {
       await base44.asServiceRole.entities.Payment.update(payment.id, {

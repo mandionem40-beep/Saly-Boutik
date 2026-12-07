@@ -1,6 +1,22 @@
 import { fulfillOrder, publishBusiness } from "@/lib/order-fulfillment.server";
 import { PROVIDER_LABELS } from "@/lib/payments.server";
 
+const PERIOD_MS = 30 * 86400000;
+
+// Chaque paiement confirmé ouvre (ou prolonge) 30 jours de forfait : les frais
+// d'intégration repartent d'aujourd'hui, une mensualité s'ajoute à la période
+// en cours si elle n'est pas encore terminée.
+async function extendPaidPeriod(base44, business, order) {
+  const now = Date.now();
+  const current = business.plan_paid_until ? new Date(business.plan_paid_until).getTime() : 0;
+  const sameOffer = !business.plan_offer_id || business.plan_offer_id === order.offer_id;
+  const base = order.kind === "RENEWAL" && sameOffer && current > now ? current : now;
+  await base44.asServiceRole.entities.Business.update(business.id, {
+    plan_paid_until: new Date(base + PERIOD_MS).toISOString(),
+    plan_offer_id: order.offer_id || business.plan_offer_id || null,
+  });
+}
+
 function timelinePush(order, entry) {
   return [...(order.timeline || []), { ...entry, at: new Date().toISOString() }];
 }
@@ -95,7 +111,10 @@ export async function confirmOrderPayment(base44, options) {
     const paidOrder = await base44.asServiceRole.entities.Order.get(order.id);
     if (paidOrder.business_id) {
       const business = await base44.asServiceRole.entities.Business.get(paidOrder.business_id).catch(() => null);
-      if (business) await publishBusiness(base44, business);
+      if (business) {
+        await extendPaidPeriod(base44, business, paidOrder);
+        await publishBusiness(base44, business);
+      }
     } else {
       fulfilled = await fulfillOrder(base44, paidOrder);
     }

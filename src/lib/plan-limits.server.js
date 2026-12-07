@@ -2,40 +2,81 @@ import { isStoryLive, planLimits } from "@/lib/plan-limits";
 
 export const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 
-// Forfait réellement appliqué : tant que le paiement du forfait choisi n'est
-// pas confirmé, seules les limites de base s'appliquent (aucune catégorie,
-// 4 produits, pas de Stories). Le forfait payé est appliqué dès la
-// confirmation du paiement.
-export function planFromOrder(business, order, offer) {
-  // Seul un paiement confirmé active un forfait payant. Une commande en
-  // attente ne donne aucun droit supplémentaire : le forfait gratuit reste
-  // appliqué, et la boutique reste publiée.
-  if (order?.payment_status !== "CONFIRMED") {
-    return {
-      ...planLimits(null),
-      order_id: order?.id || "",
-      locked: false,
-      pending_plan: order?.offer_name || "",
-    };
-  }
-  return { ...planLimits(offer, order?.offer_name || ""), order_id: order?.id || "", locked: false };
+export const PLAN_PERIOD_DAYS = 30;
+const DAY = 86400000;
+
+// Date de fin de la période payée : stockée sur la boutique à chaque paiement
+// confirmé (frais d'intégration ou mensualité). Pour les anciennes commandes
+// sans date enregistrée, 30 jours après la confirmation.
+export function paidUntil(business, paidOrder) {
+  const stored = business?.plan_paid_until ? new Date(business.plan_paid_until) : null;
+  if (stored && !Number.isNaN(stored.getTime())) return stored;
+  if (paidOrder?.payment_status !== "CONFIRMED") return null;
+  const start = new Date(paidOrder.updated_date || paidOrder.created_date || Date.now());
+  return new Date(start.getTime() + PLAN_PERIOD_DAYS * DAY);
 }
 
-// Forfait réellement appliqué à un commerce : la dernière commande liée à la
-// boutique détermine l'offre, donc les limites et les droits.
+export function billingState(business, paidOrder, offer) {
+  const end = paidUntil(business, paidOrder);
+  if (!paidOrder || !end) return null;
+  const daysLeft = Math.ceil((end.getTime() - Date.now()) / DAY);
+  return {
+    plan_name: offer?.name || paidOrder.offer_name || "",
+    offer_id: offer?.id || paidOrder.offer_id || "",
+    paid_until: end.toISOString(),
+    days_left: Math.max(0, daysLeft),
+    expired: daysLeft <= 0,
+    monthly_price: Number(offer?.monthly_price ?? 1500) || 0,
+  };
+}
+
+// Forfait réellement appliqué : celui du dernier paiement confirmé, tant que
+// la période payée (30 jours, prolongée par chaque mensualité) n'est pas
+// dépassée. Sinon, ou sans paiement, ce sont les limites gratuites.
+export function planFromOrder(business, order, offer, latestOrder = order) {
+  const pending = latestOrder && latestOrder.payment_status !== "CONFIRMED" ? latestOrder.offer_name || "" : "";
+  if (order?.payment_status !== "CONFIRMED") {
+    return { ...planLimits(null), order_id: order?.id || "", locked: false, pending_plan: pending };
+  }
+  const billing = billingState(business, order, offer);
+  if (billing?.expired) {
+    return {
+      ...planLimits(null),
+      order_id: order.id,
+      locked: false,
+      pending_plan: pending,
+      expired_plan: billing.plan_name,
+      billing,
+    };
+  }
+  return {
+    ...planLimits(offer, order?.offer_name || ""),
+    order_id: order?.id || "",
+    locked: false,
+    pending_plan: pending,
+    billing,
+  };
+}
+
+// Dernière commande (quel que soit son état) et dernier paiement confirmé.
+export async function businessOrders(base44, businessId) {
+  const [latestPage, paidPage] = await Promise.all([
+    base44.asServiceRole.entities.Order.filter({ business_id: businessId }, { sort: "-created_date", limit: 1 }),
+    base44.asServiceRole.entities.Order.filter(
+      { business_id: businessId, payment_status: "CONFIRMED" },
+      { sort: "-updated_date", limit: 1 }
+    ),
+  ]);
+  return { latest: rows(latestPage)[0] || null, paid: rows(paidPage)[0] || null };
+}
+
+// Forfait réellement appliqué à un commerce (limites et droits).
 export async function planForBusiness(base44, business) {
   if (!business?.id) return planLimits(null);
-  const order =
-    rows(
-      await base44.asServiceRole.entities.Order.filter(
-        { business_id: business.id },
-        { sort: "-created_date", limit: 1 }
-      )
-    )[0] || null;
-  const offer = order?.offer_id
-    ? await base44.asServiceRole.entities.Offer.get(order.offer_id).catch(() => null)
-    : null;
-  return planFromOrder(business, order, offer);
+  const { latest, paid } = await businessOrders(base44, business.id);
+  const offerId = business.plan_offer_id || paid?.offer_id;
+  const offer = offerId ? await base44.asServiceRole.entities.Offer.get(offerId).catch(() => null) : null;
+  return planFromOrder(business, paid, offer, latest);
 }
 
 // ------------------------------------------------------- Verrou d'abonnement

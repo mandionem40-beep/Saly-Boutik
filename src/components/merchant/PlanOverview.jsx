@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Clock, Sparkles } from "lucide-react";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatFcfa } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const STATUS = {
@@ -64,6 +64,19 @@ export default function PlanOverview({ plan, validity, subscription, order, prod
           {validity.expired
             ? "Période gratuite terminée : passez à un forfait pour plus de produits."
             : `Fin de la période gratuite : ${formatDate(validity.expires_at)} (${validity.days_left} jours)`}
+        </p>
+      ) : null}
+
+      {plan?.billing ? (
+        <p
+          className={`mt-2 flex items-center gap-1.5 text-[11.5px] ${
+            plan.billing.expired || plan.billing.days_left <= 5 ? "text-[#991B1B]" : "text-[#166534]"
+          }`}
+        >
+          <Clock className="h-3.5 w-3.5" />
+          {plan.billing.expired
+            ? `Forfait ${plan.billing.plan_name} expiré depuis le ${formatDate(plan.billing.paid_until)} : renouvelez pour ${formatFcfa(plan.billing.monthly_price)}.`
+            : `Forfait ${plan.billing.plan_name} payé jusqu'au ${formatDate(plan.billing.paid_until)} (${plan.billing.days_left} jours) · ensuite ${formatFcfa(plan.billing.monthly_price)} / mois`}
         </p>
       ) : null}
 

@@ -61,6 +61,7 @@ export const getPublicHome = createServerFn({ method: "GET" }).handler(async ({ 
       name: o.name,
       slug: o.slug,
       price: o.price,
+      monthly_price: o.monthly_price ?? 1500,
       description: o.description,
       features: o.features || [],
       max_products: o.max_products ?? 0,
@@ -553,6 +554,8 @@ export const getMySpace = createServerFn({ method: "POST" })
         custom_theme: plan.custom_theme,
         locked: plan.locked === true,
         pending_plan: plan.pending_plan || "",
+        expired_plan: plan.expired_plan || "",
+        billing: plan.billing || null,
       },
       order: order
         ? {

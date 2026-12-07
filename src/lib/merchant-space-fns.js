@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { merchantSessionBusiness, requestOrigin, rows } from "@/lib/merchant-token.server";
 import { isStoryLive, storyExpiry } from "@/lib/plan-limits";
-import { planFromOrder } from "@/lib/plan-limits.server";
+import { planForBusiness } from "@/lib/plan-limits.server";
 
 // Espace commerçant ouvert par lien personnel : chaque appel revérifie la
 // session côté serveur et ne renvoie que les données du commerce concerné.
@@ -33,18 +33,8 @@ async function sessionBusiness(base44) {
 }
 
 async function planOf(base44, business) {
-  const order =
-    rows(
-      await base44.asServiceRole.entities.Order.filter(
-        { business_id: business.id },
-        { sort: "-created_date", limit: 1 }
-      )
-    )[0] || null;
-  const offer = order?.offer_id
-    ? await base44.asServiceRole.entities.Offer.get(order.offer_id).catch(() => null)
-    : null;
-  // Forfait non payé : limites de base uniquement (cf. planFromOrder).
-  return planFromOrder(business, order, offer);
+  // Forfait du dernier paiement confirmé, limité à la période payée.
+  return planForBusiness(base44, business);
 }
 
 export const getMerchantSessionSpace = createServerFn({ method: "POST" }).handler(async ({ context }) => {

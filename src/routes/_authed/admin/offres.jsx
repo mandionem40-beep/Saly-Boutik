@@ -66,6 +66,8 @@ function OffersAdminPage() {
       custom_theme: o.custom_theme !== false,
       catalog_enabled: o.catalog_enabled !== false,
       chariow_product_id: o.chariow_product_id || "",
+      monthly_price: o.monthly_price ?? 1500,
+      chariow_monthly_product_id: o.chariow_monthly_product_id || "",
     };
 
   const setDraft = (id, patch) =>
@@ -100,6 +102,8 @@ function OffersAdminPage() {
         custom_theme: d.custom_theme,
         catalog_enabled: d.catalog_enabled,
         chariow_product_id: String(d.chariow_product_id || "").trim(),
+        monthly_price: Number(d.monthly_price) || 0,
+        chariow_monthly_product_id: String(d.chariow_monthly_product_id || "").trim(),
       });
       setDrafts((prev) => {
         const next = { ...prev };
@@ -180,7 +184,10 @@ function OffersAdminPage() {
               <div key={o.id} className="rounded-xl border border-[#E5E7EB] bg-white p-5">
                 <div className="flex items-center justify-between">
                   <p className="font-display text-sm font-extrabold text-[#111]">
-                    {o.name} <span className="text-[#E5242A]">· {formatFcfa(o.price)}</span>
+                    {o.name}{" "}
+                    <span className="text-[#E5242A]">
+                      · {formatFcfa(o.price)} puis {formatFcfa(o.monthly_price ?? 1500)} / mois
+                    </span>
                   </p>
                   <button
                     type="button"
@@ -198,11 +205,29 @@ function OffersAdminPage() {
                     <input value={d.name} onChange={(e) => setDraft(o.id, { name: e.target.value })} className={inputCls} />
                   </div>
                   <div>
-                    <label className={labelCls}>Prix (FCFA)</label>
+                    <label className={labelCls}>Intégration (FCFA)</label>
                     <input
                       value={d.price}
                       onChange={(e) => setDraft(o.id, { price: e.target.value })}
                       inputMode="numeric"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Mensualité (FCFA / mois)</label>
+                    <input
+                      value={d.monthly_price}
+                      onChange={(e) => setDraft(o.id, { monthly_price: e.target.value })}
+                      inputMode="numeric"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Produit Chariow mensualité</label>
+                    <input
+                      value={d.chariow_monthly_product_id}
+                      onChange={(e) => setDraft(o.id, { chariow_monthly_product_id: e.target.value })}
+                      placeholder="prd_… au prix de la mensualité"
                       className={inputCls}
                     />
                   </div>
@@ -224,11 +249,11 @@ function OffersAdminPage() {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className={labelCls}>Produit Chariow (ID ou slug)</label>
+                    <label className={labelCls}>Produit Chariow intégration (ID ou slug)</label>
                     <input
                       value={d.chariow_product_id}
                       onChange={(e) => setDraft(o.id, { chariow_product_id: e.target.value })}
-                      placeholder="prd_… — même prix que ce forfait"
+                      placeholder="prd_… — même prix que l'intégration"
                       className={inputCls}
                     />
                     <p className="mt-1 text-[10.5px] text-muted-foreground">

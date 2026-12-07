@@ -128,6 +128,7 @@ export const getOnboarding = createServerFn({ method: "POST" })
         name: offer.name,
         slug: offer.slug,
         price: offer.price,
+        monthly_price: offer.monthly_price ?? 1500,
         description: offer.description,
         features: offer.features || [],
         is_featured: offer.is_featured === true,

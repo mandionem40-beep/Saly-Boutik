@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { trackPlatform } from "@/lib/platform-events";
-import { Check, Loader2, RefreshCw, Rocket } from "lucide-react";
+import { CalendarClock, Check, Loader2, RefreshCw, Rocket } from "lucide-react";
 import { WhatsAppIcon } from "@/components/public/PlatformIcon";
 import { toast } from "sonner";
 import { useAsync } from "@/lib/use-async";
-import { getPublishOptions, publishMyShopFree, startPublishPayment } from "@/lib/publish-fns";
+import { getPublishOptions, publishMyShopFree, startPublishPayment, startRenewalPayment } from "@/lib/publish-fns";
 import { detectVisitorCountry } from "@/lib/payment-country-fns";
 import { DEFAULT_PAYMENT_COUNTRY } from "@/lib/payment-countries";
 import CountrySelector from "@/components/payments/CountrySelector";
 import PaymentMethods from "@/components/payments/PaymentMethods";
-import { formatFcfa, waLink } from "@/lib/format";
+import { formatDate, formatFcfa, waLink } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 // Choix du forfait et paiement : la page est mise en ligne dès que le
@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 export default function PublishPlans({ selectedSlug, payment }) {
   const fetchOptions = useServerFn(getPublishOptions);
   const pay = useServerFn(startPublishPayment);
+  const payRenewal = useServerFn(startRenewalPayment);
   const publishFree = useServerFn(publishMyShopFree);
   const detectCountry = useServerFn(detectVisitorCountry);
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
     );
   }
 
-  const { business, offers, paymentsReady, contactWhatsapp, pendingPayment, freePlan } = data;
+  const { business, offers, paymentsReady, contactWhatsapp, pendingPayment, freePlan, billing } = data;
   const online = business?.status === "PUBLISHED";
 
   const publishNow = async () => {
@@ -76,6 +77,18 @@ export default function PublishPlans({ selectedSlug, payment }) {
         trackPlatform("payment_redirected", { source: "espace", businessId: business?.id, meta: offer.name });
         window.location.href = result.redirectUrl;
       }
+    } catch (err) {
+      toast.error(err?.message || "Le paiement n'a pas pu être ouvert.");
+      setBusy("");
+    }
+  };
+
+  const renew = async () => {
+    setBusy("renewal");
+    trackPlatform("payment_started", { source: "espace", businessId: business?.id, meta: "mensualité" });
+    try {
+      const result = await payRenewal({ data: { country } });
+      if (result?.redirectUrl) window.location.href = result.redirectUrl;
     } catch (err) {
       toast.error(err?.message || "Le paiement n'a pas pu être ouvert.");
       setBusy("");
@@ -107,7 +120,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
             </p>
             <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
               {online
-                ? `Forfait ${business?.plan_name || "gratuit"}. Tu peux changer de forfait à tout moment.`
+                ? `Forfait ${business?.plan_paid ? business.plan_name : "gratuit"}. Tu peux changer de forfait à tout moment.`
                 : "Publie gratuitement en un clic. Un forfait payant n'est utile que pour augmenter tes limites."}
             </p>
           </div>
@@ -157,6 +170,38 @@ export default function PublishPlans({ selectedSlug, payment }) {
         )}
       </div>
 
+      {billing ? (
+        <div
+          className={cn(
+            "rounded-2xl border-2 bg-white p-4",
+            billing.expired || billing.days_left <= 5 ? "border-[#E5242A]" : "border-[#16A34A]"
+          )}
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F7F8FA] text-[#111]">
+              <CalendarClock className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-[14px] font-extrabold text-[#111]">Mensualité · forfait {billing.plan_name}</p>
+              <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
+                {billing.expired
+                  ? `Ton forfait a expiré le ${formatDate(billing.paid_until)}. Tes limites sont revenues au gratuit jusqu'au paiement.`
+                  : `Payé jusqu'au ${formatDate(billing.paid_until)} (${billing.days_left} jour${billing.days_left > 1 ? "s" : ""}). Payer maintenant ajoute 30 jours.`}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={renew}
+            disabled={Boolean(busy) || !paymentsReady || !billing.monthly_price}
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E5242A] text-[12.5px] font-bold text-white disabled:opacity-50"
+          >
+            {busy === "renewal" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+            Payer la mensualité · {formatFcfa(billing.monthly_price)}
+          </button>
+        </div>
+      ) : null}
+
       {!online && (
         <div className="rounded-2xl border-2 border-[#E5242A] bg-white p-4">
           <div className="flex items-start justify-between gap-2">
@@ -200,7 +245,8 @@ export default function PublishPlans({ selectedSlug, payment }) {
             <span className="font-display text-[15px] font-extrabold text-[#E5242A]">{formatFcfa(confirm.price)}</span>
           </div>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Durée : 12 mois · activation après confirmation réelle du paiement
+            Frais d'intégration, 1er mois inclus · ensuite {formatFcfa(confirm.monthly_price)} / mois · activation après
+            confirmation réelle du paiement
           </p>
           <div className="mt-3 flex gap-2">
             <button
@@ -227,7 +273,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
       <div className="space-y-2.5">
         {offers.map((offer) => {
           const featured = offer.is_featured || offer.slug === selectedSlug;
-          const current = online && business?.plan_name === offer.name;
+          const current = online && business?.plan_paid && business?.plan_name === offer.name;
           return (
             <div key={offer.id} className={cn("rounded-2xl border bg-white p-4", featured ? "border-[#E5242A]" : "border-[#E5E7EB]")}>
               <div className="flex items-start justify-between gap-2">
@@ -239,7 +285,9 @@ export default function PublishPlans({ selectedSlug, payment }) {
                 </div>
                 <p className="shrink-0 text-right">
                   <span className="block font-display text-[15px] font-extrabold text-[#E5242A]">{formatFcfa(offer.price)}</span>
-                  <span className="block text-[9.5px] font-semibold text-muted-foreground">/ an</span>
+                  <span className="block text-[9.5px] font-semibold text-muted-foreground">
+                    puis {formatFcfa(offer.monthly_price)} / mois
+                  </span>
                 </p>
               </div>
 
@@ -257,14 +305,14 @@ export default function PublishPlans({ selectedSlug, payment }) {
               <button
                 type="button"
                 onClick={() => setConfirm(offer)}
-                disabled={Boolean(busy) || !paymentsReady}
+                disabled={Boolean(busy) || !paymentsReady || current}
                 className={cn(
                   "mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-[12.5px] font-bold disabled:opacity-50",
                   featured ? "bg-[#E5242A] text-white" : "border border-[#111] text-[#111]"
                 )}
               >
                 {busy === offer.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                {current ? "Renouveler" : "Choisir ce forfait"}
+                {current ? "Forfait actuel" : "Choisir ce forfait"}
               </button>
             </div>
           );
@@ -277,7 +325,8 @@ export default function PublishPlans({ selectedSlug, payment }) {
       </div>
 
       <p className="pb-2 text-[10.5px] leading-relaxed text-muted-foreground">
-        Les forfaits payants augmentent tes limites. Paiement sécurisé par Wave, Orange Money ou carte bancaire ;
+        Les forfaits payants augmentent tes limites : frais d'intégration (1er mois inclus), puis une mensualité. Sans
+        mensualité, la boutique reste en ligne avec les limites gratuites. Paiement sécurisé par Wave, Orange Money ou carte bancaire ;
         ta boutique actuelle reste en ligne pendant la vérification.
       </p>
     </div>
