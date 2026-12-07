@@ -136,7 +136,10 @@ export function RegisterPage() {
 
   return (
     <AuthLayout icon={UserPlus} title="Créer ton compte" subtitle="Inscris-toi pour commencer">
-      <GoogleButton returnTo={returnTo} onError={setError} />
+      <GoogleButton
+        returnTo={`/apres-connexion?returnTo=${encodeURIComponent(returnTo !== "/" ? returnTo : "/creer")}`}
+        onError={setError}
+      />
       <OrDivider />
       <AuthError>{error}</AuthError>
       <form onSubmit={register} className="space-y-4">
