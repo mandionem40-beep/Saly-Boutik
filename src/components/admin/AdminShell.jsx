@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AdminInstallButton from "@/components/admin/AdminInstallButton";
+import AdminProfileDialog, { AdminAvatar } from "@/components/admin/AdminProfileDialog";
 import { setupServiceWorker } from "@/lib/pwa";
 import Logo, { BrandMark } from "@/components/site/Logo";
 import { useAuth } from "@/lib/AuthContext";
@@ -48,10 +49,10 @@ function NavList({ onNavigate }) {
           to={to}
           onClick={onNavigate}
           activeOptions={{ exact: to === "/admin" }}
-          className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium text-[#4A4A4A] transition-colors hover:bg-[#F8F9FA] hover:text-[#111]"
+          className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-[#4A4A4A] transition-colors hover:bg-[#F8F9FA] hover:text-[#111]"
           activeProps={{ className: "!bg-[#FDECEC] !text-[#E5242A] font-semibold" }}
         >
-          <Icon className="h-4 w-4 shrink-0" />
+          <Icon className="h-[15px] w-[15px] shrink-0" />
           <span className="truncate">{label}</span>
         </Link>
       ))}
@@ -63,6 +64,7 @@ export default function AdminShell({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [pendingPayments, setPendingPayments] = useState(0);
 
   useEffect(() => {
@@ -100,23 +102,23 @@ export default function AdminShell({ children }) {
         <Link
           to="/"
           aria-label="Saly Boutik — Page d'accueil"
-          className="flex h-16 w-full shrink-0 items-center justify-center border-b border-[#EFEFEF]"
+          className="flex h-14 w-full shrink-0 items-center justify-center border-b border-[#EFEFEF]"
         >
-          <BrandMark className="h-9 w-9" />
+          <BrandMark className="h-8 w-8" />
         </Link>
 
-        <nav className="flex flex-1 flex-col items-center gap-1 overflow-visible py-3" aria-label="Navigation administration">
+        <nav className="flex flex-1 flex-col items-center gap-0.5 overflow-visible py-2" aria-label="Navigation administration">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
               activeOptions={{ exact: to === "/admin" }}
-              className="group relative flex h-11 w-11 items-center justify-center rounded-xl text-[#4A4A4A] transition-colors hover:bg-[#F4F5F7] hover:text-[#111]"
+              className="group relative flex h-9 w-9 items-center justify-center rounded-lg text-[#4A4A4A] [@media(max-height:640px)]:h-8 [@media(max-height:640px)]:w-8 transition-colors hover:bg-[#F4F5F7] hover:text-[#111]"
               activeProps={{ className: "!bg-[#FDECEC] !text-[#E5242A]" }}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-[17px] w-[17px]" />
               {to === "/admin/paiements" && pendingPayments > 0 && (
-                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E5242A] px-1 text-[9.5px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E5242A] px-1 text-[9.5px] font-bold text-white">
                   {pendingPayments > 9 ? "9+" : pendingPayments}
                 </span>
               )}
@@ -125,15 +127,24 @@ export default function AdminShell({ children }) {
           ))}
         </nav>
 
-        <div className="flex w-full shrink-0 flex-col items-center gap-1.5 border-t border-[#EFEFEF] py-3">
+        <div className="flex w-full shrink-0 flex-col items-center gap-1 border-t border-[#EFEFEF] py-2">
+          <button
+            type="button"
+            onClick={() => setProfileOpen(true)}
+            aria-label="Mon profil"
+            className="group relative flex h-9 w-9 items-center justify-center rounded-full"
+          >
+            <AdminAvatar user={user} className="h-8 w-8 text-[11px]" />
+            <span className={tooltip}>Mon profil</span>
+          </button>
           <button
             type="button"
             onClick={signOut}
-            aria-label="Déconnexion"
-            className="group relative flex h-11 w-11 items-center justify-center rounded-xl text-[#E5242A] transition-colors hover:bg-[#FDECEC]"
+            aria-label="Se déconnecter"
+            className="group relative flex w-[64px] flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[#E5242A] transition-colors hover:bg-[#FDECEC]"
           >
-            <LogOut className="h-5 w-5" />
-            <span className={tooltip}>Déconnexion</span>
+            <LogOut className="h-[17px] w-[17px]" />
+            <span className="text-[9.5px] font-semibold leading-none">Déconnexion</span>
           </button>
         </div>
       </aside>
@@ -184,14 +195,16 @@ export default function AdminShell({ children }) {
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Se déconnecter</span>
             </button>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111] text-xs font-bold text-white">
-              {(user?.full_name || user?.email || "A").slice(0, 1).toUpperCase()}
-            </span>
+            <button type="button" onClick={() => setProfileOpen(true)} aria-label="Mon profil" className="rounded-full">
+              <AdminAvatar user={user} />
+            </button>
           </div>
         </header>
 
         <main className="mx-auto max-w-[1200px] px-4 py-6 lg:px-8">{children}</main>
       </div>
+
+      <AdminProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -216,13 +229,24 @@ export default function AdminShell({ children }) {
             <div className="flex-1 overflow-y-auto px-3 py-4">
               <NavList onNavigate={() => setOpen(false)} />
             </div>
-            <div className="border-t border-[#EFEFEF] p-3">
+            <div className="space-y-1 border-t border-[#EFEFEF] p-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setProfileOpen(true);
+                }}
+                className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[13px] font-medium text-[#111] hover:bg-[#F8F9FA]"
+              >
+                <AdminAvatar user={user} className="h-7 w-7 text-[10px]" />
+                <span className="min-w-0 flex-1 truncate">{user?.full_name || "Mon profil"}</span>
+              </button>
               <button
                 type="button"
                 onClick={signOut}
                 className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-[13px] font-medium text-[#E5242A] hover:bg-[#FDECEC]"
               >
-                <LogOut className="h-4 w-4" /> Déconnexion
+                <LogOut className="h-4 w-4" /> Se déconnecter
               </button>
             </div>
           </div>

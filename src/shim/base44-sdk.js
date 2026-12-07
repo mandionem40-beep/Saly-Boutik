@@ -395,7 +395,14 @@ async function profileFor(db, authUser) {
     created_date: authUser.created_at,
   };
   if (base.disabled) throw sdkError("Compte désactivé", 403);
-  return { ...base, auth_id: authUser.id, email: base.email || authUser.email };
+  const meta = authUser.user_metadata || {};
+  return {
+    ...base,
+    full_name: meta.display_name || base.full_name || meta.full_name || "",
+    avatar_url: meta.avatar_custom || meta.avatar_url || meta.picture || "",
+    auth_id: authUser.id,
+    email: base.email || authUser.email,
+  };
 }
 
 // ----------------------------------------------------------------- Client navigateur
@@ -536,7 +543,23 @@ function browserAuth(db) {
       window.location.href = url.toString();
     },
     async updateMe(data) {
-      if (data?.full_name !== undefined) await db.auth.updateUser({ data: { full_name: data.full_name } });
+      const patch = {};
+      if (data?.full_name !== undefined) {
+        patch.full_name = String(data.full_name || "").trim();
+        patch.display_name = patch.full_name;
+      }
+      // Photo choisie par l'utilisateur : prioritaire sur celle de Google.
+      if (data?.avatar_url !== undefined) patch.avatar_custom = String(data.avatar_url || "");
+      if (Object.keys(patch).length) {
+        const { error } = await db.auth.updateUser({ data: patch });
+        if (error) throw sdkError(error.message, 400);
+        if (patch.full_name !== undefined) {
+          const { data: sessionData } = await db.auth.getUser();
+          const authId = sessionData?.user?.id;
+          // Nom aussi enregistré dans la fiche utilisateur (autorisé pour l'admin).
+          if (authId) await db.from("app_users").update({ full_name: patch.full_name }).eq("auth_id", authId).then(() => {}, () => {});
+        }
+      }
       return me();
     },
   };
