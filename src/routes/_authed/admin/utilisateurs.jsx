@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Search, UserPlus, Users } from "lucide-react";
+import { Clock, Loader2, MessageCircle, Phone, Search, UserPlus, Users } from "lucide-react";
 import PageHeader from "@/components/admin/PageHeader";
 import KpiSection from "@/components/admin/KpiSection";
 import EmptyState from "@/components/admin/EmptyState";
@@ -9,7 +9,7 @@ import StatusBadge from "@/components/admin/StatusBadge";
 import ExportButton from "@/components/admin/ExportButton";
 import { getAdminUsers } from "@/lib/admin-fns";
 import { useAsync } from "@/lib/use-async";
-import { formatDate } from "@/lib/format";
+import { formatDate, waLink } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/admin/utilisateurs")({
@@ -28,10 +28,48 @@ const BUSINESS_STATUS = {
 
 const FILTERS = [
   { value: "all", label: "Tous" },
+  { value: "active", label: "Actifs (7 j)" },
+  { value: "idle", label: "Peu actifs (8–30 j)" },
+  { value: "inactive", label: "Inactifs (+30 j)" },
+  { value: "noShop", label: "Sans boutique" },
+  { value: "blocked", label: "Hors ligne / à renouveler" },
   { value: "withShop", label: "Avec boutique" },
-  { value: "published", label: "Publiée" },
+  { value: "noPhone", label: "Sans numéro" },
   { value: "admins", label: "Administrateurs" },
 ];
+
+const ACTIVITY = {
+  active: { label: "Actif", tone: "bg-[#DCFCE7] text-[#166534]" },
+  idle: { label: "Peu actif", tone: "bg-[#FEF3C7] text-[#92400E]" },
+  inactive: { label: "Inactif", tone: "bg-[#FEE2E2] text-[#991B1B]" },
+  never: { label: "Jamais revenu", tone: "bg-[#F1F2F4] text-[#4A4A4A]" },
+};
+
+function idleLabel(user) {
+  if (user.days_idle === null || user.days_idle === undefined) return "Aucune activité";
+  if (user.days_idle === 0) return "Aujourd'hui";
+  if (user.days_idle === 1) return "Hier";
+  return `Il y a ${user.days_idle} jours`;
+}
+
+// Message de relance WhatsApp adapté à la situation du commerçant.
+function relanceMessage(user) {
+  const first = String(user.full_name || "").split(" ")[0] || "";
+  const hello = `Bonjour${first ? ` ${first}` : ""} 👋, c'est l'équipe Saly Boutik.`;
+  if (user.access?.reason === "expired") {
+    return `${hello} Ton abonnement ${user.access.plan_name || ""} est arrivé à échéance et ta boutique est hors ligne. Tu peux la remettre en ligne depuis ton espace (Publier). As-tu besoin d'aide pour le paiement ?`;
+  }
+  if (user.access?.reason === "free_ended") {
+    return `${hello} Ta période gratuite est terminée et ta boutique est hors ligne. Tes produits sont conservés : choisis un forfait pour la remettre en ligne. Je peux t'aider à choisir ?`;
+  }
+  if (!user.business) {
+    return `${hello} Tu as créé ton compte mais pas encore ta boutique. As-tu rencontré un blocage ? Je peux t'aider à la mettre en ligne en quelques minutes.`;
+  }
+  if (user.activity === "inactive" || user.activity === "never") {
+    return `${hello} Ça fait un moment qu'on ne t'a pas vu sur ta boutique ${user.business.name}. Tout se passe bien ? As-tu besoin d'aide pour ajouter tes produits ou partager ton QR Code ?`;
+  }
+  return `${hello} Je prends des nouvelles de ta boutique ${user.business.name}. As-tu des questions ou un blocage ?`;
+}
 
 const num = (value) => Number(value || 0).toLocaleString("fr-FR");
 
@@ -49,10 +87,16 @@ function UsersPage() {
     const q = search.trim().toLowerCase();
     return users.filter((user) => {
       if (filter === "withShop" && !user.business) return false;
+      if (filter === "noShop" && user.business) return false;
       if (filter === "published" && user.business?.status !== "PUBLISHED") return false;
       if (filter === "admins" && user.role !== "admin") return false;
+      if (filter === "active" && user.activity !== "active") return false;
+      if (filter === "idle" && user.activity !== "idle") return false;
+      if (filter === "inactive" && !["inactive", "never"].includes(user.activity)) return false;
+      if (filter === "blocked" && !user.access?.blocked) return false;
+      if (filter === "noPhone" && user.phone) return false;
       if (!q) return true;
-      return [user.email, user.full_name, user.business?.name]
+      return [user.email, user.full_name, user.business?.name, user.phone]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(q));
     });
@@ -65,6 +109,8 @@ function UsersPage() {
   const csvRows = filtered.map((user) => ({
     Email: user.email,
     Nom: user.full_name,
+    Téléphone: user.phone || "",
+    "Dernière activité": user.last_active_at ? new Date(user.last_active_at).toISOString().slice(0, 10) : "",
     Rôle: user.role,
     Inscription: user.created_date ? new Date(user.created_date).toISOString().slice(0, 10) : "",
     Boutique: user.business?.name || "",
@@ -76,7 +122,7 @@ function UsersPage() {
     <>
       <PageHeader
         title="Utilisateurs"
-        description="Inscriptions, comptes, boutiques rattachées et activité réelle sur la plateforme."
+        description="Numéros, activité et relances WhatsApp des commerçants. Filtre les inactifs pour les relancer."
         actions={<ExportButton filename="saly-boutik-utilisateurs.csv" rows={csvRows} />}
       />
 
@@ -90,6 +136,10 @@ function UsersPage() {
             columns={4}
             items={[
               { label: "Total inscrits", value: num(totals.total), icon: Users, tone: "primary" },
+              { label: "Actifs (7 jours)", value: num(totals.active7) },
+              { label: "Inactifs (+30 jours)", value: num(totals.inactive30) },
+              { label: "Boutiques hors ligne", value: num(totals.blocked), hint: "Abonnement ou période gratuite terminés." },
+              { label: "Avec numéro", value: num(totals.withPhone), icon: Phone },
               { label: "Aujourd'hui", value: num(totals.today), icon: UserPlus },
               { label: "7 derniers jours", value: num(totals.last7) },
               { label: "30 derniers jours", value: num(totals.last30) },
@@ -148,10 +198,12 @@ function UsersPage() {
             <>
               <div className="mt-4 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[820px] text-left text-sm">
+                  <table className="w-full min-w-[1100px] text-left text-sm">
                     <thead className="border-b border-[#EFEFEF] bg-[#F8F9FA] text-[11px] uppercase tracking-wide text-muted-foreground">
                       <tr>
                         <th className="px-4 py-3 font-semibold">Utilisateur</th>
+                        <th className="px-4 py-3 font-semibold">Contact</th>
+                        <th className="px-4 py-3 font-semibold">Activité</th>
                         <th className="px-4 py-3 font-semibold">Inscription</th>
                         <th className="px-4 py-3 font-semibold">Rôle</th>
                         <th className="px-4 py-3 font-semibold">Boutique</th>
@@ -167,6 +219,32 @@ function UsersPage() {
                             <td className="px-4 py-3">
                               <p className="font-semibold text-[#111]">{user.full_name || "Sans nom"}</p>
                               <p className="truncate text-[11.5px] text-muted-foreground">{user.email}</p>
+                            </td>
+                            <td className="px-4 py-3">
+                              {user.phone ? (
+                                <div className="flex flex-col gap-1">
+                                  <span className="text-[12px] font-medium text-[#111]">{user.phone}</span>
+                                  <a
+                                    href={waLink(user.phone, relanceMessage(user))}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-lg bg-[#16A34A] px-2.5 text-[11.5px] font-semibold text-white hover:bg-[#15803D]"
+                                  >
+                                    <MessageCircle className="h-3.5 w-3.5" /> Relancer sur WhatsApp
+                                  </a>
+                                </div>
+                              ) : (
+                                <span className="text-[11.5px] text-muted-foreground">Pas de numéro</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-3">
+                              <StatusBadge
+                                label={(ACTIVITY[user.activity] || ACTIVITY.never).label}
+                                tone={(ACTIVITY[user.activity] || ACTIVITY.never).tone}
+                              />
+                              <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+                                <Clock className="h-3 w-3" /> {idleLabel(user)}
+                              </p>
                             </td>
                             <td className="px-4 py-3 text-muted-foreground">{formatDate(user.created_date)}</td>
                             <td className="px-4 py-3">
@@ -187,7 +265,12 @@ function UsersPage() {
                               )}
                             </td>
                             <td className="px-4 py-3">
-                              {status ? (
+                              {user.access?.blocked ? (
+                                <StatusBadge
+                                  label={user.access.reason === "expired" ? "À renouveler" : user.access.reason === "free_ended" ? "Gratuit terminé" : "Suspendue"}
+                                  tone="bg-[#FEE2E2] text-[#991B1B]"
+                                />
+                              ) : status ? (
                                 <StatusBadge label={status.label} tone={status.tone} />
                               ) : (
                                 <span className="text-muted-foreground">—</span>

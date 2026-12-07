@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { withinLimit } from "@/lib/security.server";
+import { authSignIns } from "@/lib/supabase-admin.server";
+import { accessState } from "@/lib/plan-limits.server";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 const DAY = 86400000;
@@ -581,12 +583,15 @@ export const getAdminUsers = createServerFn({ method: "POST" })
     assertAdmin(context);
     const base44 = context.getBase44();
     const safe = (promise) => promise.catch(() => []);
-    const [usersRaw, businessesRaw, eventsRaw, platformRaw] = await Promise.all([
-      safe(base44.asServiceRole.entities.User.list()),
-      safe(base44.asServiceRole.entities.Business.list({ sort: "-created_date", limit: 1000 })),
+    const [usersRaw, businessesRaw, eventsRaw, platformRaw, offersRaw, signIns] = await Promise.all([
+      safe(base44.asServiceRole.entities.User.list({ limit: 5000 })),
+      safe(base44.asServiceRole.entities.Business.list({ sort: "-created_date", limit: 5000 })),
       safe(base44.asServiceRole.entities.AnalyticsEvent.list({ sort: "-created_date", limit: 3000 })),
       safe(base44.asServiceRole.entities.PlatformEvent.list({ sort: "-created_date", limit: 3000 })),
+      safe(base44.asServiceRole.entities.Offer.list({ limit: 50 })),
+      authSignIns().catch(() => new Map()),
     ]);
+    const offerNames = new Map(rows(offersRaw).map((o) => [o.id, o.name]));
 
     const users = rows(usersRaw);
     const businesses = rows(businessesRaw);
@@ -602,9 +607,10 @@ export const getAdminUsers = createServerFn({ method: "POST" })
     const byOwner = new Map();
     businesses.forEach((b) => {
       if (!b.owner_email) return;
-      const list = byOwner.get(b.owner_email) || [];
+      const key = String(b.owner_email).toLowerCase();
+      const list = byOwner.get(key) || [];
       list.push(b);
-      byOwner.set(b.owner_email, list);
+      byOwner.set(key, list);
     });
 
     const visitsByBusiness = new Map();
@@ -621,13 +627,37 @@ export const getAdminUsers = createServerFn({ method: "POST" })
 
     const list = users
       .map((u) => {
-        const biz = (byOwner.get(u.email) || [])[0] || null;
+        const email = String(u.email || "").toLowerCase();
+        const biz = (byOwner.get(email) || [])[0] || null;
+        const auth = signIns.get(email) || {};
+        // Dernière activité connue : connexion, passage dans l'espace ou modification de la boutique.
+        const lastActive = Math.max(ms(auth.last_sign_in_at), ms(u.last_seen_at), ms(biz?.updated_date));
+        const daysIdle = lastActive ? Math.floor((Date.now() - lastActive) / DAY) : null;
+        const activity = daysIdle === null ? "never" : daysIdle <= 7 ? "active" : daysIdle <= 30 ? "idle" : "inactive";
+        let access = null;
+        if (biz) {
+          const until = biz.plan_paid_until ? ms(biz.plan_paid_until) : 0;
+          const billing = until
+            ? {
+                expired: until <= Date.now(),
+                plan_name: offerNames.get(biz.plan_offer_id) || "",
+                paid_until: new Date(until).toISOString(),
+              }
+            : null;
+          access = accessState(biz, { billing });
+        }
         return {
           id: u.id,
           email: u.email,
           full_name: u.full_name || "",
           role: u.role || "user",
           created_date: u.created_date,
+          phone: u.phone || biz?.whatsapp || biz?.phone || "",
+          last_sign_in_at: auth.last_sign_in_at || null,
+          last_active_at: lastActive ? new Date(lastActive).toISOString() : null,
+          days_idle: daysIdle,
+          activity,
+          access: access ? { blocked: access.blocked, reason: access.reason, plan_name: access.plan_name || "", ends_at: access.ends_at || "" } : null,
           business: biz
             ? { id: biz.id, name: biz.name, slug: biz.slug, status: biz.status, page_status: biz.page_status, published_at: biz.published_at || null }
             : null,
@@ -650,6 +680,10 @@ export const getAdminUsers = createServerFn({ method: "POST" })
         withShop: byOwner.size,
         published: new Set(published.map((b) => b.owner_email).filter(Boolean)).size,
         admins: users.filter((u) => u.role === "admin").length,
+        active7: list.filter((u) => u.activity === "active").length,
+        inactive30: list.filter((u) => u.activity === "inactive" || u.activity === "never").length,
+        blocked: list.filter((u) => u.access?.blocked).length,
+        withPhone: list.filter((u) => u.phone).length,
       },
       users: list,
     };

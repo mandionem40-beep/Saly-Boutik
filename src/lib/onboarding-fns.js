@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { planForBusiness } from "@/lib/plan-limits.server";
+import { isValidPhone } from "@/lib/format";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 
@@ -191,6 +192,10 @@ export const saveOnboarding = createServerFn({ method: "POST" })
     } else if (Object.keys(clean).length) {
       await base44.asServiceRole.entities.Business.update(business.id, clean);
       business = { ...business, ...clean };
+    }
+
+    if (data.step >= 6 && !isValidPhone(business.whatsapp) && !isValidPhone(business.phone)) {
+      throw Object.assign(new Error("Indique ton numéro WhatsApp (au moins 8 chiffres) pour continuer."), { status: 400 });
     }
 
     await writeStep(base44, business.id, data.step, email);

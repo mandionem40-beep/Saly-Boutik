@@ -131,3 +131,9 @@ export function buildPageUrl(slug) {
   if (typeof window === "undefined") return `/b/${slug}`;
   return `${window.location.origin}/b/${slug}`;
 }
+
+/** Numéro de téléphone exploitable (au moins 8 chiffres, indicatif accepté). */
+export function isValidPhone(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  return digits.length >= 8 && digits.length <= 15;
+}

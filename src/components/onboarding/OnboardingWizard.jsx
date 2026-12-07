@@ -20,6 +20,7 @@ import StepContacts from "./StepContacts";
 import StepSocials from "./StepSocials";
 import StepItems from "./StepItems";
 import StepPreview from "./StepPreview";
+import { isValidPhone } from "@/lib/format";
 
 const META = {
   2: { title: "Ton commerce", hint: "Ces informations apparaîtront en haut de ta vitrine." },
@@ -31,7 +32,7 @@ const META = {
   8: { title: "Aperçu et publication", hint: "Vérifie ta vitrine, puis publie-la gratuitement en un clic." },
 };
 
-const OPTIONAL = [3, 5, 6, 7];
+const OPTIONAL = [3, 6, 7];
 
 export default function OnboardingWizard({ preselect }) {
   const fetchState = useServerFn(getOnboarding);
@@ -82,6 +83,11 @@ export default function OnboardingWizard({ preselect }) {
     }
     if (step === 2 && !skip && !form.activity_category) {
       setError("Choisis ton activité pour adapter la vitrine.");
+      return;
+    }
+    // Le numéro WhatsApp est obligatoire : c'est le contact des clients et de Saly Boutik.
+    if (step === 5 && next > step && !isValidPhone(form.whatsapp) && !isValidPhone(form.phone)) {
+      setError("Indique ton numéro WhatsApp (au moins 8 chiffres) pour continuer.");
       return;
     }
     setSaving(true);

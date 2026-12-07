@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { pageDataFromBusiness } from "@/lib/business-page";
 import { absoluteUrl } from "@/lib/whatsapp-order";
+import { isValidPhone } from "@/lib/format";
+import { touchLastSeen } from "@/lib/supabase-admin.server";
 import { optimizedImage } from "@/lib/image-url";
 import { computeStats } from "@/lib/analytics-stats";
 import { requireUser } from "@/lib/auth-middleware";
@@ -527,6 +529,7 @@ function recentActivity(events) {
 export const getMySpace = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
+    touchLastSeen(context.user?.email).catch(() => null);
     const base44 = context.getBase44();
     const business = await myBusiness(base44, context.user);
     if (!business) return null;
@@ -624,6 +627,11 @@ export const updateMyBusiness = createServerFn({ method: "POST" })
     // Devise : seul un code connu est enregistré, jamais une valeur inventée.
     if (clean.currency !== undefined) clean.currency = currencyCode(clean.currency);
     if (!Object.keys(clean).length) return { ok: true };
+    const nextPhone = clean.phone !== undefined ? clean.phone : business.phone;
+    const nextWhatsapp = clean.whatsapp !== undefined ? clean.whatsapp : business.whatsapp;
+    if (!isValidPhone(nextPhone) && !isValidPhone(nextWhatsapp)) {
+      throw Object.assign(new Error("Un numéro de téléphone ou WhatsApp valide est obligatoire."), { status: 400 });
+    }
 
     clean.updated_by = context.user.email;
     await base44.asServiceRole.entities.Business.update(business.id, clean);

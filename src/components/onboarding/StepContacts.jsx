@@ -4,7 +4,7 @@ export default function StepContacts({ form, update }) {
     <div className="space-y-3.5 rounded-2xl border border-[#E5E7EB] bg-white p-4">
       <div>
         <label htmlFor="c-wa" className="text-[12.5px] font-bold text-[#111]">
-          WhatsApp
+          Numéro WhatsApp <span className="text-[#E5242A]">*</span>
         </label>
         <input
           id="c-wa"
@@ -14,7 +14,9 @@ export default function StepContacts({ form, update }) {
           placeholder="+221 77 000 00 00"
           className="mt-1.5 h-12 w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 text-[14px] font-medium text-[#111] outline-none focus:border-[#E5242A]"
         />
-        <p className="mt-1 text-[10.5px] text-muted-foreground">C'est le bouton principal de ta vitrine.</p>
+        <p className="mt-1 text-[10.5px] text-muted-foreground">
+          Obligatoire : c'est le bouton principal de ta vitrine et le numéro où Saly Boutik peut te joindre.
+        </p>
       </div>
 
       <div>

@@ -1,4 +1,5 @@
-import { Lock, Mail, UserPlus } from "lucide-react";
+import { Lock, Mail, Phone, UserPlus } from "lucide-react";
+import { isValidPhone } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { trackPlatform } from "@/lib/platform-events";
@@ -22,6 +23,7 @@ const isAlreadyVerified = (err) => /already (verified|registered|confirmed)|déj
 export function RegisterPage() {
   const returnTo = safeReturnTo();
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [otpCode, setOtpCode] = useState("");
@@ -46,6 +48,10 @@ export function RegisterPage() {
       setError("Les mots de passe ne correspondent pas");
       return;
     }
+    if (!isValidPhone(phone)) {
+      setError("Indique ton numéro de téléphone (WhatsApp de préférence)");
+      return;
+    }
     if (password.length < 6) {
       setError("Le mot de passe doit contenir au moins 6 caractères");
       return;
@@ -53,7 +59,7 @@ export function RegisterPage() {
     setBusy(true);
     try {
       // Compte créé côté serveur (déjà confirmé), puis connexion immédiate.
-      await createAccount({ data: { email, password } });
+      await createAccount({ data: { email, password, phone } });
       await base44.auth.loginViaEmailPassword(email, password);
       done();
     } catch (err) {
@@ -149,6 +155,13 @@ export function RegisterPage() {
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input id="register-email" type="email" autoComplete="email" autoFocus placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" disabled={busy} required />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="register-phone">Téléphone WhatsApp</Label>
+          <div className="relative">
+            <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input id="register-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="77 000 00 00" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-12 pl-10" disabled={busy} required />
           </div>
         </div>
         <div className="space-y-2">

@@ -7,6 +7,7 @@ import { createPaymentCheckout, ipnUrlFor, paymentConfig } from "@/lib/payments.
 import { FREE_PLAN_DAYS, planLimits } from "@/lib/plan-limits";
 import { accessState, billingState, businessOrders, planForBusiness } from "@/lib/plan-limits.server";
 import { PAYMENT_COUNTRY_CODES, targetPaymentFor } from "@/lib/payment-countries";
+import { isValidPhone } from "@/lib/format";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 
@@ -126,6 +127,9 @@ export const publishMyShopFree = createServerFn({ method: "POST" })
       );
     }
 
+    if (!isValidPhone(business.whatsapp) && !isValidPhone(business.phone)) {
+      throw Object.assign(new Error("Ajoute ton numéro WhatsApp avant de publier ta boutique."), { status: 400 });
+    }
     // La période gratuite (30 jours) ne se renouvelle pas en republiant.
     const plan = await planForBusiness(base44, business);
     const access = accessState(business, plan);
