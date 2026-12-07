@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
+import { rateLimit } from "@/lib/security.server";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "https://xkamzjcjpobbaibqcyqy.supabase.co";
 
@@ -23,6 +24,7 @@ export const registerAccount = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data }) => {
+    rateLimit("register", { limit: 5, windowMs: 600_000 });
     const admin = adminClient();
 
     const { data: shops } = await admin.from("business").select("id").ilike("owner_email", data.email).limit(1);

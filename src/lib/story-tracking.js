@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { isStoryLive } from "@/lib/plan-limits";
+import { withinLimit } from "@/lib/security.server";
 
 // Compteurs réels des Stories (vues et clics), appelés depuis la vitrine.
 export const trackStoryEvent = createServerFn({ method: "POST" })
@@ -12,6 +13,7 @@ export const trackStoryEvent = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
+    if (!withinLimit("story", { limit: 120, windowMs: 60_000 })) return { ok: true, throttled: true };
     const base44 = context.getBase44();
     const business = await base44.asServiceRole.entities.Business.get(data.businessId).catch(() => null);
     if (!business || business.status !== "PUBLISHED") return { ok: false };

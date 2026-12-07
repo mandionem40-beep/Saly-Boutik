@@ -16,6 +16,7 @@ import { getPublicBusiness, getPublicHome } from "@/lib/server-fns";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/_site/")({
+  headers: () => ({ "cache-control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600" }),
   loader: async () => {
     const [home, tech, resto] = await Promise.all([
       getPublicHome().catch(() => ({ offers: [] })),

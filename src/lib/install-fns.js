@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { withinLimit } from "@/lib/security.server";
 
 const rows = (r) => (Array.isArray(r) ? r : r?.items || []);
 
@@ -14,6 +15,7 @@ export const trackAppInstall = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
+    if (!withinLimit("install", { limit: 20, windowMs: 60_000 })) return { ok: true, throttled: true };
     const base44 = context.getBase44();
     const existing = rows(await base44.asServiceRole.entities.AppInstall.filter({ device_key: data.deviceKey }, { limit: 1 }))[0];
     if (existing) return { ok: true, duplicate: true };

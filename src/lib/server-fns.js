@@ -12,6 +12,7 @@ import { activityFor } from "@/lib/activity-config";
 import { currencyCode } from "@/lib/currencies";
 import { hasVariants, normalizeOptions, resolveVariant, syncCombinations } from "@/lib/variants";
 import { getRequest } from "@tanstack/react-start/server";
+import { rateLimit, secureToken, withinLimit } from "@/lib/security.server";
 
 const rows = (r) => (Array.isArray(r) ? r : r?.items || []);
 
@@ -179,6 +180,7 @@ export const trackEvent = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
+    if (!withinLimit("track", { limit: 120, windowMs: 60_000 })) return { ok: true, throttled: true };
     const base44 = context.getBase44();
     const business = await base44.asServiceRole.entities.Business.get(data.businessId).catch(() => null);
     if (!business || business.status !== "PUBLISHED") return { ok: false };
@@ -403,7 +405,7 @@ export const createMerchantAccess = createServerFn({ method: "POST" })
     if (!business) return null;
 
     if (business.analytics_token && !data.regenerate) return { token: business.analytics_token };
-    const token = `${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+    const token = secureToken(24);
     await base44.asServiceRole.entities.Business.update(business.id, { analytics_token: token });
     return { token };
   });
@@ -742,6 +744,7 @@ export const trackSiteVisit = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
+    if (!withinLimit("visit", { limit: 60, windowMs: 60_000 })) return { ok: true, throttled: true };
     const base44 = context.getBase44();
     const existing = rows(await base44.asServiceRole.entities.SiteVisit.filter({ session_key: data.sessionKey }, { limit: 1 }))[0];
 
@@ -776,6 +779,7 @@ export const trackSiteVisit = createServerFn({ method: "POST" })
 export const markSiteVisitStep = createServerFn({ method: "POST" })
   .validator(z.object({ sessionKey: z.string().trim().min(6).max(60), step: z.enum(["order_start"]) }))
   .handler(async ({ data, context }) => {
+    if (!withinLimit("visit-step", { limit: 60, windowMs: 60_000 })) return { ok: true, throttled: true };
     const base44 = context.getBase44();
     const visit = rows(await base44.asServiceRole.entities.SiteVisit.filter({ session_key: data.sessionKey }, { limit: 1 }))[0];
     if (!visit) return { ok: false };
@@ -1242,6 +1246,7 @@ export const uploadMerchantPhoto = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
+    rateLimit("upload", { limit: 40, windowMs: 60_000 });
     const base44 = context.getBase44();
     const business = await resolveMerchantBusiness(base44, data.businessId, data.token);
     if (!business) throw Object.assign(new Error("Lien d'accès invalide ou expiré."), { status: 403 });

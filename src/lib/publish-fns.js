@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getRequest } from "@tanstack/react-start/server";
@@ -24,7 +25,7 @@ function newOrderNumber() {
   const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(
     d.getDate()
   ).padStart(2, "0")}`;
-  return `SQ-${ymd}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  return `SQ-${ymd}-${randomBytes(5).toString("hex").slice(0, 8).toUpperCase()}`;
 }
 
 // Un commerce par compte : le propriétaire vient toujours de la session.

@@ -5,6 +5,7 @@ import { formatMoney } from "@/lib/currencies";
 import ProductDetailView from "@/components/public/ProductDetailView";
 
 export const Route = createFileRoute("/b/$slug_/p/$productId")({
+  headers: () => ({ "cache-control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600" }),
   loader: async ({ params }) => {
     const data = await getPublicProduct({ data: { slug: params.slug, productId: params.productId } });
     if (!data) throw notFound();

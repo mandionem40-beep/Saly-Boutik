@@ -12,6 +12,7 @@ import {
   paymentConfig,
   resolvePaymentUrls,
 } from "@/lib/payments.server";
+import { rateLimit } from "@/lib/security.server";
 
 function rows(result) {
   if (Array.isArray(result)) return result;
@@ -70,6 +71,7 @@ function timelinePush(order, entry) {
 export const startPaytechPayment = createServerFn({ method: "POST" })
   .validator(z.object({ orderNumber: z.string().trim().min(4).max(40) }))
   .handler(async ({ data, context }) => {
+    rateLimit("pay", { limit: 10, windowMs: 600_000 });
     const base44 = context.getBase44();
     const config = await paymentConfig(base44);
 

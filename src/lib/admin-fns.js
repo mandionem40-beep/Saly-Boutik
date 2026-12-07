@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { withinLimit } from "@/lib/security.server";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 const DAY = 86400000;
@@ -667,6 +668,7 @@ export const trackPlatformEvent = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
+    if (!withinLimit("platform", { limit: 120, windowMs: 60_000 })) return { ok: true, throttled: true };
     const base44 = context.getBase44();
     let userEmail = "";
     try {

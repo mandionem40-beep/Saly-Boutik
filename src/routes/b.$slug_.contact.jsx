@@ -3,6 +3,7 @@ import { getPublicBusiness } from "@/lib/server-fns";
 import BusinessContactView from "@/components/public/BusinessContactView";
 
 export const Route = createFileRoute("/b/$slug_/contact")({
+  headers: () => ({ "cache-control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600" }),
   loader: async ({ params }) => {
     const data = await getPublicBusiness({ data: { slug: params.slug } });
     if (!data) throw notFound();

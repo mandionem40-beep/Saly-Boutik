@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { merchantSessionBusiness, rows } from "@/lib/merchant-token.server";
+import { rateLimit } from "@/lib/security.server";
 
 // Avis clients : dépôt public depuis la page de la boutique, modération par le
 // commerçant (compte connecté ou lien d'accès personnel).
@@ -82,6 +83,7 @@ export const submitBusinessReview = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
+    rateLimit("review", { limit: 5, windowMs: 600_000 });
     const base44 = context.getBase44();
     const business = rows(
       await base44.asServiceRole.entities.Business.filter({ slug: data.slug }, { limit: 1 })
