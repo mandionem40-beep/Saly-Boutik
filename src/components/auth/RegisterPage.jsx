@@ -4,13 +4,15 @@ import { toast } from "sonner";
 import { trackPlatform } from "@/lib/platform-events";
 import { base44 } from "@/api/base44Client";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthError, AuthLink, EmailHint, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import { AppleButton, AuthError, AuthLink, EmailHint, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import { useServerFn } from "@tanstack/react-start";
+import { registerAccount } from "@/lib/auth-fns";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { safeReturnTo } from "@/lib/authReturnTo";
 
-const isAlreadyVerified = (err) => /already (verified|registered|confirmed)/i.test(err?.message ?? "");
+const isAlreadyVerified = (err) => /already (verified|registered|confirmed)|déjà un compte/i.test(err?.message ?? "");
 
 /**
  * The /register page: inscription → code reçu par email → compte activé.
@@ -26,6 +28,7 @@ export function RegisterPage() {
   const [step, setStep] = useState("form");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const createAccount = useServerFn(registerAccount);
 
   useEffect(() => {
     trackPlatform("signup_started", { source: "register" });
@@ -49,12 +52,10 @@ export function RegisterPage() {
     }
     setBusy(true);
     try {
-      const result = await base44.auth.register({ email, password });
-      if (result?.access_token) {
-        done();
-        return;
-      }
-      setStep("otp");
+      // Compte créé côté serveur (déjà confirmé), puis connexion immédiate.
+      await createAccount({ data: { email, password } });
+      await base44.auth.loginViaEmailPassword(email, password);
+      done();
     } catch (err) {
       if (isAlreadyVerified(err)) setStep("already_verified");
       else setError(err.message || "Inscription impossible. Réessaie.");
@@ -137,6 +138,11 @@ export function RegisterPage() {
   return (
     <AuthLayout icon={UserPlus} title="Créer ton compte" subtitle="Inscris-toi pour commencer">
       <GoogleButton
+        returnTo={`/apres-connexion?returnTo=${encodeURIComponent(returnTo !== "/" ? returnTo : "/creer")}`}
+        onError={setError}
+        compact
+      />
+      <AppleButton
         returnTo={`/apres-connexion?returnTo=${encodeURIComponent(returnTo !== "/" ? returnTo : "/creer")}`}
         onError={setError}
       />

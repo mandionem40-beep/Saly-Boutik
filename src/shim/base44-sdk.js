@@ -502,6 +502,24 @@ function browserAuth(db) {
       return { ok: true };
     },
     async loginWithProvider(provider = "google", returnTo = "/") {
+      // Sans ce contrôle, un fournisseur non activé dans Supabase affiche une
+      // page d'erreur technique (JSON) au lieu d'un message clair.
+      const label = provider === "apple" ? "Apple" : provider === "google" ? "Google" : provider;
+      try {
+        const response = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } });
+        if (response.ok) {
+          const settings = await response.json();
+          if (settings?.external && settings.external[provider] !== true) {
+            throw sdkError(
+              `La connexion avec ${label} n'est pas encore activée. Utilise ton email et ton mot de passe.`,
+              503
+            );
+          }
+        }
+      } catch (err) {
+        if (err?.status === 503) throw err;
+        /* réseau indisponible : on tente quand même la redirection */
+      }
       const back = new URL("/apres-connexion", siteOrigin());
       if (returnTo) back.searchParams.set("returnTo", returnTo);
       const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: back.toString() } });

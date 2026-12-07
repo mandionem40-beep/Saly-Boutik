@@ -32,12 +32,12 @@ export function SubmitButton({ busy, busyLabel, children, ...props }) {
   );
 }
 
-export function GoogleButton({ returnTo, onError }) {
+export function GoogleButton({ returnTo, onError, compact = false }) {
   return (
     <Button
       type="button"
       variant="outline"
-      className="mb-6 h-12 w-full text-sm font-medium"
+      className={`${compact ? "mb-3" : "mb-6"} h-12 w-full text-sm font-medium`}
       onClick={() =>
         signInWithProvider("google", returnTo).catch((err) =>
           onError(err.message || "Connexion avec Google impossible pour le moment")

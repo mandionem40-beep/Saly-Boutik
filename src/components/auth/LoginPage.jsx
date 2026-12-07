@@ -1,7 +1,7 @@
 import { Lock, LogIn, Mail } from "lucide-react";
 import { useState } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import { AppleButton, AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginWithMfa } from "@/lib/authMfa";
@@ -37,7 +37,8 @@ export function LoginPage() {
 
   return (
     <AuthLayout icon={LogIn} title="Bon retour" subtitle="Connecte-toi à ton compte">
-      <GoogleButton returnTo={googleReturnTo} onError={setError} />
+      <GoogleButton returnTo={googleReturnTo} onError={setError} compact />
+      <AppleButton returnTo={googleReturnTo} onError={setError} />
       <OrDivider />
       <AuthError>{error}</AuthError>
       <form onSubmit={submit} className="space-y-4">
