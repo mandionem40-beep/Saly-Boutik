@@ -1,3 +1,4 @@
+import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Loader2, ShieldCheck } from "lucide-react";
@@ -58,15 +59,27 @@ export default function AccountStep() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={google}
-            disabled={busy}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white text-[13.5px] font-semibold text-[#111] disabled:opacity-60"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon className="h-4 w-4" />}
-            Continuer avec Google
-          </button>
+          {busy ? (
+            <div className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] text-[13px] font-semibold text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Connexion en cours…
+            </div>
+          ) : (
+            <GoogleSignIn
+              returnTo="/creer"
+              onBusy={setBusy}
+              onError={(message) => setError(message || "La connexion Google a échoué. Réessaie.")}
+              fallback={
+                <button
+                  type="button"
+                  onClick={google}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white text-[13.5px] font-semibold text-[#111]"
+                >
+                  <GoogleIcon className="h-4 w-4" />
+                  Continuer avec Google
+                </button>
+              }
+            />
+          )}
 
           {error ? <p className="mt-3 text-[11.5px] font-medium text-[#E5242A]">{error}</p> : null}
 

@@ -56,9 +56,11 @@ function HomePage() {
   const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const navigate = useNavigate();
 
-  // Un utilisateur connecté retrouve son espace, pas la page publique.
+  // Un utilisateur connecté retrouve son espace, pas la page publique, sauf
+  // s'il demande explicitement à voir le site (« Voir le site public »).
   useEffect(() => {
     if (isLoadingAuth || !isAuthenticated) return;
+    if (new URLSearchParams(window.location.search).get("vue") === "public") return;
     navigate({ to: user?.role === "admin" ? "/admin" : "/espace", replace: true });
   }, [isAuthenticated, isLoadingAuth, user, navigate]);
 

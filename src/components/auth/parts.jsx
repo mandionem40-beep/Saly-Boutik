@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "./GoogleIcon";
 import AppleIcon from "./AppleIcon";
+import GoogleSignIn from "./GoogleSignIn";
 import { signInWithProvider } from "@/lib/authMfaFlow";
 import { returnToSearch } from "@/lib/authReturnTo";
 
@@ -33,7 +34,7 @@ export function SubmitButton({ busy, busyLabel, children, ...props }) {
 }
 
 export function GoogleButton({ returnTo, onError, compact = false }) {
-  return (
+  const legacy = (
     <Button
       type="button"
       variant="outline"
@@ -47,6 +48,14 @@ export function GoogleButton({ returnTo, onError, compact = false }) {
       <GoogleIcon className="mr-2 h-5 w-5" />
       Continuer avec Google
     </Button>
+  );
+  return (
+    <GoogleSignIn
+      returnTo={returnTo}
+      onError={onError}
+      className={compact ? "mb-3" : "mb-6"}
+      fallback={legacy}
+    />
   );
 }
 

@@ -170,10 +170,20 @@ export default function AdminShell({ children }) {
             <AdminInstallButton />
             <Link
               to="/"
+              search={{ vue: "public" }}
               className="hidden min-h-10 items-center rounded-lg border border-[#E5E7EB] px-3 text-[13px] font-medium text-[#111] hover:bg-[#F8F9FA] sm:inline-flex"
             >
               Voir le site public
             </Link>
+            <button
+              type="button"
+              onClick={signOut}
+              aria-label="Se déconnecter"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#111] px-3 text-[13px] font-semibold text-white hover:bg-[#2a2a2a]"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Se déconnecter</span>
+            </button>
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111] text-xs font-bold text-white">
               {(user?.full_name || user?.email || "A").slice(0, 1).toUpperCase()}
             </span>
