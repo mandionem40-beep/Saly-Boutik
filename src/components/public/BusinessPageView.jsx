@@ -21,7 +21,7 @@ import CategoryStrip from "./CategoryStrip";
 import StoriesStrip from "./StoriesStrip";
 import WhatsappCta from "./WhatsappCta";
 import ReviewsSection from "./ReviewsSection";
-import ShopLocationCard from "./ShopLocationCard";
+import ShopMapCard from "./ShopMapCard";
 import BrandBadge from "./BrandBadge";
 
 function SectionTitle({ title, icon: Icon, theme, action }) {
@@ -368,7 +368,7 @@ export default function BusinessPageView({ data, preview = false }) {
       return (
         <section key={key} id="localisation" className="scroll-mt-24">
           <SectionTitle title={heading("location", "Nous trouver")} icon={MapPin} theme={theme} />
-          <ShopLocationCard business={business} theme={theme} onTrack={track("maps")} />
+          <ShopMapCard business={business} theme={theme} onTrack={track("maps")} />
         </section>
       );
     }

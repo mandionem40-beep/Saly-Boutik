@@ -12,7 +12,7 @@ import BottomNav from "./BottomNav";
 import SocialLinks from "./SocialLinks";
 import HoursCard from "./HoursCard";
 import PracticalInfo from "./PracticalInfo";
-import ShopLocationCard from "./ShopLocationCard";
+import ShopMapCard from "./ShopMapCard";
 import BrandBadge from "./BrandBadge";
 import PlatformIcon from "./PlatformIcon";
 
@@ -163,7 +163,7 @@ export default function BusinessContactView({ data }) {
 
         <section className="mt-6">
           <SectionTitle title="Nous trouver" icon={MapPin} theme={theme} />
-          <ShopLocationCard business={business} theme={theme} onTrack={track("maps")} />
+          <ShopMapCard business={business} theme={theme} onTrack={track("maps")} />
         </section>
 
         {otherLinks.length > 0 && (
