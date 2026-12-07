@@ -3,8 +3,10 @@ import { z } from "zod";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireUser } from "@/lib/auth-middleware";
 import { loadPaymentSettings } from "@/lib/paytech.server";
+import { checkChariowStore } from "@/lib/chariow.server";
 import {
   createPaymentCheckout,
+  envSettingKey,
   ipnUrlFor,
   normalizeProvider,
   paymentConfig,
@@ -41,6 +43,20 @@ function maskPhone(value) {
   const digits = String(value || "").replace(/\D/g, "");
   if (digits.length < 6) return "";
   return `${digits.slice(0, 2)}•••${digits.slice(-2)}`;
+}
+
+// Coordonnées transmises aux fournisseurs qui les exigent (Chariow).
+async function orderCustomer(base44, order) {
+  const customer = order.customer_id
+    ? await base44.asServiceRole.entities.Customer.get(order.customer_id).catch(() => null)
+    : null;
+  const settings = await loadPaymentSettings(base44);
+  return {
+    email: customer?.email || settings?.email || "",
+    name: order.customer_name || [customer?.first_name, customer?.last_name].filter(Boolean).join(" "),
+    phone: order.customer_phone || customer?.phone || "",
+    countryCode: "SN",
+  };
 }
 
 function timelinePush(order, entry) {
@@ -132,6 +148,8 @@ export const startPaytechPayment = createServerFn({ method: "POST" })
         cancelUrl: urls.cancelUrl,
         websiteUrl: origin,
         customData: { order_id: current.id, order_number: current.order_number },
+        chariowProductId: offer?.chariow_product_id || "",
+        customer: await orderCustomer(base44, current),
       });
 
       await base44.asServiceRole.entities.Payment.update(payment.id, {
@@ -253,6 +271,13 @@ export const getPaytechStatus = createServerFn({ method: "GET" })
         hasToken: Boolean(config.paydunya.token),
         ipnUrl: ipnUrlFor("PAYDUNYA", origin),
       },
+      chariow: {
+        configured: config.chariow.configured,
+        env: config.chariow.env,
+        hasApiKey: Boolean(config.chariow.apiKey),
+        hasPulseSecret: Boolean(config.chariow.pulseSecret),
+        ipnUrl: ipnUrlFor("CHARIOW", origin),
+      },
     };
   });
 
@@ -262,7 +287,7 @@ export const savePaytechSettings = createServerFn({ method: "POST" })
     z.object({
       enabled: z.boolean(),
       env: z.enum(["test", "prod"]),
-      provider: z.enum(["PAYTECH", "PAYDUNYA"]).optional(),
+      provider: z.enum(["PAYTECH", "PAYDUNYA", "CHARIOW"]).optional(),
     })
   )
   .handler(async ({ data, context }) => {
@@ -275,7 +300,7 @@ export const savePaytechSettings = createServerFn({ method: "POST" })
     const patch = {
       payment_provider: provider,
       payments_enabled: data.enabled,
-      [provider === "PAYDUNYA" ? "paydunya_env" : "paytech_env"]: data.env,
+      ...(envSettingKey(provider) ? { [envSettingKey(provider)]: data.env } : {}),
     };
     if (settings?.id) {
       await base44.asServiceRole.entities.Settings.update(settings.id, patch);
@@ -300,10 +325,16 @@ export const testPaytechConnection = createServerFn({ method: "POST" })
         new Error(
           config.provider === "PAYDUNYA"
             ? "Clés PayDunya manquantes : ajoutez PAYDUNYA_MASTER_KEY, PAYDUNYA_PRIVATE_KEY et PAYDUNYA_TOKEN dans les variables d'environnement."
+            : config.provider === "CHARIOW"
+            ? "Clés Chariow manquantes : renseignez la clé API et le secret Pulse dans Paramètres."
             : "Clés PayTech manquantes : ajoutez PAYTECH_API_KEY et PAYTECH_API_SECRET dans les variables d'environnement."
         ),
         { status: 400 }
       );
+    }
+    if (config.provider === "CHARIOW") {
+      const store = await checkChariowStore(config.chariow);
+      return { ok: true, provider: config.provider, env: config.env, token: store.name || "chariow" };
     }
     const origin = requestOrigin();
     const checkout = await createPaymentCheckout(config, {

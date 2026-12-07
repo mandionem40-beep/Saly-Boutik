@@ -33,6 +33,12 @@ function envCredentials(providerId) {
       token: String(secrets.get("PAYDUNYA_TOKEN") || "").trim(),
     };
   }
+  if (providerId === "CHARIOW") {
+    return {
+      apiKey: String(secrets.get("CHARIOW_API_KEY") || "").trim(),
+      pulseSecret: String(secrets.get("CHARIOW_PULSE_SECRET") || "").trim(),
+    };
+  }
   return {};
 }
 

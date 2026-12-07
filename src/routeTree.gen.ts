@@ -52,6 +52,7 @@ import { Route as MerchantEspaceProduitsRouteImport } from './routes/_merchant/e
 import { Route as MerchantEspacePromotionsRouteImport } from './routes/_merchant/espace/promotions'
 import { Route as MerchantEspacePublierRouteImport } from './routes/_merchant/espace/publier'
 import { Route as MerchantEspaceStatistiquesRouteImport } from './routes/_merchant/espace/statistiques'
+import { Route as ApiChariowPulseRouteImport } from './routes/api/chariow/pulse'
 import { Route as ApiMerchantSessionRouteImport } from './routes/api/merchant/session'
 import { Route as ApiPaydunyaIpnRouteImport } from './routes/api/paydunya/ipn'
 import { Route as ApiPaytechIpnRouteImport } from './routes/api/paytech/ipn'
@@ -284,6 +285,11 @@ const MerchantEspaceStatistiquesRoute =
     path: '/espace/statistiques',
     getParentRoute: () => MerchantRoute,
   } as any)
+const ApiChariowPulseRoute = ApiChariowPulseRouteImport.update({
+  id: '/api/chariow/pulse',
+  path: '/api/chariow/pulse',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMerchantSessionRoute = ApiMerchantSessionRouteImport.update({
   id: '/api/merchant/session',
   path: '/api/merchant/session',
@@ -399,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/espace/promotions': typeof MerchantEspacePromotionsRoute
   '/espace/publier': typeof MerchantEspacePublierRoute
   '/espace/statistiques': typeof MerchantEspaceStatistiquesRoute
+  '/api/chariow/pulse': typeof ApiChariowPulseRoute
   '/api/merchant/session': typeof ApiMerchantSessionRoute
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
@@ -454,6 +461,7 @@ export interface FileRoutesByTo {
   '/espace/promotions': typeof MerchantEspacePromotionsRoute
   '/espace/publier': typeof MerchantEspacePublierRoute
   '/espace/statistiques': typeof MerchantEspaceStatistiquesRoute
+  '/api/chariow/pulse': typeof ApiChariowPulseRoute
   '/api/merchant/session': typeof ApiMerchantSessionRoute
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
@@ -514,6 +522,7 @@ export interface FileRoutesById {
   '/_merchant/espace/promotions': typeof MerchantEspacePromotionsRoute
   '/_merchant/espace/publier': typeof MerchantEspacePublierRoute
   '/_merchant/espace/statistiques': typeof MerchantEspaceStatistiquesRoute
+  '/api/chariow/pulse': typeof ApiChariowPulseRoute
   '/api/merchant/session': typeof ApiMerchantSessionRoute
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
@@ -572,6 +581,7 @@ export interface FileRouteTypes {
     | '/espace/promotions'
     | '/espace/publier'
     | '/espace/statistiques'
+    | '/api/chariow/pulse'
     | '/api/merchant/session'
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
@@ -627,6 +637,7 @@ export interface FileRouteTypes {
     | '/espace/promotions'
     | '/espace/publier'
     | '/espace/statistiques'
+    | '/api/chariow/pulse'
     | '/api/merchant/session'
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
@@ -686,6 +697,7 @@ export interface FileRouteTypes {
     | '/_merchant/espace/promotions'
     | '/_merchant/espace/publier'
     | '/_merchant/espace/statistiques'
+    | '/api/chariow/pulse'
     | '/api/merchant/session'
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
@@ -721,6 +733,7 @@ export interface RootRouteChildren {
   PaiementAnnuleRoute: typeof PaiementAnnuleRoute
   PaiementMerciRoute: typeof PaiementMerciRoute
   QCodeRoute: typeof QCodeRoute
+  ApiChariowPulseRoute: typeof ApiChariowPulseRoute
   ApiMerchantSessionRoute: typeof ApiMerchantSessionRoute
   ApiPaydunyaIpnRoute: typeof ApiPaydunyaIpnRoute
   ApiPaytechIpnRoute: typeof ApiPaytechIpnRoute
@@ -1035,6 +1048,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantEspaceStatistiquesRouteImport
       parentRoute: typeof MerchantRoute
     }
+    '/api/chariow/pulse': {
+      id: '/api/chariow/pulse'
+      path: '/api/chariow/pulse'
+      fullPath: '/api/chariow/pulse'
+      preLoaderRoute: typeof ApiChariowPulseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/merchant/session': {
       id: '/api/merchant/session'
       path: '/api/merchant/session'
@@ -1256,6 +1276,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaiementAnnuleRoute: PaiementAnnuleRoute,
   PaiementMerciRoute: PaiementMerciRoute,
   QCodeRoute: QCodeRoute,
+  ApiChariowPulseRoute: ApiChariowPulseRoute,
   ApiMerchantSessionRoute: ApiMerchantSessionRoute,
   ApiPaydunyaIpnRoute: ApiPaydunyaIpnRoute,
   ApiPaytechIpnRoute: ApiPaytechIpnRoute,

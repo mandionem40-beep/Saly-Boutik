@@ -65,6 +65,7 @@ function OffersAdminPage() {
       category_layout: o.category_layout || "square",
       custom_theme: o.custom_theme !== false,
       catalog_enabled: o.catalog_enabled !== false,
+      chariow_product_id: o.chariow_product_id || "",
     };
 
   const setDraft = (id, patch) =>
@@ -98,6 +99,7 @@ function OffersAdminPage() {
         category_layout: d.category_layout,
         custom_theme: d.custom_theme,
         catalog_enabled: d.catalog_enabled,
+        chariow_product_id: String(d.chariow_product_id || "").trim(),
       });
       setDrafts((prev) => {
         const next = { ...prev };
@@ -220,6 +222,18 @@ function OffersAdminPage() {
                       rows={4}
                       className="mt-1 w-full rounded-lg border border-[#E5E7EB] p-3 text-base outline-none focus:border-[#E5242A] sm:text-sm"
                     />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className={labelCls}>Produit Chariow (ID ou slug)</label>
+                    <input
+                      value={d.chariow_product_id}
+                      onChange={(e) => setDraft(o.id, { chariow_product_id: e.target.value })}
+                      placeholder="prd_… — même prix que ce forfait"
+                      className={inputCls}
+                    />
+                    <p className="mt-1 text-[10.5px] text-muted-foreground">
+                      Nécessaire seulement si Chariow est le moyen de paiement actif.
+                    </p>
                   </div>
                   <div>
                     <label className={labelCls}>Ordre</label>

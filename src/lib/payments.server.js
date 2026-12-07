@@ -1,16 +1,28 @@
 import { createPaytechCheckout, loadPaymentSettings, paytechConfig } from "@/lib/paytech.server";
 import { createPaydunyaCheckout, paydunyaConfig } from "@/lib/paydunya.server";
+import { chariowConfig, createChariowCheckout } from "@/lib/chariow.server";
 
 // Passerelle unique : le fournisseur actif est choisi dans les Paramètres
-// (PayTech ou PayDunya). Tout le reste de l'application passe par ici, donc
+// (PayTech, PayDunya ou Chariow). Tout le reste de l'application passe par ici, donc
 // ajouter les clés suffit à faire fonctionner le paiement partout.
 export const PROVIDER_LABELS = {
   PAYTECH: "PayTech",
   PAYDUNYA: "PayDunya",
+  CHARIOW: "Chariow",
   MANUAL: "Paiement manuel",
 };
 
-export const ONLINE_PROVIDERS = ["PAYTECH", "PAYDUNYA"];
+export const ONLINE_PROVIDERS = ["PAYTECH", "PAYDUNYA", "CHARIOW"];
+
+const IPN_PATHS = { PAYTECH: "paytech/ipn", PAYDUNYA: "paydunya/ipn", CHARIOW: "chariow/pulse" };
+
+// Colonne de la fiche Paramètres qui mémorise l'environnement du fournisseur.
+export function envSettingKey(provider) {
+  const id = normalizeProvider(provider);
+  if (id === "PAYDUNYA") return "paydunya_env";
+  if (id === "PAYTECH") return "paytech_env";
+  return null;
+}
 
 export function normalizeProvider(value) {
   const provider = String(value || "").toUpperCase();
@@ -22,17 +34,18 @@ export function providerLabel(value) {
 }
 
 export function ipnUrlFor(provider, origin) {
-  return `${origin}/api/${normalizeProvider(provider) === "PAYDUNYA" ? "paydunya" : "paytech"}/ipn`;
+  return `${origin}/api/${IPN_PATHS[normalizeProvider(provider)]}`;
 }
 
 export async function paymentConfig(base44) {
   const settings = await loadPaymentSettings(base44);
   const provider = normalizeProvider(settings?.payment_provider);
-  const [paytech, paydunya] = await Promise.all([
+  const [paytech, paydunya, chariow] = await Promise.all([
     paytechConfig(base44, settings),
     paydunyaConfig(base44, settings),
+    chariowConfig(base44, settings),
   ]);
-  const active = provider === "PAYDUNYA" ? paydunya : paytech;
+  const active = { PAYTECH: paytech, PAYDUNYA: paydunya, CHARIOW: chariow }[provider];
 
   return {
     provider,
@@ -43,6 +56,7 @@ export async function paymentConfig(base44) {
     urls: active.urls || { ipn: "", success: "", cancel: "" },
     paytech,
     paydunya,
+    chariow,
     settingsId: settings?.id || null,
     settingsEmail: settings?.email || "",
     settingsWhatsapp: settings?.whatsapp || "",
@@ -77,6 +91,11 @@ export function resolvePaymentUrls(config, origin, orderNumber = "") {
 export async function createPaymentCheckout(config, options) {
   if (!config.configured) {
     throw Object.assign(new Error("Le paiement en ligne n'est pas encore configuré."), { status: 503 });
+  }
+
+  if (config.provider === "CHARIOW") {
+    const checkout = await createChariowCheckout(config.chariow, options);
+    return { provider: "CHARIOW", env: config.env, token: checkout.token, redirectUrl: checkout.redirectUrl };
   }
 
   if (config.provider === "PAYDUNYA") {

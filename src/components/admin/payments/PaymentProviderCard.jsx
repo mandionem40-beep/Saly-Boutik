@@ -104,6 +104,10 @@ export default function PaymentProviderCard({ provider, onChanged }) {
           </button>
         </div>
 
+        {provider.setup && (
+          <p className="rounded-lg bg-[#F8F9FA] px-3 py-2 text-[11px] leading-relaxed text-[#4A4A4A]">{provider.setup}</p>
+        )}
+
         {provider.fields.map((field) => (
           <div key={field.key}>
             <label className={labelClass}>{field.label}</label>
@@ -135,7 +139,7 @@ export default function PaymentProviderCard({ provider, onChanged }) {
         </div>
 
         <div>
-          <label className={labelClass}>URL de notification IPN</label>
+          <label className={labelClass}>{provider.id === "CHARIOW" ? "URL du Pulse (à coller dans Chariow)" : "URL de notification IPN"}</label>
           <div className="mt-1 flex items-center gap-2">
             <input value={ipnUrl} onChange={(e) => setIpnUrl(e.target.value)} placeholder={provider.autoIpnUrl} className={`${urlInput} min-w-0 flex-1`} />
             <button

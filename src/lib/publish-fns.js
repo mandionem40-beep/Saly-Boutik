@@ -233,6 +233,13 @@ export const startPublishPayment = createServerFn({ method: "POST" })
         websiteUrl: origin,
         targetPayment: targetPaymentFor(data.country),
         customData: { business_id: business.id, order_id: order.id, order_number: order.order_number },
+        chariowProductId: offer.chariow_product_id || "",
+        customer: {
+          email: context.user.email || business.owner_email || business.email || "",
+          name: context.user.full_name || business.name,
+          phone: business.phone || business.whatsapp || "",
+          countryCode: data.country || "SN",
+        },
       });
 
       await base44.asServiceRole.entities.Payment.update(payment.id, {

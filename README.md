@@ -33,6 +33,11 @@ Les notifications (IPN) arrivent sur :
 
 - PayTech : `https://VOTRE-DOMAINE/api/paytech/ipn`
 - PayDunya : `https://VOTRE-DOMAINE/api/paydunya/ipn`
+- Chariow (Pulse « Vente réussie ») : `https://VOTRE-DOMAINE/api/chariow/pulse`
+
+Les clés de chaque fournisseur se saisissent dans **Admin → Paramètres** (chiffrées en base).
+Pour Chariow, créer dans Chariow un produit par forfait au même prix, puis coller son ID
+dans **Admin → Offres → Produit Chariow**.
 
 Mettre à jour ces URL dans les tableaux de bord PayTech / PayDunya après le premier déploiement.
 

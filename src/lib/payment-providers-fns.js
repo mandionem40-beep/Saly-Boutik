@@ -13,7 +13,13 @@ import {
 import { encryptCredentials } from "@/lib/payment-vault.server";
 import { createPaydunyaCheckout, paydunyaConfig } from "@/lib/paydunya.server";
 import { createPaytechCheckout, loadPaymentSettings, paytechConfig } from "@/lib/paytech.server";
-import { ipnUrlFor, normalizeProvider } from "@/lib/payments.server";
+import { chariowConfig, checkChariowStore } from "@/lib/chariow.server";
+import { envSettingKey, ipnUrlFor, normalizeProvider } from "@/lib/payments.server";
+
+const envPatch = (provider, env) => {
+  const key = envSettingKey(provider);
+  return key ? { [key]: env } : {};
+};
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 
@@ -72,6 +78,7 @@ export const getPaymentProvidersStatus = createServerFn({ method: "GET" })
           available: spec.available,
           reason: spec.reason || "",
           verification: spec.verification || "",
+          setup: spec.setup || "",
           currency: record?.currency || spec.currency,
           env: record?.env || "test",
           configured,
@@ -194,6 +201,10 @@ export const testPaymentProvider = createServerFn({ method: "POST" })
           cancel_url: `${origin}/admin/parametres`,
           custom_field: Buffer.from(JSON.stringify({ test: true })).toString("base64"),
         });
+      } else if (data.provider === "CHARIOW") {
+        const config = await chariowConfig(base44, settings);
+        if (!config.configured) throw new Error("Clé API ou secret Pulse Chariow manquant.");
+        await checkChariowStore(config);
       } else {
         const config = await paydunyaConfig(base44, settings);
         if (!config.configured) throw new Error("Clés PayDunya incomplètes.");
@@ -252,14 +263,14 @@ export const activatePaymentProvider = createServerFn({ method: "POST" })
     }
     const credentials = credentialsFromRecord(record, data.provider);
     if (!credentialsComplete(data.provider, credentials)) {
-      throw Object.assign(new Error("Clés incomplètes : enregistrez API KEY et API SECRET."), { status: 400 });
+      throw Object.assign(new Error("Clés incomplètes : enregistrez toutes les clés demandées."), { status: 400 });
     }
 
     const env = record.env === "prod" ? "prod" : "test";
     await patchSettings(base44, {
       payment_provider: data.provider,
       payments_enabled: true,
-      [data.provider === "PAYDUNYA" ? "paydunya_env" : "paytech_env"]: env,
+      ...envPatch(data.provider, env),
     });
 
     const records = Object.values(await allProviderRecords(base44));
@@ -311,8 +322,7 @@ export const deactivatePaymentProvider = createServerFn({ method: "POST" })
         await patchSettings(base44, {
           payment_provider: fallback.provider,
           payments_enabled: true,
-          [fallback.provider === "PAYDUNYA" ? "paydunya_env" : "paytech_env"]:
-            fallback.env === "prod" ? "prod" : "test",
+          ...envPatch(fallback.provider, fallback.env === "prod" ? "prod" : "test"),
         });
         await base44.asServiceRole.entities.PaymentProvider.update(fallback.id, { status: "ACTIVE" });
       }

@@ -27,6 +27,19 @@ export const PAYMENT_PROVIDERS = [
     verification: "Chaque notification est re-confirmée auprès de PayDunya côté serveur.",
   },
   {
+    id: "CHARIOW",
+    label: "Chariow",
+    available: true,
+    currency: "XOF",
+    fields: [
+      { key: "apiKey", label: "CLÉ API (sk_…)" },
+      { key: "pulseSecret", label: "SECRET PULSE (whsec_…)" },
+    ],
+    verification: "Pulse signé HMAC-SHA256, puis vente re-vérifiée auprès de l'API Chariow.",
+    setup:
+      "Dans Chariow : créez une clé API (droits checkout et lecture des ventes), un produit par forfait au même prix (à relier dans Offres), puis un Pulse « Vente réussie » vers l'adresse de notification ci-dessous.",
+  },
+  {
     id: "WAVE",
     label: "Wave",
     available: false,
