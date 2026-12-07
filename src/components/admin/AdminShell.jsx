@@ -6,6 +6,7 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  MessageCircle,
   Map,
   Megaphone,
   Menu,
@@ -27,6 +28,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { to: "/admin", label: "Vue d'ensemble", icon: LayoutDashboard, exact: true },
   { to: "/admin/utilisateurs", label: "Utilisateurs", icon: Users },
+  { to: "/admin/relances", label: "Relances WhatsApp", icon: MessageCircle },
   { to: "/admin/commerces", label: "Boutiques", icon: Store },
   { to: "/admin/commandes", label: "Commandes", icon: ShoppingBag },
   { to: "/admin/abonnements", label: "Abonnements & forfaits", icon: CreditCard },
@@ -107,13 +109,13 @@ export default function AdminShell({ children }) {
           <BrandMark className="h-8 w-8" />
         </Link>
 
-        <nav className="flex flex-1 flex-col items-center gap-0.5 overflow-visible py-2" aria-label="Navigation administration">
+        <nav className="no-scrollbar flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-visible py-2 [@media(max-height:620px)]:overflow-y-auto" aria-label="Navigation administration">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
               activeOptions={{ exact: to === "/admin" }}
-              className="group relative flex h-9 w-9 items-center justify-center rounded-lg text-[#4A4A4A] [@media(max-height:640px)]:h-8 [@media(max-height:640px)]:w-8 transition-colors hover:bg-[#F4F5F7] hover:text-[#111]"
+              className="group relative flex h-9 w-9 items-center justify-center rounded-lg text-[#4A4A4A] [@media(max-height:720px)]:h-8 [@media(max-height:720px)]:w-8 transition-colors hover:bg-[#F4F5F7] hover:text-[#111]"
               activeProps={{ className: "!bg-[#FDECEC] !text-[#E5242A]" }}
             >
               <Icon className="h-[17px] w-[17px]" />
@@ -186,15 +188,6 @@ export default function AdminShell({ children }) {
             >
               Voir le site public
             </Link>
-            <button
-              type="button"
-              onClick={signOut}
-              aria-label="Se déconnecter"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#111] px-3 text-[13px] font-semibold text-white hover:bg-[#2a2a2a]"
-            >
-              <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">Se déconnecter</span>
-            </button>
             <button type="button" onClick={() => setProfileOpen(true)} aria-label="Mon profil" className="rounded-full">
               <AdminAvatar user={user} />
             </button>

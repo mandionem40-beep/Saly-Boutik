@@ -38,6 +38,16 @@ const FILTERS = [
   { value: "admins", label: "Administrateurs" },
 ];
 
+// Vue « Relances » : seulement les commerçants à recontacter.
+const RELANCE_FILTERS = [
+  { value: "toRelance", label: "À relancer" },
+  { value: "inactive", label: "Inactifs (+30 j)" },
+  { value: "idle", label: "Peu actifs (8–30 j)" },
+  { value: "blocked", label: "Hors ligne / à renouveler" },
+  { value: "noShop", label: "Sans boutique" },
+  { value: "noPhone", label: "Sans numéro" },
+];
+
 const ACTIVITY = {
   active: { label: "Actif", tone: "bg-[#DCFCE7] text-[#166534]" },
   idle: { label: "Peu actif", tone: "bg-[#FEF3C7] text-[#92400E]" },
@@ -73,11 +83,12 @@ function relanceMessage(user) {
 
 const num = (value) => Number(value || 0).toLocaleString("fr-FR");
 
-function UsersPage() {
+export function UsersPage({ mode = "users" }) {
+  const relances = mode === "relances";
   const fetchUsers = useServerFn(getAdminUsers);
   const { data, loading } = useAsync(() => fetchUsers(), []);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(relances ? "toRelance" : "all");
   const [page, setPage] = useState(0);
 
   const users = data?.users || [];
@@ -86,6 +97,12 @@ function UsersPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return users.filter((user) => {
+      if (relances && user.role === "admin") return false;
+      if (
+        filter === "toRelance" &&
+        !(["idle", "inactive", "never"].includes(user.activity) || user.access?.blocked || !user.business)
+      )
+        return false;
       if (filter === "withShop" && !user.business) return false;
       if (filter === "noShop" && user.business) return false;
       if (filter === "published" && user.business?.status !== "PUBLISHED") return false;
@@ -121,8 +138,12 @@ function UsersPage() {
   return (
     <>
       <PageHeader
-        title="Utilisateurs"
-        description="Numéros, activité et relances WhatsApp des commerçants. Filtre les inactifs pour les relancer."
+        title={relances ? "Relances" : "Utilisateurs"}
+        description={
+          relances
+            ? "Commerçants peu actifs, inactifs, hors ligne ou sans boutique : relance-les en un clic sur WhatsApp."
+            : "Numéros, activité et relances WhatsApp des commerçants. Filtre les inactifs pour les relancer."
+        }
         actions={<ExportButton filename="saly-boutik-utilisateurs.csv" rows={csvRows} />}
       />
 
@@ -166,7 +187,7 @@ function UsersPage() {
               />
             </div>
             <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-              {FILTERS.map((item) => (
+              {(relances ? RELANCE_FILTERS : FILTERS).map((item) => (
                 <button
                   key={item.value}
                   type="button"

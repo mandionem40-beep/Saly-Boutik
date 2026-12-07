@@ -47,6 +47,12 @@ export function AuthProvider({ children }) {
       refresh: () => queryClient.fetchQuery({ ...authQuery, staleTime: 0 }),
       logout: () => {
         queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
+        // Les données privées gardées pour le mode hors connexion sont effacées.
+        try {
+          navigator.serviceWorker?.controller?.postMessage({ type: "logout" });
+        } catch {
+          /* pas de service worker */
+        }
         base44.auth.logout(window.location.origin);
       },
       navigateToLogin: () => base44.auth.redirectToLogin(currentUrl()),

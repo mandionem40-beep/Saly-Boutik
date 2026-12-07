@@ -39,6 +39,7 @@ import { Route as AuthedAdminMarketingRouteImport } from './routes/_authed/admin
 import { Route as AuthedAdminOffresRouteImport } from './routes/_authed/admin/offres'
 import { Route as AuthedAdminPaiementsRouteImport } from './routes/_authed/admin/paiements'
 import { Route as AuthedAdminParametresRouteImport } from './routes/_authed/admin/parametres'
+import { Route as AuthedAdminRelancesRouteImport } from './routes/_authed/admin/relances'
 import { Route as AuthedAdminUtilisateursRouteImport } from './routes/_authed/admin/utilisateurs'
 import { Route as MerchantEspaceIndexRouteImport } from './routes/_merchant/espace/index'
 import { Route as MerchantEspaceAvisRouteImport } from './routes/_merchant/espace/avis'
@@ -214,6 +215,11 @@ const AuthedAdminPaiementsRoute = AuthedAdminPaiementsRouteImport.update({
 const AuthedAdminParametresRoute = AuthedAdminParametresRouteImport.update({
   id: '/parametres',
   path: '/parametres',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminRelancesRoute = AuthedAdminRelancesRouteImport.update({
+  id: '/relances',
+  path: '/relances',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedAdminUtilisateursRoute = AuthedAdminUtilisateursRouteImport.update({
@@ -399,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/admin/offres': typeof AuthedAdminOffresRoute
   '/admin/paiements': typeof AuthedAdminPaiementsRoute
   '/admin/parametres': typeof AuthedAdminParametresRoute
+  '/admin/relances': typeof AuthedAdminRelancesRoute
   '/admin/utilisateurs': typeof AuthedAdminUtilisateursRoute
   '/espace/avis': typeof MerchantEspaceAvisRoute
   '/espace/categories': typeof MerchantEspaceCategoriesRoute
@@ -456,6 +463,7 @@ export interface FileRoutesByTo {
   '/admin/offres': typeof AuthedAdminOffresRoute
   '/admin/paiements': typeof AuthedAdminPaiementsRoute
   '/admin/parametres': typeof AuthedAdminParametresRoute
+  '/admin/relances': typeof AuthedAdminRelancesRoute
   '/admin/utilisateurs': typeof AuthedAdminUtilisateursRoute
   '/espace/avis': typeof MerchantEspaceAvisRoute
   '/espace/categories': typeof MerchantEspaceCategoriesRoute
@@ -518,6 +526,7 @@ export interface FileRoutesById {
   '/_authed/admin/offres': typeof AuthedAdminOffresRoute
   '/_authed/admin/paiements': typeof AuthedAdminPaiementsRoute
   '/_authed/admin/parametres': typeof AuthedAdminParametresRoute
+  '/_authed/admin/relances': typeof AuthedAdminRelancesRoute
   '/_authed/admin/utilisateurs': typeof AuthedAdminUtilisateursRoute
   '/_merchant/espace/avis': typeof MerchantEspaceAvisRoute
   '/_merchant/espace/categories': typeof MerchantEspaceCategoriesRoute
@@ -578,6 +587,7 @@ export interface FileRouteTypes {
     | '/admin/offres'
     | '/admin/paiements'
     | '/admin/parametres'
+    | '/admin/relances'
     | '/admin/utilisateurs'
     | '/espace/avis'
     | '/espace/categories'
@@ -635,6 +645,7 @@ export interface FileRouteTypes {
     | '/admin/offres'
     | '/admin/paiements'
     | '/admin/parametres'
+    | '/admin/relances'
     | '/admin/utilisateurs'
     | '/espace/avis'
     | '/espace/categories'
@@ -696,6 +707,7 @@ export interface FileRouteTypes {
     | '/_authed/admin/offres'
     | '/_authed/admin/paiements'
     | '/_authed/admin/parametres'
+    | '/_authed/admin/relances'
     | '/_authed/admin/utilisateurs'
     | '/_merchant/espace/avis'
     | '/_merchant/espace/categories'
@@ -970,6 +982,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminParametresRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/_authed/admin/relances': {
+      id: '/_authed/admin/relances'
+      path: '/relances'
+      fullPath: '/admin/relances'
+      preLoaderRoute: typeof AuthedAdminRelancesRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/admin/utilisateurs': {
       id: '/_authed/admin/utilisateurs'
       path: '/utilisateurs'
@@ -1186,6 +1205,7 @@ interface AuthedAdminRouteChildren {
   AuthedAdminOffresRoute: typeof AuthedAdminOffresRoute
   AuthedAdminPaiementsRoute: typeof AuthedAdminPaiementsRoute
   AuthedAdminParametresRoute: typeof AuthedAdminParametresRoute
+  AuthedAdminRelancesRoute: typeof AuthedAdminRelancesRoute
   AuthedAdminUtilisateursRoute: typeof AuthedAdminUtilisateursRoute
   AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
   AuthedAdminClientsCustomerIdRoute: typeof AuthedAdminClientsCustomerIdRoute
@@ -1205,6 +1225,7 @@ const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminOffresRoute: AuthedAdminOffresRoute,
   AuthedAdminPaiementsRoute: AuthedAdminPaiementsRoute,
   AuthedAdminParametresRoute: AuthedAdminParametresRoute,
+  AuthedAdminRelancesRoute: AuthedAdminRelancesRoute,
   AuthedAdminUtilisateursRoute: AuthedAdminUtilisateursRoute,
   AuthedAdminIndexRoute: AuthedAdminIndexRoute,
   AuthedAdminClientsCustomerIdRoute: AuthedAdminClientsCustomerIdRoute,

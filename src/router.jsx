@@ -11,7 +11,10 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     defaultPreload: "intent",
-    defaultPreloadStaleTime: 0,
+    // Données de page réutilisées 30 s : retours en arrière instantanés, moins
+    // de requêtes sur une connexion lente (rafraîchies ensuite en arrière-plan).
+    defaultStaleTime: 30_000,
+    defaultPreloadStaleTime: 30_000,
     defaultErrorComponent: DefaultCatchBoundary,
     defaultNotFoundComponent: () => <NotFound />,
     scrollRestoration: true,

@@ -11,7 +11,7 @@ export function isCloudinary(url) {
 }
 
 /** URL Cloudinary redimensionnée (largeur max) en format et qualité automatiques. */
-export function cloudinaryUrl(url, { width, crop = "c_limit" } = {}) {
+export function cloudinaryUrl(url, { width, crop = "c_limit", eco = false } = {}) {
   const raw = cloudinaryOriginal(String(url || "").trim());
   const match = CLOUDINARY.exec(raw);
   if (!match) return raw;
@@ -20,7 +20,7 @@ export function cloudinaryUrl(url, { width, crop = "c_limit" } = {}) {
   // Ne touche pas une URL déjà transformée.
   if (TRANSFORM_SEGMENT.test(first) && !/^v\d+$/.test(first)) return raw;
   if (/\/video\/upload\//.test(base)) return `${base}q_auto/${rest}`;
-  const parts = ["f_auto", "q_auto"];
+  const parts = ["f_auto", eco ? "q_auto:eco" : "q_auto"];
   if (width) parts.push(crop, `w_${Math.round(width)}`);
   return `${base}${parts.join(",")}/${rest}`;
 }
@@ -32,9 +32,11 @@ export function cloudinaryOriginal(url) {
 
 export const CLOUDINARY_WIDTHS = [320, 480, 640, 828, 1080, 1440];
 
-export function cloudinarySrcSet(url) {
+export function cloudinarySrcSet(url, { eco = false } = {}) {
   url = cloudinaryOriginal(url);
-  return CLOUDINARY_WIDTHS.map((w) => `${cloudinaryUrl(url, { width: w })} ${w}w`).join(", ");
+  // Connexion lente : tailles plafonnées et compression plus forte.
+  const widths = eco ? CLOUDINARY_WIDTHS.filter((w) => w <= 640) : CLOUDINARY_WIDTHS;
+  return widths.map((w) => `${cloudinaryUrl(url, { width: w, eco })} ${w}w`).join(", ");
 }
 
 export function optimizedImage(url, { width = 1600 } = {}) {
@@ -44,4 +46,12 @@ export function optimizedImage(url, { width = 1600 } = {}) {
   const match = PUBLIC_FILE.exec(raw);
   if (!match) return raw;
   return `https://media.base44.com/images/public/${match[1]}/${match[2]}`;
+}
+
+/** Connexion lente ou « économie de données » activée sur le téléphone. */
+export function lowDataMode() {
+  if (typeof navigator === "undefined") return false;
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!c) return false;
+  return Boolean(c.saveData) || ["slow-2g", "2g"].includes(c.effectiveType);
 }

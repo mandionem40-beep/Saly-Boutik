@@ -7,6 +7,7 @@ import { AuthProvider } from "@/lib/AuthContext";
 import InstallPrompt from "@/components/site/InstallPrompt";
 import InstallTracker from "@/components/site/InstallTracker";
 import { setupServiceWorker } from "@/lib/pwa";
+import OfflineBanner from "@/components/OfflineBanner";
 import { BRAND } from "@/lib/brand";
 import appCss from "@/index.css?url";
 
@@ -67,6 +68,7 @@ function RootComponent() {
 
   return (
     <AuthProvider>
+      <OfflineBanner />
       <Outlet />
       <InstallTracker />
       <InstallPrompt />
