@@ -66,7 +66,7 @@ function OffersAdminPage() {
       custom_theme: o.custom_theme !== false,
       catalog_enabled: o.catalog_enabled !== false,
       chariow_product_id: o.chariow_product_id || "",
-      monthly_price: o.monthly_price ?? 15000,
+      monthly_price: o.monthly_price ?? 1500,
       chariow_monthly_product_id: o.chariow_monthly_product_id || "",
     };
 
@@ -186,7 +186,7 @@ function OffersAdminPage() {
                   <p className="font-display text-sm font-extrabold text-[#111]">
                     {o.name}{" "}
                     <span className="text-[#E5242A]">
-                      · {formatFcfa(o.price)} puis {formatFcfa(o.monthly_price ?? 15000)} / mois
+                      · {formatFcfa(o.price)} puis {formatFcfa(o.monthly_price ?? 1500)} / mois
                     </span>
                   </p>
                   <button

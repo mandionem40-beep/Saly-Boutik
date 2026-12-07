@@ -91,7 +91,7 @@ export const getPublishOptions = createServerFn({ method: "POST" })
         slug: offer.slug,
         name: offer.name,
         price: offer.price,
-        monthly_price: Number(offer.monthly_price ?? 15000) || 0,
+        monthly_price: Number(offer.monthly_price ?? 1500) || 0,
         description: offer.description || "",
         features: offer.features || [],
         is_featured: offer.is_featured === true,
@@ -306,7 +306,7 @@ export const startRenewalPayment = createServerFn({ method: "POST" })
     if (!offer || offer.is_active === false) {
       throw Object.assign(new Error("Ce forfait n'est plus proposé : choisis-en un autre."), { status: 400 });
     }
-    const amount = Number(offer.monthly_price ?? 15000);
+    const amount = Number(offer.monthly_price ?? 1500);
     if (!Number.isFinite(amount) || amount <= 0) {
       throw Object.assign(new Error("La mensualité de ce forfait n'est pas configurée."), { status: 400 });
     }

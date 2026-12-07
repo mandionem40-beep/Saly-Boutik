@@ -26,7 +26,7 @@ export function billingState(business, paidOrder, offer) {
     paid_until: end.toISOString(),
     days_left: Math.max(0, daysLeft),
     expired: daysLeft <= 0,
-    monthly_price: Number(offer?.monthly_price ?? 15000) || 0,
+    monthly_price: Number(offer?.monthly_price ?? 1500) || 0,
   };
 }
 

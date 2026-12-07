@@ -46,7 +46,7 @@ export function landingPlans(offers = []) {
       key: limits.tier || offer.slug,
       name: offer.name,
       price: Number(offer.price),
-      monthly: Number(offer.monthly_price ?? 15000) || 0,
+      monthly: Number(offer.monthly_price ?? 1500) || 0,
       featured: offer.is_featured === true,
       slug: offer.slug,
       cta: `Choisir ${offer.name}`,

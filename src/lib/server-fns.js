@@ -64,7 +64,7 @@ export const getPublicHome = createServerFn({ method: "GET" }).handler(async ({ 
       name: o.name,
       slug: o.slug,
       price: o.price,
-      monthly_price: o.monthly_price ?? 15000,
+      monthly_price: o.monthly_price ?? 1500,
       description: o.description,
       features: o.features || [],
       max_products: o.max_products ?? 0,
