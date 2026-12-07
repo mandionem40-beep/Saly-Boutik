@@ -59,11 +59,11 @@ export default function PlanOverview({ plan, validity, subscription, order, prod
         </div>
       </div>
 
-      {validity ? (
+      {validity && validity.kind !== "paid" ? (
         <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-[#92400E]">
           <Clock className="h-3.5 w-3.5" />
           {validity.expired
-            ? "Période gratuite terminée : passez à un forfait pour plus de produits."
+            ? "Période gratuite terminée : ta boutique est hors ligne jusqu'au choix d'un forfait."
             : `Fin de la période gratuite : ${formatDate(validity.expires_at)} (${validity.days_left} jours)`}
         </p>
       ) : null}

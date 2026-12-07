@@ -42,8 +42,13 @@ export default function MerchantShell() {
   // Seule une suspension administrative bloque l'espace commerçant.
   const blocked = space?.subscription?.blocked === true;
   const pageUrl = business?.slug ? buildPageUrl(business.slug) : "";
+  // Abonnement non payé : seule la page de paiement (et les paramètres, pour
+  // voir le décompte) reste accessible tant que le renouvellement n'est pas payé.
+  const reason = space?.subscription?.reason;
+  const paymentPages = ["/espace/publier", "/espace/forfaits", "/espace/parametres"];
+  const fullLock = blocked && !paymentPages.some((path) => pathname.startsWith(path));
   const status = blocked
-    ? { label: "Suspendue", tone: "bg-[#FEE2E2] text-[#991B1B]" }
+    ? { label: reason === "suspended" ? "Suspendue" : "Hors ligne", tone: "bg-[#FEE2E2] text-[#991B1B]" }
     : STATUS[business?.status] || STATUS.DRAFT;
 
   if (loading) {
@@ -165,12 +170,18 @@ export default function MerchantShell() {
       </header>
 
       <main className="mx-auto w-full max-w-4xl px-4 py-4 lg:px-8 lg:py-6">
-        {blocked && (
-          <div className="mb-4">
-            <SubscriptionLock subscription={space.subscription} />
-          </div>
+        {fullLock ? (
+          <SubscriptionLock subscription={space.subscription} variant="page" />
+        ) : (
+          <>
+            {blocked && (
+              <div className="mb-4">
+                <SubscriptionLock subscription={space.subscription} />
+              </div>
+            )}
+            <Outlet />
+          </>
         )}
-        <Outlet />
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white lg:hidden">

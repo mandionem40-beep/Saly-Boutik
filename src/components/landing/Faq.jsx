@@ -1,8 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import Reveal from "@/components/landing/Reveal";
 import AnimatedHeading from "@/components/landing/AnimatedHeading";
+import { landingPlans } from "@/lib/landing-plans";
+import { formatFcfa } from "@/lib/format";
 
-const FAQ = [
+const BASE_FAQ = [
   {
     q: "Qu'est-ce que Saly Boutik ?",
     a: "Saly Boutik est une plateforme par abonnement : tu choisis un forfait, tu crées ta boutique digitale et tu la partages par lien ou QR code. Produits, photos, prix, contacts, réseaux sociaux, panier et commandes WhatsApp sont inclus.",
@@ -10,18 +12,6 @@ const FAQ = [
   {
     q: "Comment créer ma boutique ?",
     a: "Crée ton compte, puis suis le parcours en étapes : nom et activité, logo et couverture, couleurs, contacts, réseaux sociaux et produits. Tu choisis ensuite ton forfait pour publier ta boutique.",
-  },
-  {
-    q: "Quels sont les forfaits ?",
-    a: "Gratuit : 4 produits et 2 photos par produit, 30 jours offerts. Starter : 10 produits et 3 photos. Business : 30 produits et 4 photos. Premium : 150 produits, 5 photos et les statistiques. Les catégories et les badges Promo sont inclus à partir de Starter.",
-  },
-  {
-    q: "Comment payer mon abonnement ?",
-    a: "Le paiement se fait en ligne depuis ton espace commerçant, avec Wave, Orange Money ou carte bancaire. Ton forfait s'active dès la confirmation du paiement.",
-  },
-  {
-    q: "Que se passe-t-il à la fin des 30 jours offerts ?",
-    a: "Ta boutique et tes contenus restent conservés. Pour continuer à la publier, tu choisis un forfait payant depuis ton espace : rien n'est supprimé, tu retrouves tout dès l'activation.",
   },
   {
     q: "Puis-je changer de forfait plus tard ?",
@@ -38,14 +28,6 @@ const FAQ = [
   {
     q: "Puis-je commencer gratuitement ?",
     a: "Oui. Le forfait Gratuit publie ta boutique immédiatement, sans paiement : 4 produits, 2 photos par produit, panier et commandes WhatsApp pendant 30 jours.",
-  },
-  {
-    q: "Combien de produits puis-je ajouter ?",
-    a: "4 produits avec le forfait Gratuit, 10 en Starter, 30 en Business et 150 en Premium.",
-  },
-  {
-    q: "Combien de photos puis-je ajouter par produit ?",
-    a: "2 photos avec le forfait Gratuit, 3 en Starter, 4 en Business et 5 en Premium.",
   },
   {
     q: "Comment mes clients commandent-ils ?",
@@ -77,7 +59,48 @@ const FAQ = [
   },
 ];
 
-export default function Faq() {
+// Réponses sur les forfaits calculées depuis la configuration réelle
+// (Admin → Offres) : prix, abonnement et limites restent toujours exacts.
+function pricingFaq(offers) {
+  const plans = landingPlans(offers);
+  const paid = plans.filter((p) => p.price > 0);
+  const free = plans[0];
+  const monthly = paid[0]?.monthly || 0;
+  const list = (fn) => paid.map(fn).join(", ");
+  return [
+    {
+      q: "Quels sont les forfaits ?",
+      a: `Gratuit : ${free.limits.products} produits et ${free.limits.gallery} photos par produit, 30 jours offerts. ${paid
+        .map((p) => `${p.name} : ${formatFcfa(p.price)}, ${p.limits.products} produits et ${p.limits.gallery} photos par produit`)
+        .join(". ")}. Les statistiques sont incluses dans le forfait ${paid[paid.length - 1]?.name || "Premium"}.`,
+    },
+    {
+      q: "Comment fonctionne l'abonnement ?",
+      a: `Tu paies d'abord le forfait choisi (${list((p) => `${p.name} ${formatFcfa(p.price)}`)}), qui couvre 31 jours. Ensuite, l'abonnement est de ${formatFcfa(monthly)} par mois. Un décompte dans ton espace (Paramètres) t'indique la date du prochain renouvellement et te prévient avant l'échéance.`,
+    },
+    {
+      q: "Que se passe-t-il si je ne renouvelle pas ?",
+      a: "Ta boutique est mise hors ligne et ton espace est bloqué jusqu'au paiement du renouvellement. Rien n'est supprimé : produits, photos et réglages reviennent dès le paiement.",
+    },
+    {
+      q: "Que se passe-t-il à la fin des 30 jours offerts ?",
+      a: "Ta boutique est mise hors ligne. Tes contenus sont conservés : choisis un forfait pour la remettre en ligne.",
+    },
+    {
+      q: "Comment payer mon abonnement ?",
+      a: "Le paiement se fait en ligne depuis ton espace commerçant, avec Wave, Orange Money ou carte bancaire. Ton forfait s'active dès la confirmation du paiement.",
+    },
+    {
+      q: "Combien de produits et de photos puis-je ajouter ?",
+      a: `Gratuit : ${free.limits.products} produits, ${free.limits.gallery} photos par produit. ${paid
+        .map((p) => `${p.name} : ${p.limits.products} produits, ${p.limits.gallery} photos`)
+        .join(". ")}.`,
+    },
+  ];
+}
+
+export default function Faq({ offers = [] }) {
+  const FAQ = [...BASE_FAQ.slice(0, 2), ...pricingFaq(offers), ...BASE_FAQ.slice(2)];
   return (
     <section className="mx-auto max-w-3xl px-5 py-20" id="faq">
       <Reveal>

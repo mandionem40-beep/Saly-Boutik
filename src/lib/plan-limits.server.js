@@ -1,8 +1,8 @@
-import { isStoryLive, planLimits } from "@/lib/plan-limits";
+import { isStoryLive, planLimits, planValidity } from "@/lib/plan-limits";
 
 export const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 
-export const PLAN_PERIOD_DAYS = 30;
+export const PLAN_PERIOD_DAYS = 31;
 const DAY = 86400000;
 
 // Date de fin de la période payée : stockée sur la boutique à chaque paiement
@@ -26,7 +26,7 @@ export function billingState(business, paidOrder, offer) {
     paid_until: end.toISOString(),
     days_left: Math.max(0, daysLeft),
     expired: daysLeft <= 0,
-    monthly_price: Number(offer?.monthly_price ?? 1500) || 0,
+    monthly_price: Number(offer?.monthly_price ?? 15000) || 0,
   };
 }
 
@@ -173,4 +173,47 @@ export async function statsEnabledFor(base44, business) {
     offerCache.set(id, { offer, expires: Date.now() + 5 * 60 * 1000 });
   }
   return planLimits(offer).stats_enabled === true;
+}
+
+// Accès à la boutique : une boutique dont l'abonnement n'est pas à jour est
+// mise hors ligne et son espace bloqué jusqu'au paiement.
+//  - forfait payant : actif jusqu'à la fin de la période payée (31 jours) ;
+//  - forfait gratuit : actif pendant les 30 jours offerts ;
+//  - boutiques gérées par Saly Boutik (sans commerçant propriétaire) : jamais bloquées.
+export function accessState(business, plan) {
+  if (!business) return { blocked: false, reason: "active" };
+  if (business.status === "SUSPENDED" || business.page_status === "SUSPENDED") {
+    return { blocked: true, reason: "suspended" };
+  }
+  if (!String(business.owner_email || "").trim()) return { blocked: false, reason: "managed" };
+
+  const billing = plan?.billing || null;
+  if (billing) {
+    return billing.expired
+      ? { blocked: true, reason: "expired", plan_name: billing.plan_name, monthly_price: billing.monthly_price, ends_at: billing.paid_until }
+      : { blocked: false, reason: "active", plan_name: billing.plan_name, monthly_price: billing.monthly_price, ends_at: billing.paid_until };
+  }
+  const free = planValidity(business, { tier: "free" });
+  if (free?.expired) return { blocked: true, reason: "free_ended", ends_at: free.expires_at };
+  return { blocked: false, reason: "free", ends_at: free?.expires_at || "" };
+}
+
+// Période en cours affichée au commerçant (décompte) : gratuite ou payée.
+export function periodOf(business, plan) {
+  const billing = plan?.billing;
+  if (billing) {
+    const end = new Date(billing.paid_until);
+    return {
+      kind: "paid",
+      plan_name: billing.plan_name,
+      monthly_price: billing.monthly_price,
+      start: new Date(end.getTime() - PLAN_PERIOD_DAYS * DAY).toISOString(),
+      expires_at: billing.paid_until,
+      days_left: billing.days_left,
+      expired: billing.expired,
+      days: PLAN_PERIOD_DAYS,
+    };
+  }
+  const free = planValidity(business, { tier: "free" });
+  return free ? { kind: "free", ...free } : null;
 }

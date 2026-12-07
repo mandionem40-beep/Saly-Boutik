@@ -15,7 +15,7 @@ const COMPARISON = [
   { label: "Photos par produit", value: (p) => `${p.limits.gallery}` },
   { label: "Catégories", value: (p) => (p.limits.categories ? yes : "Non") },
   { label: "Badges Promo", value: (p) => (p.limits.badges ? yes : "Non") },
-  { label: "Intégration (1er mois inclus)", value: (p) => (p.price > 0 ? formatFcfa(p.price) : "Gratuit") },
+  { label: "Forfait (31 jours inclus)", value: (p) => (p.price > 0 ? formatFcfa(p.price) : "Gratuit") },
   { label: "Ensuite, chaque mois", value: (p) => (p.price > 0 ? formatFcfa(p.monthly) : "—") },
   { label: "Panier", value: () => yes },
   { label: "Commande WhatsApp", value: () => yes },
@@ -43,7 +43,7 @@ function PlanCard({ plan }) {
         {plan.price > 0 ? formatFcfa(plan.price) : "0 FCFA"}
       </p>
       <p className="mt-1.5 text-[12px] font-semibold text-muted-foreground">
-        {plan.price > 0 ? `à l'inscription, puis ${formatFcfa(plan.monthly)} / mois` : "30 jours offerts"}
+        {plan.price > 0 ? `le 1er mois, puis ${formatFcfa(plan.monthly)} / mois` : "30 jours offerts"}
       </p>
 
       <ul className="mt-4 flex-1 space-y-2">
@@ -92,7 +92,7 @@ export default function Offers({ offers = [] }) {
           </h2>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">
             Saly Boutik fonctionne par abonnement : commence gratuitement, puis active le forfait adapté à ton
-            catalogue avec de petits frais d'intégration et une mensualité. Les limites affichées sont celles réellement appliquées à ta boutique.
+            catalogue : tu paies le forfait, puis l'abonnement chaque mois. Les limites affichées sont celles réellement appliquées à ta boutique.
           </p>
         </Reveal>
 

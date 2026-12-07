@@ -6,7 +6,7 @@ import { optimizedImage } from "@/lib/image-url";
 import { computeStats } from "@/lib/analytics-stats";
 import { requireUser } from "@/lib/auth-middleware";
 import { merchantSessionBusiness } from "@/lib/merchant-token.server";
-import { activeStories, expireStories, planForBusiness, statsEnabledFor, subscriptionState } from "@/lib/plan-limits.server";
+import { accessState, activeStories, expireStories, periodOf, planForBusiness, statsEnabledFor, subscriptionState } from "@/lib/plan-limits.server";
 import { allowsContentType, allowsPromoBadges, galleryLimit, planValidity } from "@/lib/plan-limits";
 import { activityFor } from "@/lib/activity-config";
 import { currencyCode } from "@/lib/currencies";
@@ -62,7 +62,7 @@ export const getPublicHome = createServerFn({ method: "GET" }).handler(async ({ 
       name: o.name,
       slug: o.slug,
       price: o.price,
-      monthly_price: o.monthly_price ?? 1500,
+      monthly_price: o.monthly_price ?? 15000,
       description: o.description,
       features: o.features || [],
       max_products: o.max_products ?? 0,
@@ -149,6 +149,7 @@ export const resolveQrCode = createServerFn({ method: "GET" })
 
     const business = await base44.asServiceRole.entities.Business.get(qr.business_id).catch(() => null);
     if (!business || business.status !== "PUBLISHED") return null;
+    if (accessState(business, await planForBusiness(base44, business)).blocked) return null;
 
     await base44.asServiceRole.entities.QrCode.update(qr.id, {
       scans: (qr.scans || 0) + 1,
@@ -228,6 +229,7 @@ export const getPublicProduct = createServerFn({ method: "GET" })
     const siblings = rows(await base44.asServiceRole.entities.BusinessProduct.filter({ business_id: business.id }, { sort: "sort_order", limit: 300 }));
 
     const plan = await planForBusiness(base44, business);
+    if (accessState(business, plan).blocked) return null;
     const base = pageDataFromBusiness(business, {
       products: siblings,
       promoBadges: plan.promo_badges !== false,
@@ -431,6 +433,8 @@ export const getPublicBusiness = createServerFn({ method: "GET" })
     // Stories : expiration recalculée côté serveur à chaque lecture, en
     // parallèle des autres requêtes pour ne pas allonger l'affichage.
     const [, plan] = await Promise.all([expireStories(base44, business.id), planForBusiness(base44, business)]);
+    // Abonnement non renouvelé (ou période gratuite finie) : boutique hors ligne.
+    if (accessState(business, plan).blocked) return null;
     const stories = await activeStories(base44, business.id);
     const visibleStories = plan.max_stories > 0 ? stories.slice(0, plan.max_stories) : [];
 
@@ -572,8 +576,11 @@ export const getMySpace = createServerFn({ method: "POST" })
             created_date: order.created_date || "",
           }
         : null,
-      validity: planValidity(business, plan),
-      subscription: subscriptionState(business, order),
+      validity: periodOf(business, plan),
+      subscription: (() => {
+        const access = accessState(business, plan);
+        return { ...subscriptionState(business, order), ...access, locked: access.blocked };
+      })(),
       origin: requestOrigin(),
     };
   });

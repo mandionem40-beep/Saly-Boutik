@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Sparkles, TimerReset } from "lucide-react";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatFcfa } from "@/lib/format";
 
 const pad = (value) => String(value).padStart(2, "0");
 
@@ -13,8 +13,8 @@ const UNITS = [
 ];
 
 /**
- * Décompte de la période gratuite, affiché uniquement tant que le forfait
- * appliqué est le forfait gratuit.
+ * Décompte de la période en cours : les 30 jours offerts, ou la période payée
+ * de l'abonnement (31 jours). Avertit avant l'échéance du renouvellement.
  */
 export default function PlanCountdown({ validity, plan }) {
   const [now, setNow] = useState(null);
@@ -36,6 +36,10 @@ export default function PlanCountdown({ validity, plan }) {
   const total = Math.max(1, end - start);
   const progress = Math.min(100, Math.max(0, ((total - remaining) / total) * 100));
 
+  const paid = validity.kind === "paid";
+  const soon = !expired && remaining <= 5 * 86400000;
+  const monthly = formatFcfa(validity.monthly_price || 0);
+
   const values = {
     days: Math.floor(remaining / 86400000),
     hours: Math.floor((remaining % 86400000) / 3600000),
@@ -53,21 +57,32 @@ export default function PlanCountdown({ validity, plan }) {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/75">
-              {expired ? "Période gratuite terminée" : "Période gratuite"}
+              {paid
+                ? expired
+                  ? "Abonnement expiré"
+                  : `Abonnement ${validity.plan_name || ""}`
+                : expired
+                ? "Période gratuite terminée"
+                : "Période gratuite"}
             </p>
             <p className="mt-0.5 font-display text-[13px] font-extrabold leading-snug">
-              {expired ? "Passe à un forfait pour tout débloquer" : "Ton forfait gratuit expire dans"}
+              {expired
+                ? "Ta boutique est hors ligne"
+                : paid
+                ? "Prochain renouvellement dans"
+                : "Ton forfait gratuit expire dans"}
             </p>
           </div>
           <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-white/90 backdrop-blur-sm">
-            {plan?.name || "Gratuit"}
+            {paid ? validity.plan_name || plan?.name : "Gratuit"}
           </span>
         </div>
 
         {expired ? (
           <p className="mt-2.5 rounded-xl bg-white/15 px-3 py-2 text-[11.5px] font-semibold leading-snug">
-            Ta boutique reste en ligne, limitée à {plan?.max_products ?? 4} produits. Un forfait débloque les
-            catégories, les promotions, les Stories et plus de photos.
+            {paid
+              ? `Paie le renouvellement (${monthly}) pour remettre ta boutique en ligne. Tes produits et photos sont conservés.`
+              : "Choisis un forfait pour remettre ta boutique en ligne. Tes produits et photos sont conservés."}
           </p>
         ) : (
           <>
@@ -81,6 +96,14 @@ export default function PlanCountdown({ validity, plan }) {
                 </div>
               ))}
             </div>
+
+            {soon && (
+              <p className="mt-2.5 rounded-xl bg-white/15 px-3 py-2 text-[11.5px] font-semibold leading-snug">
+                {paid
+                  ? `Pense à renouveler : ${monthly}. Sans paiement, ta boutique sera mise hors ligne.`
+                  : "Ta période gratuite se termine bientôt : choisis un forfait pour rester en ligne."}
+              </p>
+            )}
 
             <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/20">
               <div
@@ -99,10 +122,11 @@ export default function PlanCountdown({ validity, plan }) {
             </span>
           </p>
           <Link
-            to="/espace/forfaits"
+            to={paid || expired ? "/espace/publier" : "/espace/forfaits"}
             className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-3 text-[11.5px] font-extrabold text-[#B2121A] shadow-sm transition-transform active:scale-95"
           >
-            <Sparkles className="h-3.5 w-3.5" /> Mon forfait <ArrowRight className="h-3 w-3" />
+            <Sparkles className="h-3.5 w-3.5" />
+            {paid ? "Renouveler" : expired ? "Choisir un forfait" : "Mon forfait"} <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
       </div>

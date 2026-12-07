@@ -77,8 +77,8 @@ export const DEFAULT_PLAN = {
 export const PLAN_TIERS = {
   free: { max_products: 4, max_gallery: 2, categories: false, promo_badges: false, stats: false },
   starter: { max_products: 10, max_gallery: 3, categories: true, promo_badges: true, stats: false },
-  business: { max_products: 30, max_gallery: 4, categories: true, promo_badges: true, stats: false },
-  premium: { max_products: 150, max_gallery: 5, categories: true, promo_badges: true, stats: true },
+  business: { max_products: 20, max_gallery: 4, categories: true, promo_badges: true, stats: false },
+  premium: { max_products: 60, max_gallery: 5, categories: true, promo_badges: true, stats: true },
 };
 
 /** Le forfait donne-t-il accès aux statistiques ? */

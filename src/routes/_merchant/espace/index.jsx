@@ -250,8 +250,10 @@ function MerchantHome() {
             <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E5242A]" />
             <span className={validity.expired ? "font-semibold text-[#991B1B]" : "text-muted-foreground"}>
               {validity.expired
-                ? `Forfait gratuit expiré le ${dateFr(validity.expires_at)}. Tes données sont conservées : choisis un forfait pour renouveler.`
-                : `Créé le ${dateFr(validity.start)} · expire le ${dateFr(validity.expires_at)} · ${validity.days_left} jour${validity.days_left > 1 ? "s" : ""} restant${validity.days_left > 1 ? "s" : ""}`}
+                ? validity.kind === "paid"
+                  ? `Abonnement expiré le ${dateFr(validity.expires_at)} : boutique hors ligne jusqu'au renouvellement. Tes données sont conservées.`
+                  : `Forfait gratuit expiré le ${dateFr(validity.expires_at)} : boutique hors ligne. Tes données sont conservées, choisis un forfait.`
+                : `${validity.kind === "paid" ? "Payé jusqu'au" : "Période gratuite jusqu'au"} ${dateFr(validity.expires_at)} · ${validity.days_left} jour${validity.days_left > 1 ? "s" : ""} restant${validity.days_left > 1 ? "s" : ""}`}
             </span>
           </div>
         ) : null}

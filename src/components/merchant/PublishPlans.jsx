@@ -185,8 +185,8 @@ export default function PublishPlans({ selectedSlug, payment }) {
               <p className="font-display text-[14px] font-extrabold text-[#111]">Mensualité · forfait {billing.plan_name}</p>
               <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
                 {billing.expired
-                  ? `Ton forfait a expiré le ${formatDate(billing.paid_until)}. Tes limites sont revenues au gratuit jusqu'au paiement.`
-                  : `Payé jusqu'au ${formatDate(billing.paid_until)} (${billing.days_left} jour${billing.days_left > 1 ? "s" : ""}). Payer maintenant ajoute 30 jours.`}
+                  ? `Ton abonnement a expiré le ${formatDate(billing.paid_until)}. Ta boutique est hors ligne jusqu'au paiement du renouvellement.`
+                  : `Payé jusqu'au ${formatDate(billing.paid_until)} (${billing.days_left} jour${billing.days_left > 1 ? "s" : ""}). Payer maintenant ajoute 31 jours.`}
               </p>
             </div>
           </div>
@@ -197,18 +197,18 @@ export default function PublishPlans({ selectedSlug, payment }) {
             className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E5242A] text-[12.5px] font-bold text-white disabled:opacity-50"
           >
             {busy === "renewal" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-            Payer la mensualité · {formatFcfa(billing.monthly_price)}
+            {billing.expired ? "Payer le renouvellement" : "Payer la mensualité"} · {formatFcfa(billing.monthly_price)}
           </button>
         </div>
       ) : null}
 
-      {!online && (
+      {!online && freePlan?.available !== false && (
         <div className="rounded-2xl border-2 border-[#E5242A] bg-white p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="font-display text-[14px] font-extrabold text-[#111]">Forfait gratuit</p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                {freePlan?.max_products || 4} produits · {freePlan?.max_gallery || 5} photos par produit ·{" "}
+                {freePlan?.max_products || 4} produits · {freePlan?.max_gallery || 2} photos par produit ·{" "}
                 {freePlan?.days || 30} jours
               </p>
             </div>
@@ -245,7 +245,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
             <span className="font-display text-[15px] font-extrabold text-[#E5242A]">{formatFcfa(confirm.price)}</span>
           </div>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Frais d'intégration, 1er mois inclus · ensuite {formatFcfa(confirm.monthly_price)} / mois · activation après
+            Forfait payé une fois, 31 jours inclus · ensuite {formatFcfa(confirm.monthly_price)} / mois · activation après
             confirmation réelle du paiement
           </p>
           <div className="mt-3 flex gap-2">
@@ -325,8 +325,8 @@ export default function PublishPlans({ selectedSlug, payment }) {
       </div>
 
       <p className="pb-2 text-[10.5px] leading-relaxed text-muted-foreground">
-        Les forfaits payants augmentent tes limites : frais d'intégration (1er mois inclus), puis une mensualité. Sans
-        mensualité, la boutique reste en ligne avec les limites gratuites. Paiement sécurisé par Wave, Orange Money ou carte bancaire ;
+        Les forfaits payants augmentent tes limites : tu paies d'abord le forfait choisi (31 jours inclus), puis
+        l'abonnement chaque mois. Sans renouvellement, la boutique est mise hors ligne jusqu'au paiement. Paiement sécurisé par Wave, Orange Money ou carte bancaire ;
         ta boutique actuelle reste en ligne pendant la vérification.
       </p>
     </div>

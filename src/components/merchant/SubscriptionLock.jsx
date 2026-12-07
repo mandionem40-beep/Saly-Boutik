@@ -26,6 +26,18 @@ const STATES = {
     message: "Ton dernier paiement n'a pas abouti. Réessaie pour débloquer ta boutique.",
     cta: "Réessayer le paiement",
   },
+  expired: {
+    icon: Lock,
+    title: "Ton abonnement a expiré",
+    message: "Ta boutique est hors ligne. Paie le renouvellement pour la remettre en ligne : tout est conservé.",
+    cta: "Payer le renouvellement",
+  },
+  free_ended: {
+    icon: Lock,
+    title: "Ta période gratuite est terminée",
+    message: "Ta boutique est hors ligne. Choisis un forfait pour la remettre en ligne : tout est conservé.",
+    cta: "Choisir un forfait",
+  },
   offline: {
     icon: Rocket,
     title: "Ta page n'est pas encore en ligne",

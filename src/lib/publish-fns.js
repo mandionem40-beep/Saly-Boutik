@@ -5,7 +5,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { requireUser } from "@/lib/auth-middleware";
 import { createPaymentCheckout, ipnUrlFor, paymentConfig } from "@/lib/payments.server";
 import { FREE_PLAN_DAYS, planLimits } from "@/lib/plan-limits";
-import { billingState, businessOrders } from "@/lib/plan-limits.server";
+import { accessState, billingState, businessOrders, planForBusiness } from "@/lib/plan-limits.server";
 import { PAYMENT_COUNTRY_CODES, targetPaymentFor } from "@/lib/payment-countries";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
@@ -90,7 +90,7 @@ export const getPublishOptions = createServerFn({ method: "POST" })
         slug: offer.slug,
         name: offer.name,
         price: offer.price,
-        monthly_price: Number(offer.monthly_price ?? 1500) || 0,
+        monthly_price: Number(offer.monthly_price ?? 15000) || 0,
         description: offer.description || "",
         features: offer.features || [],
         is_featured: offer.is_featured === true,
@@ -102,6 +102,8 @@ export const getPublishOptions = createServerFn({ method: "POST" })
         max_products: planLimits(null).max_products,
         max_gallery: planLimits(null).max_gallery,
         days: FREE_PLAN_DAYS,
+        // La période offerte n'existe qu'une fois : finie, il faut un forfait.
+        available: !business || !["free_ended", "expired"].includes(accessState(business, { billing }).reason),
       },
     };
   });
@@ -121,6 +123,20 @@ export const publishMyShopFree = createServerFn({ method: "POST" })
       throw Object.assign(
         new Error("Cette boutique est suspendue. Contacte Saly Boutik pour la réactiver."),
         { status: 403 }
+      );
+    }
+
+    // La période gratuite (30 jours) ne se renouvelle pas en republiant.
+    const plan = await planForBusiness(base44, business);
+    const access = accessState(business, plan);
+    if (access.reason === "free_ended" || access.reason === "expired") {
+      throw Object.assign(
+        new Error(
+          access.reason === "expired"
+            ? "Ton abonnement est expiré : paie le renouvellement pour remettre ta boutique en ligne."
+            : "Ta période gratuite est terminée : choisis un forfait pour remettre ta boutique en ligne."
+        ),
+        { status: 402 }
       );
     }
 
@@ -286,7 +302,7 @@ export const startRenewalPayment = createServerFn({ method: "POST" })
     if (!offer || offer.is_active === false) {
       throw Object.assign(new Error("Ce forfait n'est plus proposé : choisis-en un autre."), { status: 400 });
     }
-    const amount = Number(offer.monthly_price ?? 1500);
+    const amount = Number(offer.monthly_price ?? 15000);
     if (!Number.isFinite(amount) || amount <= 0) {
       throw Object.assign(new Error("La mensualité de ce forfait n'est pas configurée."), { status: 400 });
     }

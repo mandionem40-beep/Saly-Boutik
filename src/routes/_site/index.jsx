@@ -73,7 +73,7 @@ function HomePage() {
       <Offers offers={offers} />
       <ForWho />
       <MobileSection />
-      <Faq />
+      <Faq offers={offers} />
       <CtaBand />
     </>
   );

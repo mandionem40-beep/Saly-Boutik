@@ -1,9 +1,9 @@
 import { fulfillOrder, publishBusiness } from "@/lib/order-fulfillment.server";
 import { PROVIDER_LABELS } from "@/lib/payments.server";
 
-const PERIOD_MS = 30 * 86400000;
+const PERIOD_MS = 31 * 86400000;
 
-// Chaque paiement confirmé ouvre (ou prolonge) 30 jours de forfait : les frais
+// Chaque paiement confirmé ouvre (ou prolonge) 31 jours de forfait : les frais
 // d'intégration repartent d'aujourd'hui, une mensualité s'ajoute à la période
 // en cours si elle n'est pas encore terminée.
 async function extendPaidPeriod(base44, business, order) {
