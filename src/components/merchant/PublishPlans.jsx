@@ -215,7 +215,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
             <span className="shrink-0 rounded-full bg-[#FDECEC] px-2 py-0.5 text-[11px] font-bold text-[#E5242A]">Gratuit</span>
           </div>
           <ul className="mt-2 space-y-1">
-            {["Page publique, lien et QR Code", "Panier et commandes WhatsApp", "Statistiques de visites"].map((feature) => (
+            {["Page publique, lien et QR Code", "Panier et commandes WhatsApp", "2 photos par produit"].map((feature) => (
               <li key={feature} className="flex items-start gap-1.5 text-[11px] text-[#333]">
                 <Check className="mt-0.5 h-3 w-3 shrink-0 text-[#16A34A]" />
                 <span>{feature}</span>
