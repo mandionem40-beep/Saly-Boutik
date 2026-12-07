@@ -10,13 +10,20 @@ function env(name) {
   return undefined;
 }
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || env("SUPABASE_URL") || env("VITE_SUPABASE_URL");
+// Valeurs publiques du projet Supabase Saly Boutik (adresse et clé publishable,
+// faites pour être visibles dans le navigateur) : le site fonctionne même sans
+// variables VITE_*. La clé secrète, elle, ne vient que de l'environnement serveur.
+const DEFAULT_URL = "https://xkamzjcjpobbaibqcyqy.supabase.co";
+const DEFAULT_PUBLISHABLE_KEY = "sb_publishable_zefa8FJ1u1r75OQmEO3GGA_SgHnWVrg";
+
+const SUPABASE_URL =
+  import.meta.env.VITE_SUPABASE_URL || env("SUPABASE_URL") || env("VITE_SUPABASE_URL") || DEFAULT_URL;
 const SUPABASE_KEY =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   env("SUPABASE_PUBLISHABLE_KEY") ||
-  env("SUPABASE_ANON_KEY") ||
-  env("VITE_SUPABASE_PUBLISHABLE_KEY");
+  env("VITE_SUPABASE_PUBLISHABLE_KEY") ||
+  DEFAULT_PUBLISHABLE_KEY;
 const BUCKET = "uploads";
 
 export const TABLES = {
