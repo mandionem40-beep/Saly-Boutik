@@ -18,7 +18,7 @@ const FLAGS = [
 
 const labelClass = "text-[11px] font-semibold uppercase tracking-wide text-muted-foreground";
 
-export default function MerchantProductForm({ businessId, token, product, categories = [], onClose, onSaved }) {
+export default function MerchantProductForm({ businessId, token, product, categories = [], activity = "", onClose, onSaved }) {
   const save = useServerFn(saveMerchantProduct);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState(() => ({
@@ -174,7 +174,17 @@ export default function MerchantProductForm({ businessId, token, product, catego
             </p>
             {variantsEnabled && (
               <div className="mt-2">
-                <VariantsEditor value={variants} onChange={setVariants} />
+                <VariantsEditor
+                  value={variants}
+                  onChange={setVariants}
+                  context={{
+                    name: form.name,
+                    category: form.category,
+                    description: form.description,
+                    image: form.image,
+                    activity,
+                  }}
+                />
               </div>
             )}
           </div>

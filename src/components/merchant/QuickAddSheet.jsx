@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ImagePlus, Layers, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -7,6 +7,7 @@ import { Image } from "@/components/ui/image";
 import { saveMerchantProduct, uploadMerchantPhoto } from "@/lib/server-fns";
 import { compressImage } from "@/lib/image-compress";
 import PhotoGalleryField from "./PhotoGalleryField";
+import VariantsEditor from "./variants/VariantsEditor";
 import { PRICE_UNITS } from "@/lib/activity-config";
 import { currencySymbol } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,10 @@ const emptyForm = (activity) => ({
   duration: "",
   conditions: "",
   deposit: "",
+  variants_enabled: false,
+  variant_options: [],
+  variant_combinations: [],
+  customization: { enabled: false, label: "Personnalisation", required: false },
 });
 
 /**
@@ -62,6 +67,7 @@ export default function QuickAddSheet({
       : emptyForm(activity)
   );
   const [more, setMore] = useState(false);
+  const [variantsOpen, setVariantsOpen] = useState(Boolean(product?.variants_enabled && product?.variant_options?.length));
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [draftFound, setDraftFound] = useState(false);
@@ -165,6 +171,10 @@ export default function QuickAddSheet({
     content_type: activity?.item_type || "product",
     images: source.images || [],
     details: (source.details || []).filter((d) => d.value),
+    variants_enabled: Boolean(variantsOpen && (source.variant_options || []).length),
+    variant_options: variantsOpen ? source.variant_options || [] : [],
+    variant_combinations: variantsOpen ? source.variant_combinations || [] : [],
+    customization: source.customization || { enabled: false, label: "Personnalisation", required: false },
   });
 
   const persist = async (source, keepOpen) => {
@@ -469,6 +479,52 @@ export default function QuickAddSheet({
                     {category}
                   </button>
                 ))}
+              </div>
+            )}
+
+            {(!activity?.item_type || ["product", "dish"].includes(activity.item_type)) && (
+              <div className="rounded-xl border border-[#E5E7EB] p-2.5">
+                <label className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-[#111]">
+                  <span className="flex items-center gap-1.5">
+                    <Layers className="h-4 w-4 text-[#E5242A]" /> Variantes (tailles, couleurs, pointures…)
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={variantsOpen}
+                    onChange={(e) => setVariantsOpen(e.target.checked)}
+                    className="h-4 w-4 accent-[#E5242A]"
+                  />
+                </label>
+                {variantsOpen ? (
+                  <div className="mt-2">
+                    <VariantsEditor
+                      value={{
+                        options: form.variant_options || [],
+                        combinations: form.variant_combinations || [],
+                        customization: form.customization,
+                      }}
+                      onChange={(next) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          variant_options: next.options,
+                          variant_combinations: next.combinations,
+                          customization: next.customization,
+                        }))
+                      }
+                      context={{
+                        name: form.name,
+                        category: form.category,
+                        description: form.description,
+                        image: form.image || (form.images || [])[0] || "",
+                        activity: activity?.key || "",
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground">
+                    Active pour proposer plusieurs tailles, couleurs ou formats : Saly Boutik te suggère les bonnes options.
+                  </p>
+                )}
               </div>
             )}
 

@@ -1,5 +1,6 @@
 import { Palette, Plus, Ruler, Trash2, Type } from "lucide-react";
 import { MAX_OPTIONS, OPTION_NAME_PRESETS, OPTION_TYPES } from "@/lib/variants";
+import SmartSuggestions from "./SmartSuggestions";
 
 const ADD_BUTTONS = [
   { type: "color", name: "Couleur", label: "Couleurs", icon: Palette },
@@ -8,7 +9,7 @@ const ADD_BUTTONS = [
 ];
 
 /** Étape 1 : choisir les options du produit (couleurs, tailles, autre). */
-export default function OptionsStep({ options, setOptions, customization, setCustomization, onContinue }) {
+export default function OptionsStep({ context, options, setOptions, customization, setCustomization, onContinue }) {
   const addOption = (type, name) => {
     if (options.length >= MAX_OPTIONS) return;
     setOptions([...options, { name, type, values: [] }]);
@@ -20,8 +21,10 @@ export default function OptionsStep({ options, setOptions, customization, setCus
 
   return (
     <div className="space-y-2.5">
+      <SmartSuggestions context={context} options={options} setOptions={setOptions} />
+
       <p className="text-[11.5px] leading-snug text-muted-foreground">
-        Choisis les options de ce produit. Tu pourras saisir les valeurs juste après.
+        Ou choisis toi-même les options de ce produit. Tu pourras ajuster les valeurs juste après.
       </p>
 
       <div className="grid grid-cols-3 gap-1.5">

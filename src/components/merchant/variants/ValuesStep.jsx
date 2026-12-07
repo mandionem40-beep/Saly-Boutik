@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { ArrowRight, Check, Plus, Trash2 } from "lucide-react";
 import { COLOR_PRESETS, SIZE_PRESETS, VARIANT_STATUSES, parseValues } from "@/lib/variants";
+import { suggestValuesFor } from "@/lib/variant-suggest";
 
 /** Étape 2 : saisie rapide des valeurs, disponibilité par valeur. */
-export default function ValuesStep({ options, setOptions, onContinue }) {
+export default function ValuesStep({ context, options, setOptions, onContinue }) {
   const [drafts, setDrafts] = useState({});
 
   const update = (index, patch) => setOptions(options.map((option, i) => (i === index ? { ...option, ...patch } : option)));
@@ -69,6 +70,37 @@ export default function ValuesStep({ options, setOptions, onContinue }) {
               })}
             </div>
           )}
+
+          {option.type !== "color" &&
+            (() => {
+              const known = new Set((option.values || []).map((v) => v.label.toLowerCase()));
+              const ideas = suggestValuesFor(option.name, context || {}).filter((v) => !known.has(v.label.toLowerCase()));
+              if (!ideas.length) return null;
+              return (
+                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                  <span className="text-[10.5px] font-semibold text-muted-foreground">Suggestions :</span>
+                  {ideas.map((idea) => (
+                    <button
+                      key={idea.label}
+                      type="button"
+                      onClick={() => addValues(index, [idea])}
+                      className="rounded-full border border-dashed border-[#E5242A]/50 bg-[#FFF5F5] px-2 py-0.5 text-[11px] font-bold text-[#E5242A]"
+                    >
+                      + {idea.label}
+                    </button>
+                  ))}
+                  {ideas.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => addValues(index, ideas)}
+                      className="rounded-full bg-[#E5242A] px-2 py-0.5 text-[11px] font-bold text-white"
+                    >
+                      Tout ajouter
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
 
           {option.type === "size" && (
             <div className="mt-1.5 flex flex-wrap gap-1">

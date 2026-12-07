@@ -16,7 +16,7 @@ const STEPS = [
  * Gestion des variantes en trois étapes simples : options, valeurs, puis
  * prix et disponibilités. Les combinaisons sont générées automatiquement.
  */
-export default function VariantsEditor({ value, onChange }) {
+export default function VariantsEditor({ value, onChange, context }) {
   const [step, setStep] = useState("options");
   const options = value?.options || [];
   const combinations = value?.combinations || [];
@@ -47,6 +47,7 @@ export default function VariantsEditor({ value, onChange }) {
       <div className="mt-2.5 min-h-[132px]">
         {step === "options" && (
           <OptionsStep
+            context={context}
             options={options}
             setOptions={setOptions}
             customization={customization}
@@ -54,7 +55,9 @@ export default function VariantsEditor({ value, onChange }) {
             onContinue={() => setStep("values")}
           />
         )}
-        {step === "values" && <ValuesStep options={options} setOptions={setOptions} onContinue={() => setStep("combos")} />}
+        {step === "values" && (
+          <ValuesStep context={context} options={options} setOptions={setOptions} onContinue={() => setStep("combos")} />
+        )}
         {step === "combos" && (
           <CombinationsStep options={options} combinations={combinations} setCombinations={setCombinations} />
         )}

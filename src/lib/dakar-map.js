@@ -2,7 +2,7 @@
 // boutiques sur la carte : aucune API externe, donc aucun délai ni quota.
 export const DAKAR_CENTER = { lat: 14.6928, lng: -17.4467 };
 
-const AREAS = [
+export const AREAS = [
   { name: "Parcelles Assainies", lat: 14.7644, lng: -17.4389, keys: ["parcelle assainie", "parcelles assainies", "parcelle u", "parcelle", "unite 9"] },
   { name: "Point E", lat: 14.6937, lng: -17.4589, keys: ["point e"] },
   { name: "Fass", lat: 14.6895, lng: -17.4555, keys: ["fass", "colobane"] },
@@ -73,7 +73,7 @@ export function mapsPosition(business, index = 0) {
     const lat = Number(coords[1]);
     const lng = Number(coords[2]);
     const area = nearestArea(lat, lng) || matchArea(normalizeText(business?.city));
-    return { lat, lng, area: area?.name || "Dakar" };
+    return { lat, lng, area: area?.name || "Dakar", exact: true };
   }
 
   const named = /[?&](?:q|query)=([^&]+)/.exec(url);

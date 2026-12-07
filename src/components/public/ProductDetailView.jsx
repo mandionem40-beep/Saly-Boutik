@@ -19,7 +19,7 @@ import ProductOptions from "./ProductOptions";
 import ProductShare from "./ProductShare";
 import PublicCart from "./PublicCart";
 import { hasVariants, resolveVariant } from "@/lib/variants";
-import ShopLocationCard from "./ShopLocationCard";
+import ShopMapCard from "./ShopMapCard";
 import StoreCard from "./StoreCard";
 
 export default function ProductDetailView({ data }) {
@@ -329,13 +329,6 @@ export default function ProductDetailView({ data }) {
 
             <StoreCard business={business} theme={theme} />
 
-            <section>
-              <h2 className="mb-2 flex items-center gap-2 font-display text-[13.5px] font-extrabold">
-                <MapPin className="h-3.5 w-3.5" style={{ color: theme.primary }} />
-                Où trouver ce produit
-              </h2>
-              <ShopLocationCard business={business} theme={theme} compact />
-            </section>
           </div>
         </div>
 
@@ -359,6 +352,14 @@ export default function ProductDetailView({ data }) {
             </div>
           </section>
         )}
+
+        <div className="mt-7">
+          <ShopMapCard
+            business={business}
+            theme={theme}
+            onTrack={() => sendEvent({ businessId: business.id, eventType: "click", target: "maps" })}
+          />
+        </div>
 
         <footer className="flex flex-col items-center gap-2 pb-2 pt-7 text-center">
           <BrandBadge style={{ borderColor: `${theme.text}22`, color: theme.text }} label="Page créée avec" />
