@@ -78,7 +78,9 @@ export function productOrderMessage({
 }) {
   const currency = currencyCode(business?.currency);
   const qty = Math.min(99, Math.max(1, Number(quantity) || 1));
-  const price = Number.isFinite(Number(variantPrice)) ? Number(variantPrice) : Number(product?.price);
+  // Number(null) vaut 0 : sans prix de variante, on garde le prix du produit.
+  const hasVariantPrice = variantPrice !== null && variantPrice !== undefined && variantPrice !== "";
+  const price = hasVariantPrice && Number.isFinite(Number(variantPrice)) ? Number(variantPrice) : Number(product?.price);
   const hasPrice = !product?.on_quote && Number.isFinite(price) && price >= 0;
   const oldPrice = Number(product?.old_price);
   const promo = hasPrice && Number.isFinite(oldPrice) && oldPrice > price;
