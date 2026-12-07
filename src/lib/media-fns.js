@@ -31,6 +31,7 @@ export const getMediaSettings = createServerFn({ method: "GET" })
     return {
       configured: config.configured,
       enabled: config.enabled,
+      failing: config.failing,
       disabled: config.disabled,
       source: config.source,
       cloudName: config.cloudName,
@@ -96,10 +97,13 @@ export const testMediaSettings = createServerFn({ method: "POST" })
       message = error.message;
     }
     if (config.record?.id) {
+      const status = config.disabled ? "DISABLED" : ok ? "ACTIVE" : "ERROR";
       await base44.asServiceRole.entities.PaymentProvider.update(config.record.id, {
         last_test_at: new Date().toISOString(),
-        last_test_message: message.slice(0, 300),
+        last_test_message: (ok ? message : `Échec : ${message}`).slice(0, 300),
+        status,
       });
+      resetCloudinaryCache();
     }
     return { ok, message, usage };
   });

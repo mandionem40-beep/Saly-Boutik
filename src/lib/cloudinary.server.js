@@ -42,11 +42,13 @@ export async function cloudinaryConfig(base44, { fresh = false } = {}) {
     apiKey: String(stored.apiKey || env.apiKey || "").trim(),
     apiSecret: String(stored.apiSecret || env.apiSecret || "").trim(),
     disabled: record?.status === "DISABLED",
+    // Clés refusées au dernier test : on n'essaie pas Cloudinary à chaque photo.
+    failing: record?.status === "ERROR",
     source: stored.cloudName ? "admin" : env.cloudName ? "env" : "",
     record,
   };
   value.configured = Boolean(value.cloudName && value.apiKey && value.apiSecret);
-  value.enabled = value.configured && !value.disabled;
+  value.enabled = value.configured && !value.disabled && !value.failing;
   cache = { at: Date.now(), value };
   return value;
 }

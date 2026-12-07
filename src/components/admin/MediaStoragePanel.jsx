@@ -122,10 +122,10 @@ export default function MediaStoragePanel() {
         </div>
         <span
           className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
-            state.enabled ? "bg-[#E8F7EE] text-[#15803D]" : state.configured ? "bg-[#FFF4E5] text-[#B45309]" : "bg-[#F1F2F4] text-[#4A4A4A]"
+            state.enabled ? "bg-[#E8F7EE] text-[#15803D]" : state.failing ? "bg-[#FDECEC] text-[#E5242A]" : state.configured ? "bg-[#FFF4E5] text-[#B45309]" : "bg-[#F1F2F4] text-[#4A4A4A]"
           }`}
         >
-          {state.enabled ? "Actif" : state.configured ? "En pause" : "Non configuré"}
+          {state.enabled ? "Actif" : state.failing ? "Clés refusées" : state.configured ? "En pause" : "Non configuré"}
         </span>
       </div>
 
@@ -185,9 +185,11 @@ export default function MediaStoragePanel() {
       </div>
 
       {state.lastTestMessage && (
-        <p className="mt-2 flex items-start gap-1.5 text-[11.5px] text-[#4A4A4A]">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]" />
-          {state.lastTestMessage}
+        <p className={`mt-2 flex items-start gap-1.5 text-[11.5px] ${state.failing ? "text-[#E5242A]" : "text-[#4A4A4A]"}`}>
+          <CheckCircle2 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${state.failing ? "text-[#E5242A]" : "text-[#15803D]"}`} />
+          {state.failing
+            ? `${state.lastTestMessage} — vérifie que l'API key et l'API secret viennent bien de la page API Keys de ce Cloud name, puis enregistre à nouveau.`
+            : state.lastTestMessage}
         </p>
       )}
 

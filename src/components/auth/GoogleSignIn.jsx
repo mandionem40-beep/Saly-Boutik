@@ -68,7 +68,6 @@ export default function GoogleSignIn({ returnTo, onError, onBusy, className = ""
           client_id: GOOGLE_CLIENT_ID,
           nonce: nonce.hashed,
           ux_mode: "popup",
-          use_fedcm_for_button: true,
           itp_support: true,
           context: "signin",
           callback: async (response) => {
@@ -132,12 +131,28 @@ export default function GoogleSignIn({ returnTo, onError, onBusy, className = ""
     );
   }
 
+  const classic = () =>
+    signInWithProvider("google", returnTo).catch((err) =>
+      onError?.(err?.message || "Connexion avec Google impossible pour le moment")
+    );
+
   return (
-    <div className={`relative flex min-h-[44px] w-full justify-center ${className}`}>
-      {state === "loading" && (
-        <div className="absolute inset-0 animate-pulse rounded-full border border-[#dadce0] bg-[#f8f9fa]" />
+    <div className={`w-full ${className}`}>
+      <div className="relative flex min-h-[44px] w-full justify-center">
+        {state === "loading" && (
+          <div className="absolute inset-0 animate-pulse rounded-full border border-[#dadce0] bg-[#f8f9fa]" />
+        )}
+        <div ref={holder} className="flex w-full justify-center" />
+      </div>
+      {state === "ready" && (
+        <button
+          type="button"
+          onClick={classic}
+          className="mx-auto mt-1.5 block text-[11px] font-medium text-muted-foreground underline-offset-2 hover:underline"
+        >
+          La fenêtre Google ne s'ouvre pas ? Continuer par la page Google
+        </button>
       )}
-      <div ref={holder} className="flex w-full justify-center" />
     </div>
   );
 }
