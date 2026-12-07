@@ -8,6 +8,10 @@ export const GOOGLE_CLIENT_ID =
   "1020485358980-dq4vcndq3rs2jh0v7nj69jtl79a4eh27.apps.googleusercontent.com";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
+// Bouton Google officiel (fenêtre au nom du site) : seulement quand l'adresse du
+// site est bien autorisée dans le client Google (VITE_GOOGLE_GIS=1). Sinon, le
+// parcours classique par la page Google, qui fonctionne partout.
+const USE_GIS = import.meta.env.VITE_GOOGLE_GIS === "1";
 let gsiPromise = null;
 
 function loadGsi() {
@@ -52,9 +56,10 @@ function afterSignInUrl(returnTo) {
  */
 export default function GoogleSignIn({ returnTo, onError, onBusy, className = "", fallback }) {
   const holder = useRef(null);
-  const [state, setState] = useState("loading"); // loading | ready | fallback
+  const [state, setState] = useState(USE_GIS ? "loading" : "fallback"); // loading | ready | fallback
 
   useEffect(() => {
+    if (!USE_GIS) return undefined;
     let alive = true;
     let nonce = null;
     const timer = setTimeout(() => alive && setState((s) => (s === "loading" ? "fallback" : s)), 6000);
