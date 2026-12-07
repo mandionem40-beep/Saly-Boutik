@@ -30,7 +30,7 @@ const FEATURES = [
   {
     icon: Images,
     title: "Plusieurs photos par produit",
-    text: "Jusqu'à 5 photos avec le forfait Gratuit, 8 en Starter, 10 en Business, 15 en Premium.",
+    text: "Jusqu'à 2 photos avec le forfait Gratuit, 3 en Starter, 4 en Business, 5 en Premium.",
   },
   {
     icon: BadgePercent,
@@ -65,7 +65,7 @@ const FEATURES = [
   {
     icon: BarChart3,
     title: "Statistiques",
-    text: "Visites, scans du QR code et clics sur les boutons de ta boutique.",
+    text: "Avec le forfait Premium : visites, scans du QR code et clics sur les boutons de ta boutique.",
   },
   {
     icon: MapPin,

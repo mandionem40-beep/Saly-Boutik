@@ -137,7 +137,7 @@ export default function Offers({ offers = [] }) {
         </Reveal>
 
         <p className="mx-auto mt-6 max-w-2xl text-center text-[12px] leading-relaxed text-muted-foreground">
-          Le forfait gratuit publie ta boutique immédiatement, sans paiement : 4 produits, 5 photos par produit et 30
+          Le forfait gratuit publie ta boutique immédiatement, sans paiement : 4 produits, 2 photos par produit et 30
           jours offerts. Les forfaits payants augmentent tes limites, tes produits et tes photos restent conservés.
         </p>
       </div>

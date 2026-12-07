@@ -13,7 +13,7 @@ const FAQ = [
   },
   {
     q: "Quels sont les forfaits ?",
-    a: "Gratuit : 4 produits et 5 photos par produit, 30 jours offerts. Starter : 20 produits et 8 photos. Business : 60 produits et 10 photos. Premium : 200 produits et 15 photos. Les catégories et les badges Promo sont inclus à partir de Starter.",
+    a: "Gratuit : 4 produits et 2 photos par produit, 30 jours offerts. Starter : 10 produits et 3 photos. Business : 30 produits et 4 photos. Premium : 150 produits, 5 photos et les statistiques. Les catégories et les badges Promo sont inclus à partir de Starter.",
   },
   {
     q: "Comment payer mon abonnement ?",
@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: "Puis-je commencer gratuitement ?",
-    a: "Oui. Le forfait Gratuit publie ta boutique immédiatement, sans paiement : 4 produits, 5 photos par produit, panier, commandes WhatsApp et statistiques pendant 30 jours.",
+    a: "Oui. Le forfait Gratuit publie ta boutique immédiatement, sans paiement : 4 produits, 2 photos par produit, panier et commandes WhatsApp pendant 30 jours.",
   },
   {
     q: "Combien de produits puis-je ajouter ?",
@@ -45,7 +45,7 @@ const FAQ = [
   },
   {
     q: "Combien de photos puis-je ajouter par produit ?",
-    a: "5 photos avec le forfait Gratuit, 8 en Starter, 10 en Business et 15 en Premium.",
+    a: "2 photos avec le forfait Gratuit, 3 en Starter, 4 en Business et 5 en Premium.",
   },
   {
     q: "Comment mes clients commandent-ils ?",

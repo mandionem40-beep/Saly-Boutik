@@ -9,7 +9,7 @@ const POINTS = [
   { icon: Smartphone, title: "Création depuis le téléphone", text: "Aucun ordinateur nécessaire." },
   { icon: ImagePlus, title: "Ajout de produits", text: "Photos et prix en quelques gestes." },
   { icon: PencilLine, title: "Modifications à tout moment", text: "Prix, infos, contacts : tu changes quand tu veux." },
-  { icon: BarChart3, title: "Statistiques", text: "Visites, scans et clics selon ton forfait." },
+  { icon: BarChart3, title: "Statistiques", text: "Visites, scans et clics avec le forfait Premium." },
 ];
 
 export default function MobileSection() {

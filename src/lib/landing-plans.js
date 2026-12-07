@@ -4,7 +4,6 @@ import { planLimits } from "@/lib/plan-limits";
 const COMMON_FEATURES = [
   "Panier et commande WhatsApp",
   "Message prérempli : produits, quantités et total",
-  "Statistiques de la boutique",
   "Boutons WhatsApp, appel et localisation",
 ];
 
@@ -13,6 +12,7 @@ export function planFeatures(limits) {
   const features = [`Jusqu'à ${limits.products} produits`, `Jusqu'à ${limits.gallery} photos par produit`];
   features.push(limits.categories ? "Catégories de produits" : "Catalogue simple, sans catégories");
   if (limits.badges) features.push("Badges Promo sur les produits");
+  if (limits.stats) features.push("Statistiques : visites, scans du QR Code, clics");
   return [...features, ...COMMON_FEATURES];
 }
 
