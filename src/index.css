@@ -557,3 +557,13 @@
     width: 100%;
   }
 }
+
+/* Application installée : toucher sans surbrillance bleue, comme une app native. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: contain;
+  }
+}

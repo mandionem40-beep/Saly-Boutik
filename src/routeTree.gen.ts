@@ -66,6 +66,7 @@ import { Route as MerchantEspaceStoriesRouteImport } from './routes/merchant.esp
 import { Route as AuthedAdminClientsCustomerIdRouteImport } from './routes/_authed/admin/clients_.$customerId'
 import { Route as AuthedAdminCommandesOrderIdRouteImport } from './routes/_authed/admin/commandes_.$orderId'
 import { Route as AuthedAdminCommercesBusinessIdRouteImport } from './routes/_authed/admin/commerces_.$businessId'
+import { Route as ApiManifestBSlugRouteImport } from './routes/api/manifest/b.$slug'
 import { Route as BSlugPProductIdRouteImport } from './routes/b.$slug_.p.$productId'
 import { Route as AuthedAdminCommercesBusinessIdPersonnaliserRouteImport } from './routes/_authed/admin/commerces_.$businessId_.personnaliser'
 import { Route as AuthedAdminCommercesBusinessIdStatistiquesRouteImport } from './routes/_authed/admin/commerces_.$businessId_.statistiques'
@@ -360,6 +361,11 @@ const AuthedAdminCommercesBusinessIdRoute =
     path: '/commerces/$businessId',
     getParentRoute: () => AuthedAdminRoute,
   } as any)
+const ApiManifestBSlugRoute = ApiManifestBSlugRouteImport.update({
+  id: '/api/manifest/b/$slug',
+  path: '/api/manifest/b/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BSlugPProductIdRoute = BSlugPProductIdRouteImport.update({
   id: '/b/$slug_/p/$productId',
   path: '/b/$slug/p/$productId',
@@ -433,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/admin/clients/$customerId': typeof AuthedAdminClientsCustomerIdRoute
   '/admin/commandes/$orderId': typeof AuthedAdminCommandesOrderIdRoute
   '/admin/commerces/$businessId': typeof AuthedAdminCommercesBusinessIdRoute
+  '/api/manifest/b/$slug': typeof ApiManifestBSlugRoute
   '/b/$slug/p/$productId': typeof BSlugPProductIdRoute
   '/admin/commerces/$businessId/personnaliser': typeof AuthedAdminCommercesBusinessIdPersonnaliserRoute
   '/admin/commerces/$businessId/statistiques': typeof AuthedAdminCommercesBusinessIdStatistiquesRoute
@@ -491,6 +498,7 @@ export interface FileRoutesByTo {
   '/admin/clients/$customerId': typeof AuthedAdminClientsCustomerIdRoute
   '/admin/commandes/$orderId': typeof AuthedAdminCommandesOrderIdRoute
   '/admin/commerces/$businessId': typeof AuthedAdminCommercesBusinessIdRoute
+  '/api/manifest/b/$slug': typeof ApiManifestBSlugRoute
   '/b/$slug/p/$productId': typeof BSlugPProductIdRoute
   '/admin/commerces/$businessId/personnaliser': typeof AuthedAdminCommercesBusinessIdPersonnaliserRoute
   '/admin/commerces/$businessId/statistiques': typeof AuthedAdminCommercesBusinessIdStatistiquesRoute
@@ -554,6 +562,7 @@ export interface FileRoutesById {
   '/_authed/admin/clients_/$customerId': typeof AuthedAdminClientsCustomerIdRoute
   '/_authed/admin/commandes_/$orderId': typeof AuthedAdminCommandesOrderIdRoute
   '/_authed/admin/commerces_/$businessId': typeof AuthedAdminCommercesBusinessIdRoute
+  '/api/manifest/b/$slug': typeof ApiManifestBSlugRoute
   '/b/$slug_/p/$productId': typeof BSlugPProductIdRoute
   '/_authed/admin/commerces_/$businessId_/personnaliser': typeof AuthedAdminCommercesBusinessIdPersonnaliserRoute
   '/_authed/admin/commerces_/$businessId_/statistiques': typeof AuthedAdminCommercesBusinessIdStatistiquesRoute
@@ -615,6 +624,7 @@ export interface FileRouteTypes {
     | '/admin/clients/$customerId'
     | '/admin/commandes/$orderId'
     | '/admin/commerces/$businessId'
+    | '/api/manifest/b/$slug'
     | '/b/$slug/p/$productId'
     | '/admin/commerces/$businessId/personnaliser'
     | '/admin/commerces/$businessId/statistiques'
@@ -673,6 +683,7 @@ export interface FileRouteTypes {
     | '/admin/clients/$customerId'
     | '/admin/commandes/$orderId'
     | '/admin/commerces/$businessId'
+    | '/api/manifest/b/$slug'
     | '/b/$slug/p/$productId'
     | '/admin/commerces/$businessId/personnaliser'
     | '/admin/commerces/$businessId/statistiques'
@@ -735,6 +746,7 @@ export interface FileRouteTypes {
     | '/_authed/admin/clients_/$customerId'
     | '/_authed/admin/commandes_/$orderId'
     | '/_authed/admin/commerces_/$businessId'
+    | '/api/manifest/b/$slug'
     | '/b/$slug_/p/$productId'
     | '/_authed/admin/commerces_/$businessId_/personnaliser'
     | '/_authed/admin/commerces_/$businessId_/statistiques'
@@ -767,6 +779,7 @@ export interface RootRouteChildren {
   MerchantAccessTokenRoute: typeof MerchantAccessTokenRoute
   MerchantEspaceStoriesRoute: typeof MerchantEspaceStoriesRoute
   MerchantAccessIndexRoute: typeof MerchantAccessIndexRoute
+  ApiManifestBSlugRoute: typeof ApiManifestBSlugRoute
   BSlugPProductIdRoute: typeof BSlugPProductIdRoute
 }
 
@@ -1171,6 +1184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminCommercesBusinessIdRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
+    '/api/manifest/b/$slug': {
+      id: '/api/manifest/b/$slug'
+      path: '/api/manifest/b/$slug'
+      fullPath: '/api/manifest/b/$slug'
+      preLoaderRoute: typeof ApiManifestBSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/b/$slug_/p/$productId': {
       id: '/b/$slug_/p/$productId'
       path: '/b/$slug/p/$productId'
@@ -1327,6 +1347,7 @@ const rootRouteChildren: RootRouteChildren = {
   MerchantAccessTokenRoute: MerchantAccessTokenRoute,
   MerchantEspaceStoriesRoute: MerchantEspaceStoriesRoute,
   MerchantAccessIndexRoute: MerchantAccessIndexRoute,
+  ApiManifestBSlugRoute: ApiManifestBSlugRoute,
   BSlugPProductIdRoute: BSlugPProductIdRoute,
 }
 export const routeTree = rootRouteImport

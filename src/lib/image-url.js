@@ -55,3 +55,21 @@ export function lowDataMode() {
   if (!c) return false;
   return Boolean(c.saveData) || ["slow-2g", "2g"].includes(c.effectiveType);
 }
+
+/**
+ * Icône d'application carrée (PNG) tirée d'un logo Cloudinary : le logo est
+ * centré sur fond uni à la taille exacte demandée. « maskable » garde une
+ * marge de sécurité pour les icônes découpées en rond par Android.
+ * Renvoie "" si le logo n'est pas sur Cloudinary.
+ */
+export function cloudinaryIcon(url, size, { maskable = false, background = "white" } = {}) {
+  const raw = cloudinaryOriginal(String(url || "").trim());
+  const match = CLOUDINARY.exec(raw);
+  if (!match || /\/video\/upload\//.test(match[1])) return "";
+  const [, base, rest] = match;
+  const first = rest.split("/")[0];
+  if (TRANSFORM_SEGMENT.test(first) && !/^v\d+$/.test(first)) return "";
+  const bg = `b_${String(background).replace("#", "rgb:")}`;
+  const inner = maskable ? Math.round(size * 0.72) : Math.round(size * 0.9);
+  return `${base}c_pad,${bg},w_${inner},h_${inner}/c_pad,${bg},w_${size},h_${size},f_png/${rest}`;
+}

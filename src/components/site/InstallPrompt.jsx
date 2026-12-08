@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "@tanstack/react-router";
+import { useLocation, useMatches } from "@tanstack/react-router";
 import { Download, X } from "lucide-react";
 import InstallApp from "./InstallApp";
 import { isStandalone } from "@/lib/install-device";
@@ -11,7 +11,13 @@ import { isStandalone } from "@/lib/install-device";
  */
 export default function InstallPrompt() {
   const { pathname } = useLocation();
+  const matches = useMatches();
   const [visible, setVisible] = useState(false);
+  // Sur la page d'une boutique, c'est la boutique elle-même qui s'installe.
+  const shopName = pathname.startsWith("/b/")
+    ? matches.find((m) => String(m.routeId || "").startsWith("/b/"))?.loaderData?.business?.name || ""
+    : "";
+  const appName = shopName || "Saly Boutik";
 
   useEffect(() => {
     if (pathname.startsWith("/admin")) {
@@ -42,9 +48,11 @@ export default function InstallPrompt() {
             <Download className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[12.5px] font-extrabold text-[#111]">Installe Saly Boutik</p>
+            <p className="truncate text-[12.5px] font-extrabold text-[#111]">Installe {appName}</p>
             <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
-              Ta boutique en un tap, depuis l'écran d'accueil de ton téléphone.
+              {shopName
+                ? "Retrouve la boutique en un tap, comme une vraie application."
+                : "Ta boutique en un tap, depuis l'écran d'accueil de ton téléphone."}
             </p>
           </div>
           <button
@@ -57,7 +65,7 @@ export default function InstallPrompt() {
           </button>
         </div>
         <div className="mt-2.5">
-          <InstallApp variant="solid" label="Installer l'application" className="w-full" />
+          <InstallApp variant="solid" label="Installer l'application" appName={appName} className="w-full" />
         </div>
       </div>
     </div>

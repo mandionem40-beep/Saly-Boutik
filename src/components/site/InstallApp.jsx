@@ -5,7 +5,12 @@ import { BRAND } from "@/lib/brand";
 
 // Installation de Saly Boutik comme application : prompt natif quand le
 // navigateur le propose, guide visuel sur iPhone/iPad, état « déjà installée ».
-export default function InstallApp({ className, variant = "solid", label = "Installer Saly Boutik" }) {
+export default function InstallApp({
+  className,
+  variant = "solid",
+  label = "Installer Saly Boutik",
+  appName = BRAND.name,
+}) {
   const [deferred, setDeferred] = useState(null);
   const [installed, setInstalled] = useState(false);
   const [ios, setIos] = useState(false);
@@ -67,7 +72,7 @@ export default function InstallApp({ className, variant = "solid", label = "Inst
         className={cn(
           "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition-colors",
           styles[variant],
-          className
+          className,
         )}
       >
         <Download className="h-4 w-4" /> {label}
@@ -83,7 +88,7 @@ export default function InstallApp({ className, variant = "solid", label = "Inst
           />
           <div className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
-              <p className="font-display text-[16px] font-extrabold text-[#111]">Installer {BRAND.name}</p>
+              <p className="font-display text-[16px] font-extrabold text-[#111]">Installer {appName}</p>
               <button
                 type="button"
                 onClick={() => setHelp(false)}
@@ -99,8 +104,8 @@ export default function InstallApp({ className, variant = "solid", label = "Inst
                 <li className="flex items-start gap-2.5">
                   <Share className="mt-0.5 h-4 w-4 shrink-0 text-[#E5242A]" />
                   <span>
-                    Ouvre ce site dans <strong>Safari</strong>, puis appuie sur le bouton <strong>Partager</strong> en bas
-                    de l'écran.
+                    Ouvre ce site dans <strong>Safari</strong>, puis appuie sur le bouton <strong>Partager</strong> en
+                    bas de l'écran.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -112,15 +117,15 @@ export default function InstallApp({ className, variant = "solid", label = "Inst
                 <li className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E5242A]" />
                   <span>
-                    Appuie sur <strong>Ajouter</strong> : l'icône {BRAND.name} apparaît sur ton téléphone.
+                    Appuie sur <strong>Ajouter</strong> : l'icône {appName} apparaît sur ton téléphone.
                   </span>
                 </li>
               </ol>
             ) : (
               <p className="mt-4 text-[13px] leading-relaxed text-[#333]">
                 Ouvre le menu de ton navigateur (les trois points en haut à droite) puis choisis{" "}
-                <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>. Sur ordinateur,
-                l'application s'ouvre ensuite dans sa propre fenêtre.
+                <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>. Sur
+                ordinateur, l'application s'ouvre ensuite dans sa propre fenêtre.
               </p>
             )}
           </div>
