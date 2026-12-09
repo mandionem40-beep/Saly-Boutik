@@ -73,3 +73,17 @@ export function cloudinaryIcon(url, size, { maskable = false, background = "whit
   const inner = maskable ? Math.round(size * 0.72) : Math.round(size * 0.9);
   return `${base}c_pad,${bg},w_${inner},h_${inner}/c_pad,${bg},w_${size},h_${size},f_png/${rest}`;
 }
+
+/**
+ * Vidéo Cloudinary lisible partout et légère : MP4 (H.264), qualité auto,
+ * 1080 px max. Renvoie "" si ce n'est pas une vidéo Cloudinary sans réglages.
+ */
+export function cloudinaryVideo(url) {
+  const raw = String(url || "").trim();
+  const m = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)(.+)$/i.exec(raw);
+  if (!m) return "";
+  const [, base, rest] = m;
+  const first = rest.split("/")[0];
+  if (!/^v\d+$/.test(first) && /[a-z]_/.test(first)) return "";
+  return `${base}f_mp4,vc_h264,q_auto,c_limit,w_1080/${rest.replace(/\.[a-z0-9]+$/i, "")}.mp4`;
+}

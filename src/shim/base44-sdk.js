@@ -2,6 +2,7 @@
 // mais branchée sur Supabase (base PostgreSQL, comptes, stockage).
 // Les tables Supabase reprennent un pour un les entités Base44.
 import { createClient as createSupabase } from "@supabase/supabase-js";
+import { sendToCloudinary } from "@/lib/cloud-upload";
 
 const isBrowser = typeof window !== "undefined";
 
@@ -346,17 +347,16 @@ async function uploadViaCloudinary(db, file) {
     if (!res.ok) return null;
     const ticket = await res.json();
     if (ticket?.provider !== "cloudinary" || !ticket.url) return null;
-    const form = new FormData();
-    Object.entries(ticket.fields || {}).forEach(([key, value]) => form.append(key, String(value)));
-    form.append("file", file);
-    const sent = await fetch(ticket.url, { method: "POST", body: form });
-    const body = await sent.json().catch(() => ({}));
-    if (!sent.ok || !body?.secure_url) {
-      console.warn("[cloudinary] envoi refusé, repli sur Supabase :", body?.error?.message || sent.status);
+    try {
+      return await sendToCloudinary(ticket, file);
+    } catch (error) {
+      // Refus définitif (format, taille) : on le signale tel quel.
+      if (error?.cloud) throw error;
+      console.warn("[cloudinary] envoi impossible, repli sur Supabase :", error?.message);
       return null;
     }
-    return body.secure_url;
   } catch (error) {
+    if (error?.cloud) throw error;
     console.warn("[cloudinary] indisponible, repli sur Supabase :", error?.message);
     return null;
   }

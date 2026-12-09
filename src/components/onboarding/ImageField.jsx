@@ -86,7 +86,7 @@ export default function ImageField({ label, hint, value, onChange, ratio = "aspe
 
       {error ? <p className="mt-1 text-[11px] font-medium text-[#E5242A]">{error}</p> : null}
 
-      <input ref={inputRef} type="file" accept="image/*" onChange={pick} className="hidden" />
+      <input ref={inputRef} type="file" accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif" onChange={pick} className="hidden" />
     </div>
   );
 }

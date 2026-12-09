@@ -91,7 +91,7 @@ export default function AdminProfileDialog({ open, onOpenChange }) {
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
             </span>
           </button>
-          <input ref={input} type="file" accept="image/*" className="hidden" onChange={pick} />
+          <input ref={input} type="file" accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif" className="hidden" onChange={pick} />
           <div className="flex gap-3 text-[12px] font-semibold">
             <button type="button" onClick={() => input.current?.click()} className="text-[#E5242A]">
               {avatar ? "Changer la photo" : "Ajouter une photo"}

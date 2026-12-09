@@ -169,7 +169,7 @@ export default function PhotoGalleryField({
       <input
         ref={cameraRef}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif"
         capture="environment"
         className="hidden"
         onChange={(event) => {
@@ -180,7 +180,7 @@ export default function PhotoGalleryField({
       <input
         ref={galleryRef}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif"
         multiple
         className="hidden"
         onChange={(event) => {
@@ -191,7 +191,7 @@ export default function PhotoGalleryField({
       <input
         ref={replaceRef}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif"
         className="hidden"
         onChange={(event) => {
           queue(event.target.files, "main");

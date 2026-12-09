@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { formatMoney } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
+import { cloudinaryVideo } from "@/lib/image-url";
 
 const DURATION = 5200;
 const SWIPE_CLOSE = 90;
@@ -159,8 +160,8 @@ export default function StoryViewer({
       <div className="relative h-full w-full overflow-hidden bg-black">
         {story.video_url ? (
           <video
+            key={story.id || story.video_url}
             ref={videoRef}
-            src={story.video_url}
             poster={story.image || undefined}
             autoPlay
             muted
@@ -172,7 +173,10 @@ export default function StoryViewer({
             }}
             onEnded={() => nextRef.current?.()}
             className="absolute inset-0 h-full w-full object-cover"
-          />
+          >
+            {cloudinaryVideo(story.video_url) ? <source src={cloudinaryVideo(story.video_url)} type="video/mp4" /> : null}
+            <source src={story.video_url} />
+          </video>
         ) : story.image ? (
           <Image src={story.image} alt={story.title} fittingType="fill" className="absolute inset-0 h-full w-full" />
         ) : null}

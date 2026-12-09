@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { deliverableUrl } from "@/lib/cloud-upload";
 import { secrets } from "base44:runtime";
 import { decryptCredentials } from "@/lib/payment-vault.server";
 
@@ -9,7 +10,9 @@ import { decryptCredentials } from "@/lib/payment-vault.server";
 
 export const CLOUDINARY_RECORD = "CLOUDINARY";
 export const CLOUDINARY_FOLDER = "saly-boutik";
-export const ALLOWED_FORMATS = "jpg,jpeg,jpe,jfif,png,webp,gif,heic,heif,avif,bmp,tif,tiff,svg,ico,mp4,mov,webm,m4v";
+export const ALLOWED_FORMATS =
+  "jpg,jpeg,jpe,jfif,png,apng,webp,gif,heic,heif,avif,bmp,tif,tiff,svg,ico,jp2,jxl,psd,dng," +
+  "mp4,mov,webm,m4v,3gp,3g2,mkv,avi,mpeg,mpg,ogv,ts,m2ts,mts,flv,wmv,hevc";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 
@@ -112,7 +115,7 @@ export async function uploadToCloudinary(config, source, { folder = monthFolder(
       status: response.status === 401 ? 401 : 502,
     });
   }
-  return { url: data.secure_url, publicId: data.public_id, bytes: data.bytes };
+  return { url: deliverableUrl(data), publicId: data.public_id, bytes: data.bytes };
 }
 
 /** Vérifie les clés auprès de Cloudinary (API d'administration, sans rien envoyer). */

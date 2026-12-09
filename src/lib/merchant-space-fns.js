@@ -214,10 +214,8 @@ export const saveMerchantStory = createServerFn({ method: "POST" })
 
     const sizeMb = Number(input.media_size_mb ?? existing?.media_size_mb ?? 0) || 0;
     const duration = Number(input.media_duration ?? existing?.media_duration ?? 0) || 0;
-    const sizeLimit = mediaType === "video" ? plan.max_story_video_mb : plan.max_image_mb;
-    if (sizeLimit > 0 && sizeMb > sizeLimit) {
-      throw Object.assign(new Error(`Fichier trop volumineux : ${sizeLimit} Mo maximum pour votre forfait.`), { status: 400 });
-    }
+    // Pas de blocage sur le poids : les images sont allégées avant l'envoi et
+    // les vidéos sont servies compressées par Cloudinary (100 Mo maximum à l'envoi).
     if (mediaType === "video" && plan.max_video_seconds > 0 && duration > plan.max_video_seconds) {
       throw Object.assign(
         new Error(`Vidéo trop longue : ${plan.max_video_seconds} secondes maximum pour votre forfait.`),

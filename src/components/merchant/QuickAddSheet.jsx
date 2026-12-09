@@ -278,7 +278,7 @@ export default function QuickAddSheet({
             <input
               ref={batchRef}
               type="file"
-              accept="image/*"
+              accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif"
               multiple
               className="hidden"
               onChange={(e) => {

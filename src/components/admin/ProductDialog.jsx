@@ -259,7 +259,7 @@ export default function ProductDialog({ business, product, categories = [], next
                 + Ajouter
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];

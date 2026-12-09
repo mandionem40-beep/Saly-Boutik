@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_authed/admin")({
     meta: [{ name: "application-name", content: "Saly Boutik Admin" }],
     links: [
       { rel: "manifest", href: "/admin/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/admin/icon.svg" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
   }),
   component: () => <Outlet />,

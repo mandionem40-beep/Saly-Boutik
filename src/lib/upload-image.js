@@ -1,18 +1,10 @@
 import { compressImage } from "@/lib/image-compress";
 
+import { sendToCloudinary } from "@/lib/cloud-upload";
+
 // Envoi direct chez Cloudinary avec un ticket signé par le serveur.
 export async function sendWithTicket(ticket, file) {
-  const form = new FormData();
-  Object.entries(ticket.fields || {}).forEach(([key, value]) => form.append(key, String(value)));
-  form.append("file", file);
-  const res = await fetch(ticket.url, { method: "POST", body: form });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok || !body?.secure_url) {
-    throw Object.assign(new Error(body?.error?.message ? `Image refusée : ${body.error.message}` : "Envoi de l'image impossible."), {
-      status: res.status,
-    });
-  }
-  return body.secure_url;
+  return sendToCloudinary(ticket, file);
 }
 
 // Le serveur n'accepte pas les envois trop lourds (limite des fonctions) :

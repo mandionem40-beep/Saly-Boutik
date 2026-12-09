@@ -56,7 +56,7 @@ export default function MerchantImageUpload({
             {value ? "Remplacer" : "Importer"}
             <input
               type="file"
-              accept="image/*"
+              accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif"
               className="hidden"
               onChange={(event) => {
                 send(event.target.files?.[0]);

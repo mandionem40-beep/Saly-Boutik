@@ -5,6 +5,8 @@ import { Image } from "@/components/ui/image";
 import { STORY_DURATION_MAP, STORY_TYPE_LABELS } from "@/lib/plan-limits";
 import { compressImage } from "@/lib/image-compress";
 import { uploadErrorMessage } from "@/lib/upload-error";
+
+const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 import { saveMerchantStory } from "@/lib/merchant-space-fns";
 
 const inputClass =
@@ -38,11 +40,10 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
 
   const upload = async (event, kind) => {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
-    const sizeMb = Math.round((file.size / (1024 * 1024)) * 10) / 10;
-    const limit = kind === "video" ? plan.max_story_video_mb : 0;
-    if (limit > 0 && sizeMb > limit) {
-      setError(`Fichier trop volumineux : ${limit} Mo maximum pour votre forfait.`);
+    if (kind === "video" && file.size > VIDEO_MAX_BYTES) {
+      setError("Vidéo trop lourde (100 Mo maximum). Raccourcissez-la ou exportez-la en qualité standard.");
       return;
     }
     setError("");
@@ -53,6 +54,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
         payload = (await compressImage(file, { max: 1600, quality: 0.82 })).file;
       }
       const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: payload });
+      const sizeMb = Math.round((payload.size / (1024 * 1024)) * 10) / 10;
       setForm((f) => ({
         ...f,
         [kind === "video" ? "video_url" : "image"]: file_url,
@@ -151,7 +153,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
               <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]">
                 {uploading === "image" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                 Image
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => upload(e, "image")} />
+                <input type="file" accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif" className="hidden" onChange={(e) => upload(e, "image")} />
               </label>
               {plan.allow_videos && (
                 <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]">
@@ -163,7 +165,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
             </div>
             <p className="mt-1 text-[10.5px] text-muted-foreground">
               Image : tous formats
-              {plan.allow_videos ? ` · Vidéo ${plan.max_story_video_mb} Mo max` : " · Vidéos non incluses dans votre forfait"}
+              {plan.allow_videos ? " · Vidéo jusqu'à 100 Mo" : " · Vidéos non incluses dans votre forfait"}
             </p>
           </div>
 
