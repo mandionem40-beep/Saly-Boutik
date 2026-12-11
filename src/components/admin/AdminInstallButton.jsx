@@ -12,9 +12,10 @@ export default function AdminInstallButton() {
   const [help, setHelp] = useState(false);
 
   useEffect(() => {
+    if (window.__sbBIP) setPrompt(window.__sbBIP);
     const onPrompt = (event) => {
-      event.preventDefault();
-      setPrompt(event);
+      event?.preventDefault?.();
+      setPrompt(window.__sbBIP || (event?.prompt ? event : null));
     };
     const onInstalled = () => {
       setInstalled(true);
@@ -23,11 +24,13 @@ export default function AdminInstallButton() {
     };
 
     window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("sb:bip", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
     if (window.matchMedia("(display-mode: standalone)").matches) setInstalled(true);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("sb:bip", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
@@ -42,6 +45,7 @@ export default function AdminInstallButton() {
     prompt.prompt();
     const choice = await prompt.userChoice.catch(() => null);
     if (choice?.outcome === "accepted") setInstalled(true);
+    window.__sbBIP = null;
     setPrompt(null);
   };
 

@@ -3,6 +3,7 @@
 // Les tables Supabase reprennent un pour un les entités Base44.
 import { createClient as createSupabase } from "@supabase/supabase-js";
 import { sendToCloudinary } from "@/lib/cloud-upload";
+import { rememberAuthReturn } from "@/lib/authReturnTo";
 
 const isBrowser = typeof window !== "undefined";
 
@@ -557,8 +558,17 @@ function browserAuth(db) {
         if (err?.status === 503) throw err;
         /* réseau indisponible : on tente quand même la redirection */
       }
+      // Adresse de retour fixe et sans paramètre (acceptée par Supabase) ; la
+      // destination finale est gardée sur le téléphone.
+      let target = returnTo || "/";
+      try {
+        const u = new URL(target, siteOrigin());
+        if (u.pathname.replace(/\/+$/, "") === "/apres-connexion") target = u.searchParams.get("returnTo") || "/";
+      } catch {
+        target = "/";
+      }
+      rememberAuthReturn(target);
       const back = new URL("/apres-connexion", siteOrigin());
-      if (returnTo) back.searchParams.set("returnTo", returnTo);
       const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: back.toString() } });
       if (error) throw sdkError(error.message, 400);
     },

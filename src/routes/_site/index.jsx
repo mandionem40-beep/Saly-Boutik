@@ -1,5 +1,6 @@
+import AuthReturn from "@/components/auth/AuthReturn";
 import { useEffect } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 import Hero from "@/components/landing/Hero";
 import Problem from "@/components/landing/Problem";
@@ -55,14 +56,20 @@ function HomePage() {
   const { offers, demo, demos } = Route.useLoaderData();
   const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const navigate = useNavigate();
+  // Retour de Google sur l'accueil (adresse de retour refusée par Supabase) :
+  // écran de connexion immédiat, l'accueil n'apparaît jamais.
+  const search = useLocation({ select: (l) => l.search || {} });
+  const oauthReturn = Boolean(search?.code || search?.error_description);
 
   // Un utilisateur connecté retrouve son espace, pas la page publique, sauf
   // s'il demande explicitement à voir le site (« Voir le site public »).
   useEffect(() => {
-    if (isLoadingAuth || !isAuthenticated) return;
+    if (oauthReturn || isLoadingAuth || !isAuthenticated) return;
     if (new URLSearchParams(window.location.search).get("vue") === "public") return;
     navigate({ to: user?.role === "admin" ? "/admin" : "/espace", replace: true });
-  }, [isAuthenticated, isLoadingAuth, user, navigate]);
+  }, [isAuthenticated, isLoadingAuth, user, navigate, oauthReturn]);
+
+  if (oauthReturn) return <AuthReturn />;
 
   return (
     <>

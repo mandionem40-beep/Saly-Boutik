@@ -5,6 +5,13 @@ import { BRAND } from "@/lib/brand";
 
 // Installation de Saly Boutik comme application : prompt natif quand le
 // navigateur le propose, guide visuel sur iPhone/iPad, état « déjà installée ».
+// Rouvre la page courante dans Chrome (depuis Facebook, Instagram, TikTok…).
+function chromeIntent() {
+  if (typeof window === "undefined") return "#";
+  const { host, pathname, search } = window.location;
+  return `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;end`;
+}
+
 export default function InstallApp({
   className,
   variant = "solid",
@@ -15,35 +22,56 @@ export default function InstallApp({
   const [installed, setInstalled] = useState(false);
   const [ios, setIos] = useState(false);
   const [help, setHelp] = useState(false);
+  const [env, setEnv] = useState({ android: false, inApp: false, samsung: false });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const standalone =
       window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
     setInstalled(Boolean(standalone));
-    setIos(/iphone|ipad|ipod/i.test(window.navigator.userAgent));
+    const ua = window.navigator.userAgent;
+    setIos(/iphone|ipad|ipod/i.test(ua));
+    setEnv({
+      android: /android/i.test(ua),
+      // Navigateurs intégrés (Facebook, Instagram, TikTok, Snapchat…) : pas d'installation possible.
+      inApp: /FBAN|FBAV|Instagram|musical_ly|TikTok|Snapchat|Line\/|; wv\)/i.test(ua),
+      samsung: /SamsungBrowser/i.test(ua),
+    });
 
+    // Proposition captée dès le chargement par le script de l'en-tête.
+    if (window.__sbBIP) setDeferred(window.__sbBIP);
+    if (window.__sbInstalled) setInstalled(true);
     const onPrompt = (event) => {
-      event.preventDefault();
-      setDeferred(event);
+      event?.preventDefault?.();
+      setDeferred(window.__sbBIP || (event?.prompt ? event : null));
     };
     const onInstalled = () => {
       setInstalled(true);
       setDeferred(null);
     };
+    window.addEventListener("sb:bip", onPrompt);
     window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("sb:installed", onInstalled);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
+      window.removeEventListener("sb:bip", onPrompt);
       window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("sb:installed", onInstalled);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
 
   const click = async () => {
     if (deferred) {
-      deferred.prompt();
-      const choice = await deferred.userChoice;
-      if (choice?.outcome === "accepted") setInstalled(true);
+      // Installation native : Android crée la vraie application (pas un raccourci Chrome).
+      try {
+        deferred.prompt();
+        const choice = await deferred.userChoice;
+        if (choice?.outcome === "accepted") setInstalled(true);
+      } catch {
+        setHelp(true);
+      }
+      window.__sbBIP = null;
       setDeferred(null);
       return;
     }
@@ -121,11 +149,50 @@ export default function InstallApp({
                   </span>
                 </li>
               </ol>
+            ) : env.inApp && env.android ? (
+              <div className="mt-4 space-y-3 text-[13px] leading-relaxed text-[#333]">
+                <p>
+                  Tu es dans le navigateur d'une application (Facebook, Instagram, TikTok…) : l'installation n'y est pas
+                  possible. Ouvre la page dans <strong>Chrome</strong> pour installer {appName}.
+                </p>
+                <a
+                  href={chromeIntent()}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#111] text-[13px] font-bold text-white"
+                >
+                  Ouvrir dans Chrome
+                </a>
+              </div>
+            ) : env.android ? (
+              <ol className="mt-4 space-y-3 text-[13px] leading-snug text-[#333]">
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#111] text-[11px] font-bold text-white">
+                    1
+                  </span>
+                  <span>
+                    Ouvre le menu {env.samsung ? <strong>≡</strong> : <strong>⋮</strong>} de ton navigateur (en{" "}
+                    {env.samsung ? "bas" : "haut"} à droite).
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#111] text-[11px] font-bold text-white">
+                    2
+                  </span>
+                  <span>
+                    Choisis{" "}
+                    <strong>{env.samsung ? "Ajouter la page à → Écran d'accueil" : "Installer l'application"}</strong>,
+                    puis confirme <strong>Installer</strong>.
+                  </span>
+                </li>
+                <li className="rounded-lg bg-[#FEF3C7] px-3 py-2 text-[12px] text-[#92400E]">
+                  Évite « Ajouter à l'écran d'accueil » dans Chrome : cela crée seulement un raccourci de Chrome, pas
+                  l'application.
+                </li>
+              </ol>
             ) : (
               <p className="mt-4 text-[13px] leading-relaxed text-[#333]">
-                Ouvre le menu de ton navigateur (les trois points en haut à droite) puis choisis{" "}
-                <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>. Sur
-                ordinateur, l'application s'ouvre ensuite dans sa propre fenêtre.
+                Ouvre le menu de ton navigateur puis choisis <strong>Installer l'application</strong>. Sur ordinateur,
+                l'icône d'installation se trouve aussi dans la barre d'adresse ; l'application s'ouvre ensuite dans sa
+                propre fenêtre.
               </p>
             )}
           </div>

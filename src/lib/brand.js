@@ -1,8 +1,8 @@
 // Identité officielle Saly Boutik — une seule source pour tout le site.
 const LOGO =
   "https://base44.app/api/apps/6b01b765c3a1aa836ab0f75a/files/mp/public/6b01b765c3a1aa836ab0f75a/d2bd53112cee8ad59af4efd03068e3bf_sally-boutik-logo.png";
-// Icône hébergée sur le site (sac rouge + S blanc) : rapide et toujours disponible.
-const ICON = "/icons/mark.png";
+// Icône hébergée sur le site (sac rouge en volume + S blanc épais) : rapide et toujours disponible.
+const ICON = "/icons/mark.png?v=6";
 
 export const BRAND = {
   name: "Saly Boutik",
@@ -18,6 +18,6 @@ export const BRAND = {
   logoLarge: LOGO,
   cover: LOGO,
   icon: ICON,
-  icon192: "/icons/icon-192.png",
-  icon512: "/icons/icon-512.png",
+  icon192: "/icons/icon-192.png?v=6",
+  icon512: "/icons/icon-512.png?v=6",
 };

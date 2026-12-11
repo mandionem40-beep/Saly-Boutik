@@ -6,10 +6,16 @@ import { useEffect } from "react";
 import { AuthProvider } from "@/lib/AuthContext";
 import InstallPrompt from "@/components/site/InstallPrompt";
 import InstallTracker from "@/components/site/InstallTracker";
+import AuthResume from "@/components/auth/AuthResume";
 import { setupServiceWorker } from "@/lib/pwa";
 import OfflineBanner from "@/components/OfflineBanner";
 import { BRAND } from "@/lib/brand";
 import appCss from "@/index.css?url";
+
+const INSTALL_CAPTURE =
+  "window.__sbBIP=window.__sbBIP||null;" +
+  "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__sbBIP=e;dispatchEvent(new Event('sb:bip'));});" +
+  "addEventListener('appinstalled',function(){window.__sbBIP=null;window.__sbInstalled=true;dispatchEvent(new Event('sb:installed'));});";
 
 export const Route = createRootRoute({
   // Per-page <title>/meta come from each route's head(); this is the shared base.
@@ -18,6 +24,9 @@ export const Route = createRootRoute({
     const shopSlug = (matches || []).find((m) => String(m.routeId || "").startsWith("/b/"))?.params?.slug;
     const manifest = shopSlug ? `/api/manifest/b/${encodeURIComponent(shopSlug)}` : "/manifest.webmanifest";
     return {
+      // Capture immédiate de la proposition d'installation de Chrome (Android) :
+      // sans elle, le bouton « Installer » ne pouvait proposer qu'un raccourci.
+      scripts: [{ children: INSTALL_CAPTURE }],
       meta: [
         { charSet: "utf-8" },
         {
@@ -63,13 +72,13 @@ export const Route = createRootRoute({
           rel: "icon",
           type: "image/png",
           sizes: "192x192",
-          href: "/icons/icon-192.png",
+          href: "/icons/icon-192.png?v=6",
         },
         {
           rel: "icon",
           type: "image/png",
           sizes: "32x32",
-          href: "/icons/favicon-32.png",
+          href: "/icons/favicon-32.png?v=6",
         },
         ...(shopSlug
           ? []
@@ -77,7 +86,7 @@ export const Route = createRootRoute({
               {
                 rel: "apple-touch-icon",
                 sizes: "180x180",
-                href: "/icons/apple-touch-icon.png",
+                href: "/icons/apple-touch-icon.png?v=6",
               },
             ]),
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -110,6 +119,7 @@ function RootComponent() {
       <OfflineBanner />
       <Outlet />
       <InstallTracker />
+      <AuthResume />
       <InstallPrompt />
       <Toaster />
     </AuthProvider>

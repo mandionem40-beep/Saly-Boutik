@@ -5,7 +5,7 @@
    - Photos (Cloudinary et anciens hébergements) : gardées sur le téléphone.
    - Données lues par l'application (/_serverFn en GET) : réseau d'abord, dernière copie
      si hors connexion. Effacées à la déconnexion. Jamais les envois (POST). */
-const VERSION = "salyqr-v5";
+const VERSION = "salyqr-v6";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const MEDIA = `${VERSION}-media`;
