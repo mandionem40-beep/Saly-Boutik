@@ -1,3 +1,4 @@
+import { pixelIdOf } from "@/lib/meta-pixel";
 import { waLink } from "@/lib/format";
 import { currencyCode, formatMoney } from "@/lib/currencies";
 import { productOrderMessage } from "@/lib/whatsapp-order";
@@ -388,6 +389,8 @@ export function pageDataFromBusiness(
       tagline: business.tagline,
       banner_badge: business.banner_badge || "",
       banner_effect: business.banner_effect || "vignette",
+      meta_pixel_id: pixelIdOf(business.meta_pixel_id),
+      auto_palette: business.auto_palette === true,
       category: business.category,
       city: business.city,
       phone: business.phone,

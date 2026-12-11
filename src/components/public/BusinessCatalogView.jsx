@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, LayoutGrid, Search, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Heart, LayoutGrid, Search, ShoppingBag } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { iconForCategory } from "@/lib/category-icons";
 import PreviewBar from "./PreviewBar";
+import MetaPixel from "./MetaPixel";
 import BrandBand from "./BrandBand";
 import BottomNav from "./BottomNav";
 import ProductCard from "./ProductCard";
@@ -11,6 +12,8 @@ import PublicCart from "./PublicCart";
 import BrandBadge from "./BrandBadge";
 import { businessWhatsappHref, contrastText } from "@/lib/business-page";
 import { sendEvent } from "@/lib/track";
+import { useFavorites } from "@/lib/shop-motion";
+import LivingBackground from "./LivingBackground";
 
 export default function BusinessCatalogView({ data, initialCategory }) {
   const { business, products } = data;
@@ -19,6 +22,7 @@ export default function BusinessCatalogView({ data, initialCategory }) {
   const [category, setCategory] = useState(initialCategory || "all");
   const [search, setSearch] = useState("");
   const activity = business.activity || {};
+  const favorites = useFavorites(business.slug);
 
   const categories = useMemo(() => {
     const set = new Set();
@@ -28,7 +32,9 @@ export default function BusinessCatalogView({ data, initialCategory }) {
 
   const query = search.trim().toLowerCase();
   const list = products
-    .filter((p) => (category === "all" ? true : p.category === category))
+    .filter((p) =>
+      category === "all" ? true : category === "__fav" ? favorites.includes(String(p.id)) : p.category === category
+    )
     .filter((p) =>
       !query ? true : [p.name, p.category, p.location, p.description].filter(Boolean).some((v) => String(v).toLowerCase().includes(query))
     );
@@ -58,8 +64,13 @@ export default function BusinessCatalogView({ data, initialCategory }) {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: theme.background, color: theme.text }}>
+    <div
+      className={`min-h-screen ${business.auto_palette ? "sb-living-host" : ""}`}
+      style={{ background: theme.background, color: theme.text }}
+    >
+      {business.auto_palette ? <LivingBackground theme={theme} /> : null}
       <PreviewBar business={business} />
+      <MetaPixel business={business} />
       <BrandBand slug={business.slug} />
 
       <div className="relative h-28 w-full overflow-hidden sm:h-32" style={{ background: theme.secondary }}>
@@ -91,7 +102,7 @@ export default function BusinessCatalogView({ data, initialCategory }) {
 
       <div className="mx-auto max-w-2xl px-4 pb-36 sm:px-6">
         <div className="mt-3 flex items-center justify-between gap-2">
-          <h1 className="font-display text-xl font-extrabold sm:text-2xl">
+          <h1 className="sb-rise font-display text-xl font-extrabold sm:text-2xl">
             {business.catalog_title || business.section_label || "Nos contenus"}
           </h1>
           <span
@@ -102,7 +113,10 @@ export default function BusinessCatalogView({ data, initialCategory }) {
           </span>
         </div>
 
-        <div className="relative mt-3">
+        <div
+          className="sb-search relative mt-3 rounded-full transition-shadow"
+          style={{ "--search-ring": `${theme.primary}22` }}
+        >
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={search}
@@ -113,25 +127,27 @@ export default function BusinessCatalogView({ data, initialCategory }) {
           />
         </div>
 
-        {categories.length > 0 && (
-          <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-            {["all", ...categories].map((c) => {
+        {(categories.length > 0 || favorites.length > 0) && (
+          <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-2 pt-1 sm:mx-0 sm:px-0">
+            {["all", ...(favorites.length ? ["__fav"] : []), ...categories].map((c) => {
               const isActive = category === c;
-              const Icon = c === "all" ? LayoutGrid : iconForCategory(c);
+              const Icon = c === "all" ? LayoutGrid : c === "__fav" ? Heart : iconForCategory(c);
               return (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setCategory(c)}
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors"
-                  style={
-                    isActive
+                  data-active={isActive ? "1" : "0"}
+                  className="sb-chip inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold"
+                  style={{
+                    "--chip-glow": `${theme.primary}88`,
+                    ...(isActive
                       ? { background: theme.primary, color: contrastText(theme.primary) }
-                      : { background: "#FFFFFF", color: theme.text, border: `1px solid ${theme.primary}26` }
-                  }
+                      : { background: "#FFFFFF", color: theme.text, border: `1px solid ${theme.primary}26` }),
+                  }}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
-                  {c === "all" ? "Tout" : c}
+                  {c === "all" ? "Tout" : c === "__fav" ? `Favoris · ${favorites.length}` : c}
                 </button>
               );
             })}
@@ -142,14 +158,19 @@ export default function BusinessCatalogView({ data, initialCategory }) {
           <div className="mt-8 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#E5E7EB] bg-white/60 py-10 text-center">
             <ShoppingBag className="h-7 w-7 text-[#C7C7C7]" />
             <p className="text-[13px] text-muted-foreground">
-              {query ? "Aucun résultat pour cette recherche." : `Aucun contenu dans cette catégorie.`}
+              {query
+                ? "Aucun résultat pour cette recherche."
+                : category === "__fav"
+                  ? "Touchez le cœur d'un produit pour le retrouver ici."
+                  : `Aucun contenu dans cette catégorie.`}
             </p>
           </div>
         ) : (
-          <div className={gridClass}>
-            {list.map((p) => (
+          <div className={gridClass} key={`${category}|${query}`}>
+            {list.map((p, i) => (
               <ProductCard
                 key={p.id}
+                index={i}
                 product={p}
                 business={business}
                 theme={theme}

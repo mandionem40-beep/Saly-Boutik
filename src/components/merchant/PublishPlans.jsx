@@ -1,3 +1,4 @@
+import VipPlanCard from "@/components/merchant/VipPlanCard";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -94,6 +95,19 @@ export default function PublishPlans({ selectedSlug, payment }) {
       setBusy("");
     }
   };
+
+  if (data.vip) {
+    return (
+      <div className="space-y-4">
+        <VipPlanCard online={online} onPublish={publishNow} busy={busy === "free"} />
+        <p className="px-1 text-[11.5px] leading-snug text-muted-foreground">
+          {online
+            ? "Ta boutique est en ligne avec toutes les fonctions Premium. Aucun paiement ne te sera jamais demandé."
+            : "Publie ta boutique en un clic : elle profite tout de suite du forfait Premium, sans paiement."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

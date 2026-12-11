@@ -8,6 +8,7 @@ import { getMySpace } from "@/lib/server-fns";
 import PlanOverview from "@/components/merchant/PlanOverview";
 import PlanCountdown from "@/components/merchant/PlanCountdown";
 import CurrencySettings from "@/components/merchant/CurrencySettings";
+import MetaPixelSettings from "@/components/merchant/MetaPixelSettings";
 
 export const Route = createFileRoute("/_merchant/espace/parametres")({
   ssr: false,
@@ -49,7 +50,7 @@ function MerchantSettings() {
     <div className="space-y-4">
       <div>
         <h1 className="font-display text-[18px] font-extrabold text-[#111]">Paramètres</h1>
-        <p className="text-[12px] text-muted-foreground">Mon forfait, mon compte et mon accès.</p>
+        <p className="text-[12px] text-muted-foreground">Mon forfait, mon pixel Meta, mon compte et mon accès.</p>
       </div>
 
       <PlanCountdown validity={data.validity} plan={plan} />
@@ -63,6 +64,8 @@ function MerchantSettings() {
       />
 
       <CurrencySettings business={business} productsCount={data.products?.length || 0} onSaved={reload} />
+
+      <MetaPixelSettings business={business} onSaved={reload} />
 
       <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
         <p className="font-display text-[13px] font-bold text-[#111]">Mon compte</p>

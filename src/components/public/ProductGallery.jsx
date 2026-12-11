@@ -80,7 +80,7 @@ export default function ProductGallery({ photos = [], alt = "", primary = "#E524
           fittingType="fit"
           loading="eager"
           decoding="async"
-          className="h-full w-full object-contain"
+          className="sb-gallery-img h-full w-full object-contain"
         />
 
         {overlay}

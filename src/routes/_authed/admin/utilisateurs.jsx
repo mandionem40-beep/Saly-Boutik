@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Clock, Loader2, MessageCircle, Phone, Search, UserPlus, Users } from "lucide-react";
+import { Clock, Crown, Loader2, MessageCircle, Phone, Search, UserPlus, Users } from "lucide-react";
+import { toast } from "sonner";
+import { setVipAccess } from "@/lib/vip-fns";
 import PageHeader from "@/components/admin/PageHeader";
 import KpiSection from "@/components/admin/KpiSection";
 import EmptyState from "@/components/admin/EmptyState";
@@ -33,6 +35,7 @@ const FILTERS = [
   { value: "inactive", label: "Inactifs (+30 j)" },
   { value: "noShop", label: "Sans boutique" },
   { value: "blocked", label: "Hors ligne / à renouveler" },
+  { value: "vip", label: "Accès offert" },
   { value: "withShop", label: "Avec boutique" },
   { value: "noPhone", label: "Sans numéro" },
   { value: "admins", label: "Administrateurs" },
@@ -86,7 +89,22 @@ const num = (value) => Number(value || 0).toLocaleString("fr-FR");
 export function UsersPage({ mode = "users" }) {
   const relances = mode === "relances";
   const fetchUsers = useServerFn(getAdminUsers);
-  const { data, loading } = useAsync(() => fetchUsers(), []);
+  const { data, loading, reload } = useAsync(() => fetchUsers(), []);
+  const saveVip = useServerFn(setVipAccess);
+  const [vipBusy, setVipBusy] = useState("");
+  const toggleVip = async (user) => {
+    if (!user.vip && !window.confirm(`Offrir l'accès illimité (Premium gratuit, sans facturation) à ${user.business?.name || user.email} ?`)) return;
+    setVipBusy(user.id);
+    try {
+      await saveVip({ data: { email: user.email, enabled: !user.vip } });
+      toast.success(user.vip ? "Accès offert retiré." : "Accès illimité offert.");
+      reload();
+    } catch (err) {
+      toast.error(err?.message || "Modification impossible.");
+    } finally {
+      setVipBusy("");
+    }
+  };
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(relances ? "toRelance" : "all");
   const [page, setPage] = useState(0);
@@ -111,6 +129,7 @@ export function UsersPage({ mode = "users" }) {
       if (filter === "idle" && user.activity !== "idle") return false;
       if (filter === "inactive" && !["inactive", "never"].includes(user.activity)) return false;
       if (filter === "blocked" && !user.access?.blocked) return false;
+      if (filter === "vip" && !user.vip) return false;
       if (filter === "noPhone" && user.phone) return false;
       if (!q) return true;
       return [user.email, user.full_name, user.business?.name, user.phone]
@@ -229,6 +248,7 @@ export function UsersPage({ mode = "users" }) {
                         <th className="px-4 py-3 font-semibold">Rôle</th>
                         <th className="px-4 py-3 font-semibold">Boutique</th>
                         <th className="px-4 py-3 font-semibold">Statut</th>
+                        <th className="px-4 py-3 font-semibold">Accès offert</th>
                         <th className="px-4 py-3 text-right font-semibold">Visiteurs</th>
                       </tr>
                     </thead>
@@ -296,6 +316,21 @@ export function UsersPage({ mode = "users" }) {
                               ) : (
                                 <span className="text-muted-foreground">—</span>
                               )}
+                            </td>
+                            <td className="px-4 py-3">
+                              <button
+                                type="button"
+                                onClick={() => toggleVip(user)}
+                                disabled={vipBusy === user.id}
+                                title={user.vip_note || ""}
+                                className={cn(
+                                  "inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-[11.5px] font-bold disabled:opacity-50",
+                                  user.vip ? "bg-[#111] text-[#F7D774]" : "border border-[#E5E7EB] bg-white text-[#4A4A4A] hover:border-[#111]"
+                                )}
+                              >
+                                {vipBusy === user.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crown className="h-3.5 w-3.5" />}
+                                {user.vip ? "Illimité" : "Offrir"}
+                              </button>
                             </td>
                             <td className="px-4 py-3 text-right font-medium text-[#111]">{num(user.visits)}</td>
                           </tr>

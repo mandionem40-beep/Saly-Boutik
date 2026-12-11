@@ -4,6 +4,7 @@ import { ExternalLink, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import MerchantImageUpload from "@/components/merchant/MerchantImageUpload";
 import PaletteStudio from "@/components/palette/PaletteStudio";
+import AutoPaletteToggle from "@/components/merchant/AutoPaletteToggle";
 import { updateMyBusiness } from "@/lib/server-fns";
 import { buildPageUrl } from "@/lib/format";
 
@@ -158,6 +159,8 @@ export default function PageSettingsForm({ business, onSaved }) {
         theme={theme}
         onApply={applyTheme}
       />
+
+      <AutoPaletteToggle business={business} theme={theme} onSaved={onSaved} />
 
       <p className="px-1 text-[10.5px] leading-relaxed text-muted-foreground">
         Le bandeau Saly Boutik et la navigation officielle restent affichés sur votre page, quelles que soient vos

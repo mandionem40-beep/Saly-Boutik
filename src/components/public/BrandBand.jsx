@@ -48,12 +48,13 @@ export default function BrandBand({ slug, showCart = true }) {
             <button
               type="button"
               onClick={openCart}
+              data-cart-target
               aria-label={`Ouvrir le panier (${cart.count} article${cart.count > 1 ? "s" : ""})`}
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#EFEFEF] text-[#111] transition-colors hover:border-[#E5242A]/40 hover:text-[#E5242A] active:scale-95"
             >
               <ShoppingBag className="h-4 w-4" />
               {cart.count > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#E5242A] px-1 text-[9.5px] font-extrabold leading-none text-white">
+                <span key={cart.count} className="sb-bump absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#E5242A] px-1 text-[9.5px] font-extrabold leading-none text-white">
                   {cart.count > 99 ? "99+" : cart.count}
                 </span>
               )}

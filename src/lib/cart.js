@@ -2,6 +2,7 @@
 // message WhatsApp prérempli. Aucune vente n'est enregistrée ici : le clic
 // ouvre WhatsApp, la commande reste à confirmer par le commerçant.
 import { cartOrderMessage } from "@/lib/whatsapp-order";
+import { pixelTrack } from "@/lib/meta-pixel";
 
 export const CART_EVENT = "salyboutik:panier";
 export const OPEN_CART_EVENT = "salyboutik:ouvrir-panier";
@@ -55,6 +56,13 @@ export function addLine(slug, line) {
     lines.push({ ...line, quantity });
   }
   writeCart(slug, lines);
+  pixelTrack("AddToCart", {
+    content_ids: [String(line.productId)],
+    content_name: line.name || "",
+    content_type: "product",
+    value: (Number(line.price) || 0) * quantity,
+    contents: [{ id: String(line.productId), quantity }],
+  });
   return lines;
 }
 

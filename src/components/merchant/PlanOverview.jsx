@@ -4,6 +4,7 @@ import { formatDate, formatFcfa } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const STATUS = {
+  vip: { label: "Accès offert · illimité", tone: "bg-[#1A1408] text-[#F7D774]" },
   free: { label: "Forfait gratuit", tone: "bg-[#F1F2F4] text-[#111]" },
   paid: { label: "Forfait payant actif", tone: "bg-[#DCFCE7] text-[#166534]" },
   pending: { label: "Paiement en attente", tone: "bg-[#FEF3C7] text-[#92400E]" },
@@ -21,7 +22,8 @@ export default function PlanOverview({ plan, validity, subscription, order, prod
   const paid = plan?.tier && plan.tier !== "free";
   const pending = !paid && order?.payment_status === "PENDING";
   const suspended = subscription?.blocked === true;
-  const status = STATUS[suspended ? "suspended" : paid ? "paid" : pending ? "pending" : "free"];
+  const vip = plan?.vip === true || validity?.kind === "vip";
+  const status = STATUS[suspended ? "suspended" : vip ? "vip" : paid ? "paid" : pending ? "pending" : "free"];
 
   const features = [
     `${plan?.max_products ?? 0} produits`,
@@ -54,12 +56,12 @@ export default function PlanOverview({ plan, validity, subscription, order, prod
         <div className="rounded-lg bg-[#F7F8FA] px-2.5 py-2">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Début</p>
           <p className="font-bold text-[#111]">
-            {order?.created_date || validity?.start ? formatDate(order?.created_date || validity?.start) : "—"}
+            {vip ? "Sans échéance" : order?.created_date || validity?.start ? formatDate(order?.created_date || validity?.start) : "—"}
           </p>
         </div>
       </div>
 
-      {validity && validity.kind !== "paid" ? (
+      {validity && validity.kind === "free" ? (
         <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-[#92400E]">
           <Clock className="h-3.5 w-3.5" />
           {validity.expired

@@ -1,3 +1,4 @@
+import { pixelIdOf } from "@/lib/meta-pixel";
 import { createServerFn } from "@tanstack/react-start";
 import { cloudinaryConfig, monthFolder, storeFile, uploadTicket } from "@/lib/cloudinary.server";
 import { z } from "zod";
@@ -462,7 +463,7 @@ const MERCHANT_FIELDS = [
   "name", "tagline", "description", "category", "city", "logo", "cover_image", "phone", "whatsapp", "email", "address", "maps_url",
   "hours", "instagram", "facebook", "tiktok", "snapchat", "youtube", "linkedin", "messenger", "telegram", "pinterest", "x_account",
   "primary_color", "secondary_color", "accent_color", "background_color", "text_color", "button_color", "theme_preset", "hours_config",
-  "always_open", "whatsapp_enabled", "currency",
+  "always_open", "whatsapp_enabled", "currency", "meta_pixel_id", "auto_palette",
 ];
 
 const HOUR_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -570,6 +571,7 @@ export const getMySpace = createServerFn({ method: "POST" })
         expired_plan: plan.expired_plan || "",
         stats_enabled: plan.stats_enabled === true,
         billing: plan.billing || null,
+        vip: plan.vip === true,
       },
       order: order
         ? {
@@ -627,6 +629,15 @@ export const updateMyBusiness = createServerFn({ method: "POST" })
     if (clean.always_open !== undefined) clean.always_open = clean.always_open === true;
     // Devise : seul un code connu est enregistré, jamais une valeur inventée.
     if (clean.currency !== undefined) clean.currency = currencyCode(clean.currency);
+    // Pixel Meta : uniquement l'identifiant numérique, jamais de code collé.
+    if (clean.meta_pixel_id !== undefined) {
+      const pixel = pixelIdOf(clean.meta_pixel_id);
+      if (String(clean.meta_pixel_id || "").trim() && !pixel) {
+        throw Object.assign(new Error("Identifiant de pixel invalide : il contient 15 à 16 chiffres (Gestionnaire d'événements Meta)."), { status: 400 });
+      }
+      clean.meta_pixel_id = pixel;
+    }
+    if (clean.auto_palette !== undefined) clean.auto_palette = clean.auto_palette === true;
     if (!Object.keys(clean).length) return { ok: true };
     const nextPhone = clean.phone !== undefined ? clean.phone : business.phone;
     const nextWhatsapp = clean.whatsapp !== undefined ? clean.whatsapp : business.whatsapp;

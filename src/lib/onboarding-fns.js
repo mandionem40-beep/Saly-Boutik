@@ -1,3 +1,4 @@
+import { accountIsVip } from "@/lib/vip-fns";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
@@ -177,8 +178,11 @@ export const saveOnboarding = createServerFn({ method: "POST" })
         throw Object.assign(new Error("Le nom du commerce est obligatoire."), { status: 400 });
       }
       const slug = await uniqueSlug(base44, clean.name);
+      // Compte privilégié : la nouvelle boutique hérite de l'accès offert.
+      const vip = await accountIsVip(base44, email);
       business = await base44.asServiceRole.entities.Business.create({
         ...clean,
+        ...(vip ? { vip_access: true, vip_since: new Date().toISOString() } : {}),
         name: clean.name,
         slug,
         owner_email: email,

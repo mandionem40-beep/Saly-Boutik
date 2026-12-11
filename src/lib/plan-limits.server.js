@@ -1,4 +1,4 @@
-import { isStoryLive, planLimits, planValidity } from "@/lib/plan-limits";
+import { isStoryLive, PLAN_TIERS, planLimits, planTier, planValidity } from "@/lib/plan-limits";
 
 export const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 
@@ -70,9 +70,46 @@ export async function businessOrders(base44, businessId) {
   return { latest: rows(latestPage)[0] || null, paid: rows(paidPage)[0] || null };
 }
 
+// --------------------------------------------------------- Accès offert (VIP)
+
+// Boutiques à qui l'administrateur offre l'accès illimité : elles reçoivent le
+// forfait le plus complet (Premium), ne sont jamais facturées ni bloquées pour
+// défaut de paiement. Seule une suspension administrative les arrête encore.
+export const isVip = (business) => business?.vip_access === true;
+
+let premiumCache = { offer: undefined, expires: 0 };
+export async function premiumOffer(base44) {
+  if (premiumCache.offer !== undefined && premiumCache.expires > Date.now()) return premiumCache.offer;
+  const list = rows(await base44.asServiceRole.entities.Offer.list({ sort: "-price", limit: 50 }).catch(() => []));
+  const offer = list.find((o) => planTier(o) === "premium") || list[0] || null;
+  premiumCache = { offer, expires: Date.now() + 5 * 60 * 1000 };
+  return offer;
+}
+
+export async function vipPlan(base44, business) {
+  const offer = await premiumOffer(base44);
+  const base = offer ? planLimits(offer) : { ...planLimits(null), tier: "premium" };
+  return {
+    ...base,
+    name: `${offer?.name || "Premium"} · Accès offert`,
+    tier: "premium",
+    promo_badges: true,
+    stats_enabled: true,
+    max_products: Math.max(base.max_products || 0, PLAN_TIERS.premium.max_products),
+    max_gallery: Math.max(base.max_gallery || 0, PLAN_TIERS.premium.max_gallery),
+    vip: true,
+    vip_since: business?.vip_since || "",
+    order_id: "",
+    locked: false,
+    pending_plan: "",
+    billing: null,
+  };
+}
+
 // Forfait réellement appliqué à un commerce (limites et droits).
 export async function planForBusiness(base44, business) {
   if (!business?.id) return planLimits(null);
+  if (isVip(business)) return vipPlan(base44, business);
   const { latest, paid } = await businessOrders(base44, business.id);
   const offerId = business.plan_offer_id || paid?.offer_id;
   const offer = offerId ? await base44.asServiceRole.entities.Offer.get(offerId).catch(() => null) : null;
@@ -97,6 +134,7 @@ export function subscriptionState(business, order) {
   // paiement ne bloque plus rien : le forfait gratuit publie la boutique.
   const blocked = business?.status === "SUSPENDED" || business?.page_status === "SUSPENDED";
   if (blocked) return { ...base, locked: true, blocked: true, reason: "suspended" };
+  if (isVip(business)) return { ...base, plan_name: "Accès offert", locked: false, blocked: false, reason: "vip" };
   if (payment === "CONFIRMED" || business?.status === "PUBLISHED") {
     return { ...base, locked: false, blocked: false, reason: "active" };
   }
@@ -163,6 +201,7 @@ export async function storiesSectionActive(business) {
 const offerCache = new Map();
 
 export async function statsEnabledFor(base44, business) {
+  if (isVip(business)) return true;
   const until = business?.plan_paid_until ? new Date(business.plan_paid_until).getTime() : 0;
   if (!business?.plan_offer_id || !until || until < Date.now()) return false;
   const id = business.plan_offer_id;
@@ -185,6 +224,7 @@ export function accessState(business, plan) {
   if (business.status === "SUSPENDED" || business.page_status === "SUSPENDED") {
     return { blocked: true, reason: "suspended" };
   }
+  if (isVip(business)) return { blocked: false, reason: "vip", plan_name: "Accès offert" };
   if (!String(business.owner_email || "").trim()) return { blocked: false, reason: "managed" };
 
   const billing = plan?.billing || null;
@@ -200,6 +240,7 @@ export function accessState(business, plan) {
 
 // Période en cours affichée au commerçant (décompte) : gratuite ou payée.
 export function periodOf(business, plan) {
+  if (isVip(business) || plan?.vip) return { kind: "vip", plan_name: plan?.name || "Premium · Accès offert", start: business?.vip_since || "", expires_at: "", days_left: null, expired: false };
   const billing = plan?.billing;
   if (billing) {
     const end = new Date(billing.paid_until);

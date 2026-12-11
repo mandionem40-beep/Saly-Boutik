@@ -567,3 +567,118 @@ html {
     overscroll-behavior-y: contain;
   }
 }
+
+/* ===================================================================
+   Vitrine premium : cartes produits vivantes, fiche produit, fond vivant
+   =================================================================== */
+.pc {
+  --pc-i: 0;
+  --pc-glow: rgba(17, 17, 17, 0.18);
+  position: relative;
+  border-radius: 22px;
+  background: #fff;
+  transform: translateY(22px) scale(0.97);
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--pc-i) * 70ms),
+    opacity 0.6s ease calc(var(--pc-i) * 70ms),
+    filter 0.6s ease calc(var(--pc-i) * 70ms),
+    box-shadow 0.45s ease;
+  box-shadow: 0 1px 0 rgba(17, 17, 17, 0.03), 0 14px 30px -24px rgba(17, 17, 17, 0.55);
+  -webkit-tap-highlight-color: transparent;
+}
+.pc[data-in="1"] { transform: none; opacity: 1; filter: none; }
+.pc[data-in="1"]:active { transform: scale(0.975); transition-delay: 0s; transition-duration: 0.18s; }
+.pc-media { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(110deg, #f3f3f3 30%, #fafafa 50%, #f3f3f3 70%); background-size: 220% 100%; animation: sbSkeleton 1.4s linear infinite; }
+.pc-media[data-loaded="1"] { animation: none; background: #f6f6f6; }
+.pc-img { position: absolute; inset: 0; transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease; }
+.pc-img img { width: 100%; height: 100%; object-fit: cover; }
+.pc-img-a { opacity: 0; }
+.pc-media[data-loaded="1"] .pc-img-a { opacity: 1; }
+.pc-img-b { opacity: 0; transform: scale(1.08); }
+.pc-veil { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.22)); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; z-index: 1; }
+.pc-shine { position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.55) 50%, transparent 58%); transform: translateX(-60%); pointer-events: none; z-index: 2; }
+@media (hover: hover) and (pointer: fine) {
+  .pc[data-in="1"]:hover { transform: translateY(-6px); box-shadow: 0 2px 0 rgba(17, 17, 17, 0.02), 0 30px 50px -28px var(--pc-glow), 0 18px 30px -24px rgba(17, 17, 17, 0.35); transition-delay: 0s; }
+  .pc:hover .pc-img-a { transform: scale(1.07); }
+  .pc[data-swap="1"]:hover .pc-img-a { opacity: 0; }
+  .pc[data-swap="1"]:hover .pc-img-b { opacity: 1; transform: scale(1.02); }
+  .pc:hover .pc-veil { opacity: 1; }
+  .pc:hover .pc-shine { animation: sbShine 0.95s ease forwards; }
+  .pc:hover .pc-quick { transform: translateY(0) scale(1); opacity: 1; }
+}
+.pc-badge { position: absolute; left: 10px; top: 10px; z-index: 3; overflow: hidden; border-radius: 999px; padding: 3px 9px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.5); }
+.pc-badge::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%); transform: translateX(-120%); animation: sbBadgeShine 3.6s ease-in-out infinite; }
+.pc-fav { position: absolute; right: 9px; top: 9px; z-index: 3; display: flex; height: 32px; width: 32px; align-items: center; justify-content: center; border-radius: 999px; background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(8px); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.6); transition: transform 0.2s ease; }
+.pc-fav:active { transform: scale(0.85); }
+.pc-fav[data-on="1"] svg { animation: sbHeart 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.pc-fav .sb-burst { position: absolute; inset: -6px; border-radius: 999px; border: 2px solid currentColor; opacity: 0; pointer-events: none; }
+.pc-fav[data-on="1"] .sb-burst { animation: sbBurst 0.55s ease-out; }
+.pc-quick { position: absolute; right: 9px; bottom: 9px; z-index: 3; display: flex; height: 38px; width: 38px; align-items: center; justify-content: center; border-radius: 999px; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.6); transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.3s ease; overflow: hidden; }
+@media (hover: hover) and (pointer: fine) { .pc-quick { transform: translateY(14px) scale(0.85); opacity: 0; } }
+.pc-quick[data-done="1"] { animation: sbPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.pc-quick .sb-ripple { position: absolute; inset: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.55); transform: scale(0); opacity: 1; }
+.pc-quick[data-done="1"] .sb-ripple { animation: sbRipple 0.55s ease-out; }
+.pc-price { transition: letter-spacing 0.3s ease; }
+.pc-cta { position: relative; overflow: hidden; }
+.pc-cta::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity 0.25s ease; }
+.pc-cta:hover::before { opacity: 0.06; }
+
+/* Produit qui s'envole vers le panier */
+.sb-fly { position: fixed; z-index: 120; border-radius: 18px; background: #fff center / cover no-repeat; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55), 0 0 0 3px #fff; pointer-events: none; }
+.sb-cart-hit { animation: sbCartHit 0.55s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.sb-bump { animation: sbPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+
+/* Apparitions en cascade (sections, fiches) */
+.sb-rise { opacity: 0; transform: translateY(18px); animation: sbRise 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: calc(var(--d, 0) * 90ms); }
+.sb-chip { transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease; }
+.sb-chip[data-active="1"] { transform: translateY(-1px) scale(1.04); box-shadow: 0 10px 20px -12px var(--chip-glow, rgba(0, 0, 0, 0.5)); }
+.sb-search:focus-within { box-shadow: 0 0 0 4px var(--search-ring, rgba(0, 0, 0, 0.06)); }
+
+/* Fiche produit : ambiance teintée par la photo */
+.sb-ambient { position: absolute; inset: 0 0 auto 0; height: 92vh; pointer-events: none; z-index: -1; transition: background 1s ease; }
+.sb-gallery-img { animation: sbGalleryIn 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.sb-kenburns { animation: sbKen 14s ease-in-out infinite alternate; }
+.sb-cta-ok { animation: sbPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.sb-sticky { animation: sbSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+
+/* Fond vivant (palette intelligente animée) */
+.sb-living-host { position: relative; isolation: isolate; }
+.sb-living-host > :not(.sb-living):not(.fixed):not(.sb-ambient) { position: relative; z-index: 1; }
+.sb-living { z-index: 0; }
+.sb-blob { position: absolute; width: 78vmax; height: 78vmax; border-radius: 50%; filter: blur(30px); will-change: transform; animation: sbHue 26s ease-in-out infinite alternate; }
+.sb-blob-0 { left: -30vmax; top: -24vmax; animation: sbDrift0 23s ease-in-out infinite alternate, sbHue 26s ease-in-out infinite alternate; }
+.sb-blob-1 { right: -34vmax; top: 18vh; animation: sbDrift1 29s ease-in-out infinite alternate, sbHue 31s ease-in-out infinite alternate-reverse; }
+.sb-blob-2 { left: -10vmax; bottom: -40vmax; animation: sbDrift2 35s ease-in-out infinite alternate, sbHue 37s ease-in-out infinite alternate; }
+.sb-grain { position: absolute; inset: 0; opacity: 0.05; background-image: radial-gradient(rgba(0, 0, 0, 0.6) 0.6px, transparent 0.7px); background-size: 3px 3px; }
+
+@keyframes sbSkeleton { to { background-position: -220% 0; } }
+@keyframes sbShine { to { transform: translateX(60%); } }
+@keyframes sbBadgeShine { 0%, 62% { transform: translateX(-120%); } 82%, 100% { transform: translateX(120%); } }
+@keyframes sbHeart { 0% { transform: scale(0.6); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes sbBurst { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes sbPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes sbRipple { 0% { transform: scale(0); opacity: 0.9; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes sbCartHit { 0% { transform: scale(1); } 35% { transform: scale(1.28) rotate(-8deg); } 70% { transform: scale(0.92) rotate(4deg); } 100% { transform: scale(1); } }
+@keyframes sbRise { to { opacity: 1; transform: none; } }
+@keyframes sbGalleryIn { from { opacity: 0; transform: scale(1.04); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes sbKen { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes sbSlideUp { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sbHue { from { filter: blur(30px) hue-rotate(-14deg); } to { filter: blur(30px) hue-rotate(16deg); } }
+@keyframes sbDrift0 { from { transform: translate(0, 0) scale(1); } to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+@keyframes sbDrift1 { from { transform: translate(0, 0) scale(1.05); } to { transform: translate(-16vmax, 22vmax) scale(0.9); } }
+@keyframes sbDrift2 { from { transform: translate(0, 0) scale(0.95); } to { transform: translate(20vmax, -18vmax) scale(1.12); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pc, .pc[data-in="1"] { transform: none; opacity: 1; filter: none; transition: none; }
+  .pc-badge::after, .sb-blob, .sb-kenburns, .sb-rise, .sb-sticky, .sb-gallery-img, .pc-media { animation: none !important; }
+  .sb-rise { opacity: 1; transform: none; }
+}
+
+/* Carte « Accès offert » : bordure dorée animée */
+.vip-card { background: linear-gradient(120deg, #f7d774, #c99a2e, #fff3c4, #c99a2e, #f7d774); background-size: 300% 300%; animation: sbVipBorder 6s ease infinite; box-shadow: 0 18px 40px -22px rgba(201, 154, 46, 0.7); }
+.vip-glow { background: radial-gradient(circle, rgba(247, 215, 116, 0.35), transparent 70%); animation: sbVipGlow 4s ease-in-out infinite alternate; }
+@keyframes sbVipBorder { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes sbVipGlow { from { transform: scale(0.9); opacity: 0.7; } to { transform: scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vip-card, .vip-glow { animation: none; } }

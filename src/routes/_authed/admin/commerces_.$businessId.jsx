@@ -9,6 +9,7 @@ import QrPanel from "@/components/admin/QrPanel";
 import FlyerPreview from "@/components/admin/FlyerPreview";
 import MerchantLinkPanel from "@/components/admin/MerchantLinkPanel";
 import MerchantAccessPanel from "@/components/admin/MerchantAccessPanel";
+import VipAccessPanel from "@/components/admin/VipAccessPanel";
 import { useAsync, rowsOf } from "@/lib/use-async";
 
 export const Route = createFileRoute("/_authed/admin/commerces_/$businessId")({
@@ -86,6 +87,7 @@ function BusinessDetailPage() {
           <BusinessCatalog business={business} onChanged={reload} />
         </div>
         <div className="space-y-4">
+          <VipAccessPanel business={business} onChanged={reload} />
           <MerchantAccessPanel business={business} onChanged={reload} />
           <MerchantLinkPanel business={business} />
           <QrPanel business={business} />

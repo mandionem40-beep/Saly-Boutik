@@ -657,6 +657,8 @@ export const getAdminUsers = createServerFn({ method: "POST" })
           last_active_at: lastActive ? new Date(lastActive).toISOString() : null,
           days_idle: daysIdle,
           activity,
+          vip: u.vip_access === true || biz?.vip_access === true,
+          vip_note: u.vip_note || biz?.vip_note || "",
           access: access ? { blocked: access.blocked, reason: access.reason, plan_name: access.plan_name || "", ends_at: access.ends_at || "" } : null,
           business: biz
             ? { id: biz.id, name: biz.name, slug: biz.slug, status: biz.status, page_status: biz.page_status, published_at: biz.published_at || null }

@@ -8,6 +8,8 @@ import { registerOfflineCache } from "@/lib/offline-cache";
 import { downloadVCard } from "@/lib/vcard";
 import BrandBand from "./BrandBand";
 import PreviewBar from "./PreviewBar";
+import MetaPixel from "./MetaPixel";
+import LivingBackground from "./LivingBackground";
 import BottomNav from "./BottomNav";
 import PublicCart from "./PublicCart";
 import SocialLinks from "./SocialLinks";
@@ -244,8 +246,9 @@ export default function BusinessPageView({ data, preview = false }) {
           )}
           {newProducts.length > 0 && (
             <div className={gridClass}>
-              {newProducts.slice(0, 3).map((p) => (
+              {newProducts.slice(0, 3).map((p, i) => (
                 <ProductCard
+                  index={i}
                   key={p.id}
                   product={p}
                   business={business}
@@ -271,8 +274,9 @@ export default function BusinessPageView({ data, preview = false }) {
             action={seeAll("catalogue")}
           />
           <div className={gridClass}>
-            {featured.slice(0, 6).map((p) => (
+            {featured.slice(0, 6).map((p, i) => (
               <ProductCard
+                index={i}
                 key={p.id}
                 product={p}
                 business={business}
@@ -425,9 +429,14 @@ export default function BusinessPageView({ data, preview = false }) {
   const content = sections.filter((s) => s.key !== "banner");
 
   return (
-    <div className="min-h-screen" style={{ background: theme.background, color: theme.text }}>
+    <div
+      className={`min-h-screen ${business.auto_palette ? "sb-living-host" : ""}`}
+      style={{ background: theme.background, color: theme.text }}
+    >
+      {business.auto_palette ? <LivingBackground theme={theme} /> : null}
       <div id="top" />
       <PreviewBar business={business} />
+      <MetaPixel business={business} />
       <BrandBand slug={business.slug} showCart={!preview} />
 
       {has("banner") && <Banner business={business} theme={theme} />}

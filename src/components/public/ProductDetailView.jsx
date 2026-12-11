@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, PackageX, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -8,10 +8,16 @@ import { activityFor, priceLabel, waCtaLabel } from "@/lib/activity-config";
 import { businessWhatsappHref, contrastText, discountPercent, productWhatsappHref } from "@/lib/business-page";
 import { productUrlOf } from "@/lib/whatsapp-order";
 import { sendEvent } from "@/lib/track";
+import { pixelTrack } from "@/lib/meta-pixel";
+import { flyToCart } from "@/lib/shop-motion";
+import { dominantColor, productAmbient } from "@/lib/smart-palette";
+import { optimizedImage } from "@/lib/image-url";
+import LivingBackground from "./LivingBackground";
 import BrandBand from "./BrandBand";
 import BrandBadge from "./BrandBadge";
 import BottomNav from "./BottomNav";
 import PreviewBar from "./PreviewBar";
+import MetaPixel from "./MetaPixel";
 import ProductActions from "./ProductActions";
 import ProductCard from "./ProductCard";
 import ProductGallery from "./ProductGallery";
@@ -31,6 +37,8 @@ export default function ProductDetailView({ data }) {
   const [selection, setSelection] = useState({});
   const [customization, setCustomization] = useState("");
   const cart = useCart(business.slug);
+  const galleryRef = useRef(null);
+  const [photoColor, setPhotoColor] = useState("");
 
   // Variantes : prix, disponibilité et visuel suivent la sélection réelle.
   const variantsOn = hasVariants(product);
@@ -48,6 +56,19 @@ export default function ProductDetailView({ data }) {
   const priced = { ...product, price: effectivePrice };
   const gallery = [...new Set([variant.image, product.image, ...(product.images || [])].filter(Boolean))];
 
+  // Palette intelligente : l'ambiance de la fiche suit la couleur dominante de la photo.
+  useEffect(() => {
+    let alive = true;
+    setPhotoColor("");
+    dominantColor(product.image || (product.images || [])[0]).then((hex) => {
+      if (alive) setPhotoColor(hex);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [product.image]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ambient = productAmbient(photoColor, theme.background);
+
   useEffect(() => {
     sendEvent({
       businessId: business.id,
@@ -55,7 +76,14 @@ export default function ProductDetailView({ data }) {
       productId: product.id,
       productName: product.name,
     });
-  }, [business.id, product.id, product.name]);
+    pixelTrack("ViewContent", {
+      content_ids: [String(product.id)],
+      content_name: product.name,
+      content_type: "product",
+      content_category: product.category || undefined,
+      value: Number(product.price) || 0,
+    });
+  }, [business.id, product.id, product.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const variantUnavailable = variantsOn && variant.complete && !variant.available;
   const soldOut = product.stock_status === "out_of_stock" || variantUnavailable;
@@ -97,6 +125,7 @@ export default function ProductDetailView({ data }) {
       toast.error("Renseigne ta personnalisation avant d'ajouter au panier.");
       return;
     }
+    flyToCart(galleryRef.current, optimizedImage(variant.image || product.image || "", { width: 200 }));
     cart.add({
       productId: product.id,
       name: product.name,
@@ -116,14 +145,17 @@ export default function ProductDetailView({ data }) {
     toast.success(`${product.name} ajouté au panier`);
   };
 
-  const onWhatsapp = () =>
-    sendEvent({
+  const onWhatsapp = () => {
+    pixelTrack("Lead", { content_ids: [String(product.id)], content_name: product.name, value: (Number(effectivePrice) || 0) * quantity });
+    pixelTrack("Contact", { content_name: product.name });
+    return sendEvent({
       businessId: business.id,
       eventType: "product_whatsapp",
       productId: product.id,
       productName: product.name,
       target: "produit_whatsapp",
     });
+  };
 
   const share = async () => {
     const url = productUrlOf(business, product);
@@ -175,8 +207,22 @@ export default function ProductDetailView({ data }) {
   ) : null;
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip" style={{ background: theme.background, color: theme.text }}>
+    <div
+      className={`relative isolate min-h-screen w-full overflow-x-clip ${business.auto_palette ? "sb-living-host" : ""}`}
+      style={{ background: theme.background, color: theme.text }}
+    >
+      {business.auto_palette ? <LivingBackground theme={theme} extra={photoColor ? [photoColor] : []} /> : null}
+      <div
+        aria-hidden
+        className="sb-ambient"
+        style={{
+          background: ambient
+            ? `radial-gradient(60% 45% at 50% 18%, ${ambient.glow}, transparent 70%), linear-gradient(180deg, ${ambient.wash}, transparent 85%)`
+            : "transparent",
+        }}
+      />
       <PreviewBar business={business} />
+      <MetaPixel business={business} />
       <BrandBand slug={business.slug} />
 
       <div className="mx-auto w-full max-w-5xl px-4 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:pb-16">
@@ -202,15 +248,23 @@ export default function ProductDetailView({ data }) {
         </div>
 
         <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:gap-8">
-          <div className="min-w-0 lg:sticky lg:top-4 lg:self-start">
-            <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_28px_60px_-40px_rgba(17,17,17,0.9)]">
+          <div className="sb-rise min-w-0 lg:sticky lg:top-4 lg:self-start" style={{ "--d": 0 }}>
+            <div
+              ref={galleryRef}
+              className="overflow-hidden rounded-[26px] bg-white transition-shadow duration-700"
+              style={{
+                boxShadow: ambient
+                  ? `0 40px 70px -42px ${ambient.glow.replace(/[\d.]+\)$/, "0.9)")}, 0 28px 60px -40px rgba(17,17,17,0.6)`
+                  : "0 28px 60px -40px rgba(17,17,17,0.9)",
+              }}
+            >
               <ProductGallery photos={gallery} alt={product.name} primary={theme.primary} overlay={badge} />
             </div>
           </div>
 
           <div className="min-w-0 space-y-3">
             <div
-              className="rounded-[22px] bg-white p-4 shadow-[0_18px_44px_-34px_rgba(17,17,17,0.8)]"
+              className="sb-rise rounded-[22px] bg-white p-4 shadow-[0_18px_44px_-34px_rgba(17,17,17,0.8)]"
               style={{ border: `1px solid ${theme.primary}1F` }}
             >
               <div className="flex min-h-[22px] flex-wrap items-center gap-1.5">
@@ -288,8 +342,8 @@ export default function ProductDetailView({ data }) {
 
             {product.description && (
               <div
-                className="rounded-[22px] bg-white p-4 shadow-[0_18px_44px_-34px_rgba(17,17,17,0.8)]"
-                style={{ border: `1px solid ${theme.primary}1F` }}
+                className="sb-rise rounded-[22px] bg-white p-4 shadow-[0_18px_44px_-34px_rgba(17,17,17,0.8)]"
+                style={{ border: `1px solid ${theme.primary}1F`, "--d": 2 }}
               >
                 <p className="text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">Description</p>
                 <p className="mt-1.5 whitespace-pre-line break-words text-[13px] leading-relaxed [overflow-wrap:anywhere]" style={{ color: theme.text }}>
@@ -346,8 +400,8 @@ export default function ProductDetailView({ data }) {
               </Link>
             </div>
             <div className="grid grid-cols-2 gap-2.5 [&>*]:min-w-0 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} business={business} theme={theme} />
+              {related.map((p, i) => (
+                <ProductCard key={p.id} index={i} product={p} business={business} theme={theme} />
               ))}
             </div>
           </section>
@@ -367,7 +421,7 @@ export default function ProductDetailView({ data }) {
         </footer>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(66px+env(safe-area-inset-bottom))] z-40 px-3 pb-2 lg:hidden">
+      <div className="sb-sticky fixed inset-x-0 bottom-[calc(66px+env(safe-area-inset-bottom))] z-40 px-3 pb-2 lg:hidden">
         <div className="mx-auto max-w-lg rounded-[22px] border border-black/[0.06] bg-white/95 p-2 shadow-[0_20px_44px_-16px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.03] backdrop-blur-xl">
           <ProductActions
             waHref={waHref}

@@ -5,7 +5,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { requireUser } from "@/lib/auth-middleware";
 import { createPaymentCheckout, ipnUrlFor, paymentConfig } from "@/lib/payments.server";
 import { FREE_PLAN_DAYS, planLimits } from "@/lib/plan-limits";
-import { accessState, billingState, businessOrders, planForBusiness } from "@/lib/plan-limits.server";
+import { accessState, billingState, businessOrders, isVip, planForBusiness } from "@/lib/plan-limits.server";
 import { PAYMENT_COUNTRY_CODES, targetPaymentFor } from "@/lib/payment-countries";
 import { isValidPhone } from "@/lib/format";
 
@@ -74,6 +74,7 @@ export const getPublishOptions = createServerFn({ method: "POST" })
     )[0];
 
     return {
+      vip: isVip(business),
       business: business
         ? {
             id: business.id,
@@ -191,6 +192,9 @@ export const startPublishPayment = createServerFn({ method: "POST" })
     if (!business) {
       throw Object.assign(new Error("Crée d'abord ta vitrine pour choisir un forfait."), { status: 400 });
     }
+    if (isVip(business)) {
+      throw Object.assign(new Error("Ta boutique bénéficie d'un accès offert : tu n'as rien à payer."), { status: 400 });
+    }
 
     const config = await paymentConfig(base44);
     if (!config.enabled || !config.configured) {
@@ -296,6 +300,9 @@ export const startRenewalPayment = createServerFn({ method: "POST" })
     const base44 = context.getBase44();
     const business = await myBusiness(base44, context.user);
     if (!business) throw Object.assign(new Error("Boutique introuvable."), { status: 400 });
+    if (isVip(business)) {
+      throw Object.assign(new Error("Ta boutique bénéficie d'un accès offert : tu n'as rien à payer."), { status: 400 });
+    }
 
     const { paid } = await businessOrders(base44, business.id);
     const offerId = business.plan_offer_id || paid?.offer_id;

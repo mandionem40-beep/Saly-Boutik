@@ -8,6 +8,7 @@ import { sendEvent } from "@/lib/track";
 import BrandBand from "./BrandBand";
 import PublicCart from "./PublicCart";
 import PreviewBar from "./PreviewBar";
+import MetaPixel from "./MetaPixel";
 import BottomNav from "./BottomNav";
 import SocialLinks from "./SocialLinks";
 import HoursCard from "./HoursCard";
@@ -81,6 +82,7 @@ export default function BusinessContactView({ data }) {
   return (
     <div id="top" className="min-h-screen" style={{ background: theme.background, color: theme.text }}>
       <PreviewBar business={business} />
+      <MetaPixel business={business} />
       <BrandBand slug={business.slug} />
 
       <div className="mx-auto max-w-2xl px-4 pb-28 sm:px-6">

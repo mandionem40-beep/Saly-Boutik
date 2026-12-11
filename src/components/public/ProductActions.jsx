@@ -1,4 +1,5 @@
-import { Minus, Plus, ShoppingCart } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Minus, Plus, ShoppingCart } from "lucide-react";
 import { contrastText } from "@/lib/business-page";
 import PlatformIcon from "./PlatformIcon";
 
@@ -52,6 +53,16 @@ export default function ProductActions({
   layout = "bar",
 }) {
   const primary = theme?.primary || "#E5242A";
+  const [ok, setOk] = useState(0);
+  useEffect(() => {
+    if (!ok) return undefined;
+    const timer = setTimeout(() => setOk(0), 1400);
+    return () => clearTimeout(timer);
+  }, [ok]);
+  const add = (event) => {
+    if (canBuy) setOk((n) => n + 1);
+    onAddToCart?.(event);
+  };
 
   if (layout === "inline") {
     return (
@@ -79,14 +90,16 @@ export default function ProductActions({
           </div>
           <button
             type="button"
-            onClick={onAddToCart}
+            onClick={add}
+            key={`inline-${ok}`}
             disabled={!canBuy}
             className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl text-[13px] font-bold ${
               canBuy ? "" : "cursor-not-allowed opacity-40"
             }`}
             style={{ background: primary, color: contrastText(primary) }}
           >
-            <ShoppingCart className="h-4 w-4" /> Ajouter au panier
+            {ok ? <Check className="sb-cta-ok h-4 w-4" strokeWidth={3} /> : <ShoppingCart className="h-4 w-4" />}
+            {ok ? "Ajouté au panier" : "Ajouter au panier"}
           </button>
         </div>
       </div>
@@ -122,7 +135,8 @@ export default function ProductActions({
       </div>
       <button
         type="button"
-        onClick={onAddToCart}
+        onClick={add}
+        key={`bar-${ok}`}
         disabled={!canBuy}
         aria-label="Ajouter au panier"
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-sm transition-transform ${
@@ -130,7 +144,11 @@ export default function ProductActions({
         }`}
         style={{ background: primary, color: contrastText(primary) }}
       >
-        <ShoppingCart className="h-[18px] w-[18px]" />
+        {ok ? (
+          <Check className="sb-cta-ok h-[18px] w-[18px]" strokeWidth={3} />
+        ) : (
+          <ShoppingCart className="h-[18px] w-[18px]" />
+        )}
       </button>
     </div>
   );

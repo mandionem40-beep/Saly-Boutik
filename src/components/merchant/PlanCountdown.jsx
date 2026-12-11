@@ -1,3 +1,4 @@
+import VipPlanCard from "@/components/merchant/VipPlanCard";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Sparkles, TimerReset } from "lucide-react";
@@ -25,6 +26,7 @@ export default function PlanCountdown({ validity, plan }) {
     return () => clearInterval(timer);
   }, []);
 
+  if (validity?.kind === "vip" || plan?.vip) return <VipPlanCard planName={plan?.name} compact />;
   if (!validity?.expires_at) return null;
 
   const end = new Date(validity.expires_at).getTime();

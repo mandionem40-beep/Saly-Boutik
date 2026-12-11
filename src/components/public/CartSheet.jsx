@@ -6,6 +6,7 @@ import { Image } from "@/components/ui/image";
 import { formatMoney } from "@/lib/currencies";
 import { buildOrderMessage, lineKey, whatsappOrderHref } from "@/lib/cart";
 import { verifyCart } from "@/lib/server-fns";
+import { pixelTrack } from "@/lib/meta-pixel";
 import PlatformIcon from "./PlatformIcon";
 
 const detailsText = (details) =>
@@ -38,6 +39,11 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
       return undefined;
     }
     let cancelled = false;
+    pixelTrack("InitiateCheckout", {
+      content_ids: cart.lines.map((line) => String(line.productId)),
+      num_items: cart.count,
+      value: cart.total,
+    });
     setBusy(true);
     verify({
       data: {
@@ -87,6 +93,12 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
       return;
     }
     window.open(href, "_blank", "noopener,noreferrer");
+    pixelTrack("Lead", {
+      content_ids: check.lines.map((line) => String(line.productId)),
+      num_items: cart.count,
+      value: check.total,
+    });
+    pixelTrack("Contact", { content_name: business?.name || "" });
     setSent(true);
   };
 
