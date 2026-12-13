@@ -11,7 +11,6 @@ import {
   Megaphone,
   Menu,
   Settings,
-  ShoppingBag,
   Store,
   Users,
   Wallet,
@@ -30,7 +29,6 @@ const NAV = [
   { to: "/admin/utilisateurs", label: "Utilisateurs", icon: Users },
   { to: "/admin/relances", label: "Relances WhatsApp", icon: MessageCircle },
   { to: "/admin/commerces", label: "Boutiques", icon: Store },
-  { to: "/admin/commandes", label: "Commandes", icon: ShoppingBag },
   { to: "/admin/abonnements", label: "Abonnements & forfaits", icon: CreditCard },
   { to: "/admin/paiements", label: "Paiements", icon: Wallet },
   { to: "/admin/analytiques", label: "Analytiques", icon: BarChart3 },
@@ -83,7 +81,7 @@ export default function AdminShell({ children }) {
 
   useEffect(() => {
     let alive = true;
-    base44.entities.Order.count({ payment_status: "PENDING" })
+    base44.entities.Payment.count({ status: "PENDING" })
       .then((n) => {
         if (alive) setPendingPayments(Number(n) || 0);
       })

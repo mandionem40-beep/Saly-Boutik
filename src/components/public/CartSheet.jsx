@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, CheckCircle2, Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { cartDeliveryStatus, normalizeDeliveryOffer } from "@/lib/delivery-offer";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Image } from "@/components/ui/image";
 import { formatMoney } from "@/lib/currencies";
@@ -21,11 +23,16 @@ const detailsText = (details) =>
  */
 export default function CartSheet({ business, cart, open, onOpenChange }) {
   const verify = useServerFn(verifyCart);
+  // Ordinateur : panier en panneau latéral, comme sur un site e-commerce.
+  const isMobile = useIsMobile();
   const [note, setNote] = useState("");
   const [issues, setIssues] = useState([]);
   const [check, setCheck] = useState(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [prepaid, setPrepaid] = useState(false);
+  const deliveryOffer = normalizeDeliveryOffer(business?.delivery_offer);
+  const delivery = cartDeliveryStatus(deliveryOffer, cart.count, prepaid);
   const theme = business?.theme || {};
   const shownIssues = issues.length ? issues : check && check.ok === false ? check.issues || [] : [];
 
@@ -86,6 +93,7 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
       lines: check.lines,
       note,
       total: check.total,
+      prepaid: deliveryOffer.prepaid_enabled && prepaid,
     });
     const href = whatsappOrderHref(check.whatsapp, message);
     if (!href) {
@@ -104,7 +112,14 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-2xl p-0">
+      <SheetContent
+        side={isMobile ? "bottom" : "right"}
+        className={
+          isMobile
+            ? "max-h-[90vh] overflow-y-auto rounded-t-2xl p-0"
+            : "flex w-full flex-col overflow-y-auto p-0 sm:max-w-md"
+        }
+      >
         <SheetHeader className="border-b border-[#F1F2F4] px-4 pb-3 pr-12 pt-4 text-left">
           <SheetTitle className="flex items-center gap-2 text-[15px]">
             <ShoppingBag className="h-4 w-4" /> Mon panier
@@ -193,6 +208,38 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
                 className="mt-1 w-full rounded-lg border border-[#E5E7EB] p-2.5 text-[13px] outline-none focus:border-[#E5242A]"
               />
             </div>
+
+            {delivery.active ? (
+              <div className="mx-4 mt-2 rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-3">
+                <p className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#166534]">
+                  <Truck className="h-4 w-4" />
+                  {delivery.free
+                    ? "Livraison offerte sur cette commande 🎉"
+                    : deliveryOffer.min_items_enabled
+                      ? `Plus que ${delivery.remaining} produit${delivery.remaining > 1 ? "s" : ""} pour la livraison offerte`
+                      : "Livraison offerte si vous payez avant la commande"}
+                </p>
+                {deliveryOffer.min_items_enabled ? (
+                  <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white">
+                    <span
+                      className="block h-full rounded-full bg-[#16A34A] transition-all duration-500"
+                      style={{ width: `${Math.min(100, (cart.count / deliveryOffer.min_items) * 100)}%` }}
+                    />
+                  </span>
+                ) : null}
+                {deliveryOffer.prepaid_enabled ? (
+                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-[11.5px] font-semibold text-[#14532D]">
+                    <input
+                      type="checkbox"
+                      checked={prepaid}
+                      onChange={(e) => setPrepaid(e.target.checked)}
+                      className="h-4 w-4 accent-[#16A34A]"
+                    />
+                    Je paie avant la commande (livraison offerte)
+                  </label>
+                ) : null}
+              </div>
+            ) : null}
 
             {shownIssues.length > 0 ? (
               <div className="mx-4 mt-2 rounded-lg bg-[#FEF2F2] p-2.5">

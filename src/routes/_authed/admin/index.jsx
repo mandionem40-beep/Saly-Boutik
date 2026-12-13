@@ -52,7 +52,7 @@ function DashboardPage() {
     <>
       <PageHeader
         title="Vue d'ensemble"
-        description="Toute l'activité de Saly Boutik : inscriptions, boutiques, trafic, interactions, commandes et paiements."
+        description="Toute l'activité de Saly Boutik : inscriptions, boutiques, trafic, interactions et paiements."
       />
 
       <div className="grid gap-2.5 sm:grid-cols-2">
@@ -156,24 +156,19 @@ function DashboardPage() {
               { label: "Produits consultés", value: num(data.interactions.productViews), icon: Eye },
               { label: "Commandes WhatsApp produit", value: num(data.interactions.productWhatsapp), icon: ShoppingBag },
               { label: "Scans QR Code", value: num(data.interactions.scans), icon: QrCode },
-              { label: "Commandes initiées", value: num(data.interactions.orderClicks), hint: "Formulaire de commande ouvert." },
               { label: "Sessions ayant interagi", value: num(data.interactions.sessions) },
             ]}
           />
 
           <KpiSection
-            title="Commandes et revenus"
-            hint="Le chiffre d'affaires correspond uniquement aux paiements confirmés côté serveur."
+            title="Revenus de la plateforme"
+            hint="Uniquement les paiements de forfaits confirmés par le fournisseur de paiement. Aucune donnée estimée."
             columns={4}
             items={[
-              { label: "Commandes sur la période", value: num(data.orders.total), icon: ShoppingBag, tone: "primary", delta: data.orders.delta },
-              { label: "Commandes confirmées", value: num(data.orders.confirmed), hint: "Paiement vérifié." },
-              { label: "En attente de paiement", value: num(data.orders.pending) },
-              { label: "Abandonnées", value: num(data.orders.abandoned), hint: `Sans paiement depuis plus de ${data.abandonHours} h.` },
-              { label: "Valeur des commandes", value: formatFcfa(data.orders.value) },
-              { label: "Commandes annulées", value: num(data.orders.cancelled) },
               { label: "CA encaissé", value: formatFcfa(data.payments.revenue), icon: Wallet, tone: "primary", delta: data.payments.delta },
               { label: "CA aujourd'hui", value: formatFcfa(data.payments.revenueToday) },
+              { label: "CA 7 derniers jours", value: formatFcfa(data.payments.revenueWeek) },
+              { label: "CA 30 derniers jours", value: formatFcfa(data.payments.revenueMonth) },
             ]}
           />
 
@@ -189,8 +184,8 @@ function DashboardPage() {
               <ChartCard title="Boutiques publiées" hint="Publications confirmées par jour.">
                 <TrendChart data={data.series} dataKey="published" height={160} />
               </ChartCard>
-              <ChartCard title="Commandes" hint="Commandes créées chaque jour.">
-                <TrendChart data={data.series} dataKey="orders" height={160} color="#111111" />
+              <ChartCard title="Paiements confirmés" hint="Forfaits payés chaque jour.">
+                <TrendChart data={data.series} dataKey="payments" height={160} color="#111111" />
               </ChartCard>
               <ChartCard title="Revenus encaissés" hint="Paiements confirmés, en FCFA." className="lg:col-span-2">
                 <TrendChart data={data.series} dataKey="revenue" height={170} format={(value) => formatFcfa(value)} />

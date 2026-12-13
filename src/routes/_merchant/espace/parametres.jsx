@@ -9,6 +9,7 @@ import PlanOverview from "@/components/merchant/PlanOverview";
 import PlanCountdown from "@/components/merchant/PlanCountdown";
 import CurrencySettings from "@/components/merchant/CurrencySettings";
 import MetaPixelSettings from "@/components/merchant/MetaPixelSettings";
+import DeliveryOfferSettings from "@/components/merchant/DeliveryOfferSettings";
 
 export const Route = createFileRoute("/_merchant/espace/parametres")({
   ssr: false,
@@ -50,7 +51,7 @@ function MerchantSettings() {
     <div className="space-y-4">
       <div>
         <h1 className="font-display text-[18px] font-extrabold text-[#111]">Paramètres</h1>
-        <p className="text-[12px] text-muted-foreground">Mon forfait, mon pixel Meta, mon compte et mon accès.</p>
+        <p className="text-[12px] text-muted-foreground">Mon forfait, la livraison offerte, mon pixel Meta, mon compte et mon accès.</p>
       </div>
 
       <PlanCountdown validity={data.validity} plan={plan} />
@@ -62,6 +63,8 @@ function MerchantSettings() {
         order={data.order}
         productsUsed={data.products?.length || 0}
       />
+
+      <DeliveryOfferSettings business={business} onSaved={reload} />
 
       <CurrencySettings business={business} productsCount={data.products?.length || 0} onSaved={reload} />
 

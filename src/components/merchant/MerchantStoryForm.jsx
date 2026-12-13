@@ -2,12 +2,35 @@ import { useState } from "react";
 import { Loader2, Upload, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
-import { STORY_DURATION_MAP, STORY_TYPE_LABELS } from "@/lib/plan-limits";
+import { STORY_DURATION_MAP, STORY_TYPE_LABELS, STORY_VIDEO_MAX_SECONDS } from "@/lib/plan-limits";
 import { compressImage } from "@/lib/image-compress";
 import { uploadErrorMessage } from "@/lib/upload-error";
-
-const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 import { saveMerchantStory } from "@/lib/merchant-space-fns";
+
+const VIDEO_MAX_BYTES = 500 * 1024 * 1024;
+
+/** Durée réelle d'une vidéo, lue sur le téléphone avant l'envoi. */
+function videoDuration(file) {
+  return new Promise((resolve) => {
+    try {
+      const url = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "metadata";
+      const done = (value) => {
+        URL.revokeObjectURL(url);
+        resolve(value);
+      };
+      video.onloadedmetadata = () => done(Number.isFinite(video.duration) ? video.duration : 0);
+      video.onerror = () => done(0);
+      setTimeout(() => done(0), 8000);
+      video.src = url;
+    } catch {
+      resolve(0);
+    }
+  });
+}
+
+const minutes = (seconds) => `${Math.floor(seconds / 60)} min ${String(Math.round(seconds % 60)).padStart(2, "0")} s`;
 
 const inputClass =
   "mt-1 min-h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-base text-[#111] outline-none focus:border-[#E5242A] sm:text-sm";
@@ -43,8 +66,16 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
     event.target.value = "";
     if (!file) return;
     if (kind === "video" && file.size > VIDEO_MAX_BYTES) {
-      setError("Vidéo trop lourde (100 Mo maximum). Raccourcissez-la ou exportez-la en qualité standard.");
+      setError("Vidéo trop lourde (500 Mo maximum). Exportez-la en qualité standard (720p) puis réessayez.");
       return;
+    }
+    let seconds = 0;
+    if (kind === "video") {
+      seconds = await videoDuration(file);
+      if (seconds > STORY_VIDEO_MAX_SECONDS + 1) {
+        setError(`Vidéo trop longue (${minutes(seconds)}) : 5 minutes maximum. Coupez-la puis réessayez.`);
+        return;
+      }
     }
     setError("");
     setUploading(kind);
@@ -60,6 +91,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
         [kind === "video" ? "video_url" : "image"]: file_url,
         media_type: kind === "video" ? "video" : f.media_type,
         media_size_mb: sizeMb,
+        media_duration: kind === "video" ? Math.round(seconds) : f.media_duration,
       }));
     } catch (err) {
       setError(uploadErrorMessage(err));
@@ -92,6 +124,15 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
   };
 
   const durations = plan.story_durations || ["24h"];
+  const pickType = (event) => {
+    const type = event.target.value;
+    // Conseils et explications produit : visibles sans limite de temps par défaut.
+    setForm((f) => ({
+      ...f,
+      type,
+      duration_key: type === "TIPS" && durations.includes("unlimited") ? "unlimited" : f.duration_key,
+    }));
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
@@ -108,7 +149,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Type</label>
-            <select value={form.type} onChange={set("type")} className={inputClass}>
+            <select value={form.type} onChange={pickType} className={inputClass}>
               {(plan.story_types || []).map((value) => (
                 <option key={value} value={value}>
                   {STORY_TYPE_LABELS[value] || value}
@@ -127,6 +168,13 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
             </select>
           </div>
 
+          {form.duration_key === "unlimited" && (
+            <p className="rounded-lg bg-[#F0FDF4] px-3 py-2 text-[11px] leading-relaxed text-[#166534] sm:col-span-2">
+              Story sans fin : elle reste sur votre vitrine jusqu'à ce que vous la désactiviez. Idéal pour les
+              conseils d'utilisation et les explications de produit.
+            </p>
+          )}
+
           {form.duration_key === "custom" && (
             <div className="sm:col-span-2">
               <label className={labelClass}>Fin de publication</label>
@@ -140,8 +188,17 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
           </div>
 
           <div className="sm:col-span-2">
-            <label className={labelClass}>Description (optionnelle)</label>
-            <textarea value={form.description} onChange={set("description")} rows={2} className={`${inputClass} py-2`} />
+            <label className={labelClass}>
+              {form.type === "TIPS" ? "Conseil / explication" : "Description (optionnelle)"}
+            </label>
+            <textarea
+              value={form.description}
+              onChange={set("description")}
+              rows={form.type === "TIPS" ? 4 : 2}
+              maxLength={form.type === "TIPS" ? 1200 : 300}
+              placeholder={form.type === "TIPS" ? "Comment bien utiliser ce produit, astuces, entretien…" : ""}
+              className={`${inputClass} py-2`}
+            />
           </div>
 
           <div className="sm:col-span-2">
@@ -165,8 +222,20 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
             </div>
             <p className="mt-1 text-[10.5px] text-muted-foreground">
               Image : tous formats
-              {plan.allow_videos ? " · Vidéo jusqu'à 100 Mo" : " · Vidéos non incluses dans votre forfait"}
+              {plan.allow_videos ? " · Vidéo jusqu'à 5 minutes (son activable par le client)" : " · Vidéos non incluses dans votre forfait"}
             </p>
+            {form.video_url ? (
+              <p className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#166534]">
+                Vidéo ajoutée{form.media_duration ? ` · ${minutes(form.media_duration)}` : ""}
+                <button
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, video_url: "", media_type: "image", media_duration: 0 }))}
+                  className="text-[#991B1B] underline"
+                >
+                  Retirer
+                </button>
+              </p>
+            ) : null}
           </div>
 
           <div>

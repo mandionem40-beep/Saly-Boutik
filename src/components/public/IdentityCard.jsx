@@ -7,7 +7,7 @@ import { optimizedImage } from "@/lib/image-url";
  * localisation. Bloc centré, sans carte : le logo chevauche la couverture
  * quand elle existe, sinon l'ensemble prend simplement sa place.
  */
-export default function IdentityCard({ business, theme, overlap = true }) {
+export default function IdentityCard({ business, theme, overlap = true, wide = false, actions = null }) {
   const initials = (business.name || "SQ")
     .split(/\s+/)
     .filter(Boolean)
@@ -16,10 +16,19 @@ export default function IdentityCard({ business, theme, overlap = true }) {
     .join("")
     .toUpperCase();
 
+  // Ordinateur : identité en ligne (logo, nom, slogan à gauche, actions à droite).
+  const lg = (cls) => (wide ? cls : "");
+
   return (
-    <div className={`relative z-10 flex flex-col items-center text-center ${overlap ? "-mt-11" : "mt-5"}`}>
+    <div
+      className={`relative z-10 flex flex-col items-center text-center ${overlap ? "-mt-11" : "mt-5"} ${lg(
+        "lg:flex-row lg:items-end lg:gap-6 lg:text-left"
+      )} ${overlap ? lg("lg:-mt-16") : ""}`}
+    >
       <div
-        className="flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-[24px] bg-white sm:h-20 sm:w-20"
+        className={`flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-[24px] bg-white sm:h-20 sm:w-20 ${lg(
+          "lg:h-32 lg:w-32 lg:rounded-[32px]"
+        )}`}
         style={{
           border: `1px solid ${theme.primary}1A`,
           boxShadow: `0 0 0 5px ${theme.background}, 0 18px 34px -26px rgba(17,17,17,0.9)`,
@@ -34,9 +43,10 @@ export default function IdentityCard({ business, theme, overlap = true }) {
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-1.5 px-2">
+      <div className={`flex min-w-0 flex-col items-center ${lg("lg:flex-1 lg:items-start lg:pb-1")}`}>
+      <div className={`mt-3 flex items-center justify-center gap-1.5 px-2 ${lg("lg:mt-0 lg:justify-start lg:px-0")}`}>
         <p
-          className="min-w-0 truncate font-display text-[21px] font-extrabold leading-tight sm:text-[23px]"
+          className={`min-w-0 truncate font-display text-[21px] font-extrabold leading-tight sm:text-[23px] ${lg("lg:text-[34px]")}`}
           style={{ color: theme.text }}
         >
           {business.name}
@@ -51,7 +61,7 @@ export default function IdentityCard({ business, theme, overlap = true }) {
       </div>
 
       {business.tagline && (
-        <p className="mt-1 line-clamp-2 max-w-[92%] text-[12.5px] font-medium leading-snug text-muted-foreground">
+        <p className={`mt-1 line-clamp-2 max-w-[92%] text-[12.5px] font-medium leading-snug text-muted-foreground ${lg("lg:max-w-2xl lg:text-[15px]")}`}>
           {business.tagline}
         </p>
       )}
@@ -65,6 +75,9 @@ export default function IdentityCard({ business, theme, overlap = true }) {
           <span className="truncate">{business.city || business.address}</span>
         </span>
       )}
+      </div>
+
+      {wide && actions ? <div className="hidden shrink-0 items-center gap-2 pb-1 lg:flex">{actions}</div> : null}
     </div>
   );
 }

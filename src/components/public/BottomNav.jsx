@@ -10,7 +10,7 @@ const ICONS = { accueil: Home, catalogue: LayoutGrid, whatsapp: WhatsAppIcon, co
 export default function BottomNav({ nav, active, onSelect }) {
   if (!nav?.length) return null;
   return (
-    <nav className="border-t border-[#EFEFEF] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-26px_rgba(17,17,17,0.7)]">
+    <nav className="border-t border-[#EFEFEF] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-26px_rgba(17,17,17,0.7)] backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-md items-stretch px-1">
         {nav.map((item) => {
           const Icon = ICONS[item.key] || Home;

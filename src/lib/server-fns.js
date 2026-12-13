@@ -14,6 +14,7 @@ import { accessState, activeStories, expireStories, periodOf, planForBusiness, s
 import { allowsContentType, allowsPromoBadges, galleryLimit, planValidity } from "@/lib/plan-limits";
 import { activityFor } from "@/lib/activity-config";
 import { currencyCode } from "@/lib/currencies";
+import { normalizeDeliveryOffer } from "@/lib/delivery-offer";
 import { hasVariants, normalizeOptions, resolveVariant, syncCombinations } from "@/lib/variants";
 import { getRequest } from "@tanstack/react-start/server";
 import { rateLimit, secureToken, withinLimit } from "@/lib/security.server";
@@ -463,7 +464,7 @@ const MERCHANT_FIELDS = [
   "name", "tagline", "description", "category", "city", "logo", "cover_image", "phone", "whatsapp", "email", "address", "maps_url",
   "hours", "instagram", "facebook", "tiktok", "snapchat", "youtube", "linkedin", "messenger", "telegram", "pinterest", "x_account",
   "primary_color", "secondary_color", "accent_color", "background_color", "text_color", "button_color", "theme_preset", "hours_config",
-  "always_open", "whatsapp_enabled", "currency", "meta_pixel_id", "auto_palette",
+  "always_open", "whatsapp_enabled", "currency", "meta_pixel_id", "auto_palette", "delivery_offer",
 ];
 
 const HOUR_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -638,6 +639,7 @@ export const updateMyBusiness = createServerFn({ method: "POST" })
       clean.meta_pixel_id = pixel;
     }
     if (clean.auto_palette !== undefined) clean.auto_palette = clean.auto_palette === true;
+    if (clean.delivery_offer !== undefined) clean.delivery_offer = normalizeDeliveryOffer(clean.delivery_offer);
     if (!Object.keys(clean).length) return { ok: true };
     const nextPhone = clean.phone !== undefined ? clean.phone : business.phone;
     const nextWhatsapp = clean.whatsapp !== undefined ? clean.whatsapp : business.whatsapp;

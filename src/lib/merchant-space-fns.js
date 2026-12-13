@@ -216,9 +216,9 @@ export const saveMerchantStory = createServerFn({ method: "POST" })
     const duration = Number(input.media_duration ?? existing?.media_duration ?? 0) || 0;
     // Pas de blocage sur le poids : les images sont allégées avant l'envoi et
     // les vidéos sont servies compressées par Cloudinary (100 Mo maximum à l'envoi).
-    if (mediaType === "video" && plan.max_video_seconds > 0 && duration > plan.max_video_seconds) {
+    if (mediaType === "video" && plan.max_video_seconds > 0 && duration > plan.max_video_seconds + 1) {
       throw Object.assign(
-        new Error(`Vidéo trop longue : ${plan.max_video_seconds} secondes maximum pour votre forfait.`),
+        new Error(`Vidéo trop longue : ${Math.round(plan.max_video_seconds / 60)} minutes maximum.`),
         { status: 400 }
       );
     }
@@ -253,7 +253,7 @@ export const saveMerchantStory = createServerFn({ method: "POST" })
       type,
       status,
       title,
-      description: String(input.description ?? existing?.description ?? "").slice(0, 300),
+      description: String(input.description ?? existing?.description ?? "").slice(0, type === "TIPS" ? 1200 : 300),
       media_type: mediaType,
       image,
       video_url: videoUrl,

@@ -1,4 +1,4 @@
-import { CARD_LAYOUTS, STORY_DURATIONS, STORY_TYPES } from "@/lib/plan-limits";
+import { CARD_LAYOUTS, CATEGORY_LAYOUTS, STORY_DURATIONS, STORY_TYPES } from "@/lib/plan-limits";
 import { CONTENT_TYPES } from "@/lib/activity-config";
 import { cn } from "@/lib/utils";
 
@@ -53,10 +53,12 @@ export default function OfferPlanEditor({ draft, onChange }) {
         </div>
         <div>
           <label className="text-[10px] font-medium text-muted-foreground">Catégories</label>
-          <select value={draft.category_layout || "square"} onChange={(e) => onChange({ category_layout: e.target.value })} className={selectClass}>
-            <option value="square">Carré</option>
-            <option value="landscape">Paysage</option>
-            <option value="compact">Compact</option>
+          <select value={draft.category_layout || "band"} onChange={(e) => onChange({ category_layout: e.target.value })} className={selectClass}>
+            {CATEGORY_LAYOUTS.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
           </select>
         </div>
       </div>

@@ -7,12 +7,16 @@ import { optimizedImage } from "@/lib/image-url";
  * tablette. L'effet appliqué à la photo est choisi par l'administrateur
  * (aucun, vignette, teinte de marque, cadre lumineux).
  */
-export default function Banner({ business, theme }) {
+export default function Banner({ business, theme, wide = false }) {
   const effect = business.banner_effect || "vignette";
 
   return (
     <div className="relative isolate w-full overflow-hidden" style={{ background: theme.secondary }}>
-      <div className="relative aspect-[16/10] max-h-[300px] w-full sm:aspect-[16/6] sm:max-h-[330px]">
+      <div
+        className={`relative aspect-[16/10] max-h-[300px] w-full sm:aspect-[16/6] sm:max-h-[330px] ${
+          wide ? "lg:aspect-[16/5] lg:max-h-[440px]" : ""
+        }`}
+      >
         {business.cover_image ? (
           <Image src={optimizedImage(business.cover_image)} alt={business.name} fittingType="fill" className="h-full w-full" />
         ) : (

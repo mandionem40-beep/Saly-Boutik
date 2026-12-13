@@ -41,7 +41,8 @@ export default function AuthReturn() {
         setState("error");
         return;
       }
-      if (authStartedInApp() && !isStandaloneDisplay() && /android/i.test(navigator.userAgent)) {
+      // Fenêtre Google ouverte par l'application installée : on la ferme, l'application reprend la session.
+      if (authStartedInApp() && !isStandaloneDisplay() && !/iphone|ipad|ipod/i.test(navigator.userAgent)) {
         setState("in-tab");
         try {
           window.close();
@@ -67,8 +68,8 @@ export default function AuthReturn() {
         <CheckCircle2 className="h-12 w-12 text-[#16A34A]" />
         <p className="mt-3 font-display text-[18px] font-extrabold text-[#111]">Connexion réussie</p>
         <p className="mt-1 max-w-xs text-[13px] leading-relaxed text-[#4A4A4A]">
-          Ferme cette fenêtre avec la croix <X className="inline h-3.5 w-3.5" /> en haut à gauche : l'application Saly
-          Boutik s'ouvre directement sur ton espace.
+          Ferme cette fenêtre avec la croix <X className="inline h-3.5 w-3.5" /> : l'application Saly Boutik s'ouvre
+          directement sur ton espace.
         </p>
         <button
           type="button"

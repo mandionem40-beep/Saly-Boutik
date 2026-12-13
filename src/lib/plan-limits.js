@@ -7,7 +7,11 @@ export const STORY_TYPES = [
   { value: "VIDEO", label: "Vidéo produit", icon: "video" },
   { value: "NEW", label: "Nouveauté", icon: "sparkles" },
   { value: "STATUS", label: "Statut / actualité", icon: "megaphone" },
+  { value: "TIPS", label: "Conseil / explication produit", icon: "lightbulb" },
 ];
+
+/** Durée maximale d'une vidéo de Story : 5 minutes. */
+export const STORY_VIDEO_MAX_SECONDS = 300;
 
 export const STORY_TYPE_LABELS = Object.fromEntries(STORY_TYPES.map((t) => [t.value, t.label]));
 
@@ -16,7 +20,7 @@ export const STORY_DURATIONS = [
   { value: "48h", label: "48 heures", hours: 48 },
   { value: "7d", label: "7 jours", hours: 168 },
   { value: "custom", label: "Durée personnalisée", hours: 0 },
-  { value: "unlimited", label: "Illimitée", hours: 0 },
+  { value: "unlimited", label: "Sans fin (toujours visible)", hours: 0 },
 ];
 
 export const STORY_DURATION_MAP = Object.fromEntries(STORY_DURATIONS.map((d) => [d.value, d]));
@@ -42,6 +46,15 @@ export const CARD_LAYOUTS = [
   { value: "gallery", label: "Galerie" },
 ];
 
+// Affichage des catégories sur la vitrine : la « bande » (ronds photo qui
+// défilent, comme des stories) est l'affichage par défaut.
+export const CATEGORY_LAYOUTS = [
+  { value: "band", label: "Bande (ronds qui défilent)" },
+  { value: "square", label: "Tuiles carrées" },
+  { value: "landscape", label: "Tuiles paysage" },
+  { value: "compact", label: "Compact" },
+];
+
 export const DEFAULT_PLAN = {
   name: "Saly Boutik",
   max_products: 4,
@@ -53,15 +66,15 @@ export const DEFAULT_PLAN = {
   max_promotions: 0,
   max_links: 12,
   max_stories: 0,
-  story_types: ["FLASH", "PRODUCT", "NEW", "STATUS"],
-  story_durations: ["24h", "48h"],
-  allow_videos: false,
+  story_types: ["FLASH", "PRODUCT", "VIDEO", "NEW", "STATUS", "TIPS"],
+  story_durations: ["24h", "48h", "7d", "unlimited"],
+  allow_videos: true,
   allow_flash_promotions: true,
-  max_story_video_mb: 10,
-  max_video_seconds: 30,
+  max_story_video_mb: 500,
+  max_video_seconds: STORY_VIDEO_MAX_SECONDS,
   max_image_mb: 5,
   card_layout: "standard",
-  category_layout: "square",
+  category_layout: "band",
   custom_theme: true,
   catalog_enabled: true,
 };
@@ -75,7 +88,7 @@ export const DEFAULT_PLAN = {
 // élevé : elles ne sont même pas enregistrées pour les autres, ce qui ménage
 // l'espace de la base. Photos et produits sont plafonnés pour le stockage.
 export const PLAN_TIERS = {
-  free: { max_products: 4, max_gallery: 2, categories: false, promo_badges: false, stats: false },
+  free: { max_products: 4, max_gallery: 2, categories: true, promo_badges: false, stats: false },
   starter: { max_products: 10, max_gallery: 3, categories: true, promo_badges: true, stats: false },
   business: { max_products: 20, max_gallery: 4, categories: true, promo_badges: true, stats: false },
   premium: { max_products: 60, max_gallery: 5, categories: true, promo_badges: true, stats: true },
@@ -113,6 +126,8 @@ const num = (value, fallback) => {
 
 const bool = (value, fallback) => (value === undefined || value === null ? fallback : value === true);
 
+const withAll = (values, extra) => [...values, ...extra.filter((v) => !values.includes(v))];
+
 const list = (value, fallback) => (Array.isArray(value) && value.length ? value : fallback);
 
 /** Normalise un forfait (issu de la base) en limites exploitables partout. */
@@ -137,16 +152,18 @@ export function planLimits(offer, orderName = "") {
     max_promotions: num(offer.max_promotions, DEFAULT_PLAN.max_promotions),
     max_links: num(offer.max_links, DEFAULT_PLAN.max_links),
     max_stories: num(offer.max_stories, DEFAULT_PLAN.max_stories),
-    story_types: list(offer.story_types, DEFAULT_PLAN.story_types),
-    story_durations: list(offer.story_durations, DEFAULT_PLAN.story_durations),
-    allow_videos: bool(offer.allow_videos, DEFAULT_PLAN.allow_videos),
+    // Vidéos (jusqu'à 5 min), Stories « Conseil » et durée sans fin sont
+    // ouvertes à tous les forfaits qui incluent les Stories.
+    story_types: withAll(list(offer.story_types, DEFAULT_PLAN.story_types), ["VIDEO", "TIPS"]),
+    story_durations: withAll(list(offer.story_durations, DEFAULT_PLAN.story_durations), ["unlimited"]),
+    allow_videos: true,
     allow_flash_promotions: bool(offer.allow_flash_promotions, DEFAULT_PLAN.allow_flash_promotions),
-    max_story_video_mb: num(offer.max_story_video_mb, DEFAULT_PLAN.max_story_video_mb),
-    max_video_seconds: num(offer.max_video_seconds, DEFAULT_PLAN.max_video_seconds),
+    max_story_video_mb: Math.max(num(offer.max_story_video_mb, DEFAULT_PLAN.max_story_video_mb), DEFAULT_PLAN.max_story_video_mb),
+    max_video_seconds: STORY_VIDEO_MAX_SECONDS,
     max_image_mb: num(offer.max_image_mb, DEFAULT_PLAN.max_image_mb),
     card_layout: CARD_LAYOUTS.some((c) => c.value === offer.card_layout) ? offer.card_layout : DEFAULT_PLAN.card_layout,
     card_layout_custom: CARD_LAYOUTS.some((c) => c.value === offer.card_layout),
-    category_layout: ["square", "landscape", "compact"].includes(offer.category_layout) ? offer.category_layout : DEFAULT_PLAN.category_layout,
+    category_layout: CATEGORY_LAYOUTS.some((c) => c.value === offer.category_layout) ? offer.category_layout : DEFAULT_PLAN.category_layout,
     custom_theme: bool(offer.custom_theme, DEFAULT_PLAN.custom_theme),
     catalog_enabled: bool(offer.catalog_enabled, DEFAULT_PLAN.catalog_enabled),
     stickers: num(offer.stickers, 1),
@@ -161,7 +178,7 @@ export function planLimits(offer, orderName = "") {
     tier,
     max_products: limits.max_products,
     max_gallery: limits.max_gallery,
-    max_categories: limits.categories ? num(offer.max_categories, 5) : 0,
+    max_categories: limits.categories ? Math.max(num(offer.max_categories, 8), 8) : 0,
     promo_badges: limits.promo_badges,
     stats_enabled: limits.stats,
   };

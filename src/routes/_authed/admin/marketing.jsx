@@ -4,6 +4,7 @@ import { Copy, ExternalLink, Megaphone, QrCode, Share2, Sparkles } from "lucide-
 import { toast } from "sonner";
 import PageHeader from "@/components/admin/PageHeader";
 import CampaignLinksPanel from "@/components/admin/CampaignLinksPanel";
+import BrandKitPanel from "@/components/admin/BrandKitPanel";
 
 export const Route = createFileRoute("/_authed/admin/marketing")({
   head: () => ({ meta: [{ title: "Marketing — Saly Boutik" }] }),
@@ -147,6 +148,7 @@ function MarketingPage() {
           </section>
         </div>
       </div>
+      <BrandKitPanel />
     </>
   );
 }

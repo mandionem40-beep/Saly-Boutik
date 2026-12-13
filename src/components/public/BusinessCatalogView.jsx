@@ -42,12 +42,12 @@ export default function BusinessCatalogView({ data, initialCategory }) {
   const display = business.display_mode || business.card_layout || "standard";
   const gridClass =
     display === "list"
-      ? "mt-4 grid grid-cols-1 items-start gap-2.5"
+      ? "mt-4 grid grid-cols-1 items-start gap-2.5 lg:grid-cols-2 lg:gap-4"
       : display === "compact"
-        ? "mt-4 grid grid-cols-2 items-start gap-2 sm:grid-cols-4 sm:gap-2.5 lg:grid-cols-5"
+        ? "mt-4 grid grid-cols-2 items-start gap-2 sm:grid-cols-4 sm:gap-2.5 lg:grid-cols-6 lg:gap-4"
         : display === "gallery" || display === "premium"
-          ? "mt-4 grid grid-cols-2 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3"
-          : "mt-4 grid grid-cols-2 items-start gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4";
+          ? "mt-4 grid grid-cols-2 items-start gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
+          : "mt-4 grid grid-cols-2 items-start gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5";
 
   const onSelect = (key) => {
     if (key === "catalogue") return;
@@ -71,9 +71,9 @@ export default function BusinessCatalogView({ data, initialCategory }) {
       {business.auto_palette ? <LivingBackground theme={theme} /> : null}
       <PreviewBar business={business} />
       <MetaPixel business={business} />
-      <BrandBand slug={business.slug} />
+      <BrandBand slug={business.slug} nav={business.nav} active="catalogue" onSelect={onSelect} />
 
-      <div className="relative h-28 w-full overflow-hidden sm:h-32" style={{ background: theme.secondary }}>
+      <div className="relative h-28 w-full overflow-hidden sm:h-32 lg:h-44" style={{ background: theme.secondary }}>
         {business.cover_image && (
           <Image src={business.cover_image} alt="" fittingType="fill" className="h-full w-full" />
         )}
@@ -100,7 +100,7 @@ export default function BusinessCatalogView({ data, initialCategory }) {
         </button>
       </div>
 
-      <div className="mx-auto max-w-2xl px-4 pb-36 sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 pb-36 sm:px-6 lg:max-w-6xl lg:px-8 lg:pb-16">
         <div className="mt-3 flex items-center justify-between gap-2">
           <h1 className="sb-rise font-display text-xl font-extrabold sm:text-2xl">
             {business.catalog_title || business.section_label || "Nos contenus"}

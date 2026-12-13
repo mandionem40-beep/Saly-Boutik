@@ -83,9 +83,9 @@ export default function BusinessContactView({ data }) {
     <div id="top" className="min-h-screen" style={{ background: theme.background, color: theme.text }}>
       <PreviewBar business={business} />
       <MetaPixel business={business} />
-      <BrandBand slug={business.slug} />
+      <BrandBand slug={business.slug} nav={business.nav} active="contact" onSelect={onSelect} />
 
-      <div className="mx-auto max-w-2xl px-4 pb-28 sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 pb-28 sm:px-6 lg:max-w-3xl lg:pb-16">
         <div className="flex items-center gap-2 pt-3">
           <button
             type="button"

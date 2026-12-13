@@ -19,6 +19,7 @@ import BottomNav from "./BottomNav";
 import PreviewBar from "./PreviewBar";
 import MetaPixel from "./MetaPixel";
 import ProductActions from "./ProductActions";
+import DeliveryOfferBanner from "./DeliveryOfferBanner";
 import ProductCard from "./ProductCard";
 import ProductGallery from "./ProductGallery";
 import ProductOptions from "./ProductOptions";
@@ -223,9 +224,9 @@ export default function ProductDetailView({ data }) {
       />
       <PreviewBar business={business} />
       <MetaPixel business={business} />
-      <BrandBand slug={business.slug} />
+      <BrandBand slug={business.slug} nav={business.nav} active="catalogue" onSelect={go} />
 
-      <div className="mx-auto w-full max-w-5xl px-4 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:pb-16">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:max-w-6xl lg:px-8 lg:pb-16 lg:pt-6">
         <div className="flex items-center justify-between gap-2">
           <Link
             to="/b/$slug"
@@ -302,6 +303,8 @@ export default function ProductDetailView({ data }) {
                   <span className="text-[12px] text-muted-foreground">· {product.duration}</span>
                 ) : null}
               </div>
+
+              <DeliveryOfferBanner offer={business.delivery_offer} theme={theme} variant="chip" className="mt-2.5" />
 
               {product.location ? (
                 <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted-foreground">

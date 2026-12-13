@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { useAsync } from "@/lib/use-async";
 import { deleteMyCategory, getMyCategories, reorderMyCategories, saveMyCategory } from "@/lib/category-fns";
+import { getMerchantUploadTicket, uploadMerchantPhoto } from "@/lib/server-fns";
+import { uploadMerchantImage } from "@/lib/upload-image";
 import CategoryRow from "./CategoryRow";
 import CategoryForm from "./CategoryForm";
 import CategoryProducts from "./CategoryProducts";
@@ -14,6 +16,8 @@ export default function CategoryManager() {
   const reorder = useServerFn(reorderMyCategories);
   const remove = useServerFn(deleteMyCategory);
   const toggle = useServerFn(saveMyCategory);
+  const uploadPhoto = useServerFn(uploadMerchantPhoto);
+  const uploadTicket = useServerFn(getMerchantUploadTicket);
   const { data, loading, reload } = useAsync(() => fetchCategories(), []);
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState("");
@@ -56,6 +60,27 @@ export default function CategoryManager() {
       toast.success(category.active === false ? "Catégorie visible" : "Catégorie masquée");
     } catch (err) {
       toast.error(err?.message || "Action impossible");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  // Photo en un geste : appui sur la vignette, choix de la photo, enregistré aussitôt.
+  const quickPhoto = async (category, file) => {
+    if (!file) return;
+    setBusy(category.name);
+    try {
+      const url = await uploadMerchantImage(file, {
+        businessId: business.id,
+        max: 1200,
+        getTicket: uploadTicket,
+        serverUpload: uploadPhoto,
+      });
+      await toggle({ data: { original: category.name, category: { name: category.name, image: url } } });
+      await reload();
+      toast.success(`Photo ajoutée à « ${category.name} »`);
+    } catch (err) {
+      toast.error(err?.message || "Import impossible");
     } finally {
       setBusy("");
     }
@@ -107,6 +132,13 @@ export default function CategoryManager() {
         ) : null}
       </div>
 
+      {categories.length > 0 ? (
+        <p className="rounded-lg bg-[#FFF7ED] px-3 py-2 text-[11.5px] leading-relaxed text-[#9A3412]">
+          Astuce : touchez la vignette d'une catégorie pour lui ajouter une photo en un geste. Les catégories
+          s'affichent en bande (ronds qui défilent) en haut de votre boutique.
+        </p>
+      ) : null}
+
       {categories.length === 0 ? (
         <p className="rounded-xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-[12.5px] text-muted-foreground">
           Aucune catégorie. Créez-en une pour aider vos clients à trouver vos produits.
@@ -124,6 +156,7 @@ export default function CategoryManager() {
               onEdit={() => setEditing({ category })}
               onDelete={() => removeCategory(category)}
               onToggle={() => toggleActive(category)}
+              onPhoto={(file) => quickPhoto(category, file)}
               onMove={(direction) => move(index, direction)}
             />
           ))}

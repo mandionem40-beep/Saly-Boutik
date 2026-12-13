@@ -569,6 +569,28 @@ function browserAuth(db) {
       }
       rememberAuthReturn(target);
       const back = new URL("/apres-connexion", siteOrigin());
+      // Application installée (Android, ordinateur) : Google s'ouvre dans une
+      // fenêtre à part. L'application ne quitte jamais son adresse, donc la barre
+      // de navigation du navigateur n'apparaît pas ; la session (partagée) est
+      // reprise dès la fermeture de la fenêtre. Sur iPhone, le stockage n'est
+      // pas partagé : on garde la redirection classique.
+      const standalone =
+        isBrowser &&
+        (window.matchMedia?.("(display-mode: standalone)").matches === true || window.navigator.standalone === true);
+      const ios = isBrowser && /iphone|ipad|ipod/i.test(window.navigator.userAgent || "");
+      if (standalone && !ios) {
+        const { data, error } = await db.auth.signInWithOAuth({
+          provider,
+          options: { redirectTo: back.toString(), skipBrowserRedirect: true },
+        });
+        if (error) throw sdkError(error.message, 400);
+        const popup = data?.url ? window.open(data.url, "salyboutik-google", "popup,width=480,height=680") : null;
+        if (popup) return;
+        if (data?.url) {
+          window.location.assign(data.url);
+          return;
+        }
+      }
       const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: back.toString() } });
       if (error) throw sdkError(error.message, 400);
     },

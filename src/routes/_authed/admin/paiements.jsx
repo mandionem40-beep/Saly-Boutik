@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Loader2, RotateCcw, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -159,13 +159,6 @@ function PaymentsPage() {
                   >
                     Détails
                   </button>
-                  <Link
-                    to="/admin/commandes/$orderId"
-                    params={{ orderId: p.order_id }}
-                    className="inline-flex min-h-9 items-center rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]"
-                  >
-                    Commande
-                  </Link>
                   {p.status !== "CONFIRMED" && p.status !== "REFUNDED" && (
                     <button
                       type="button"

@@ -4,6 +4,7 @@ import { currencyCode, formatMoney } from "@/lib/currencies";
 import { productOrderMessage } from "@/lib/whatsapp-order";
 import { PLATFORM_BY_KEY, platformKey } from "@/lib/platforms";
 import { activityFor } from "@/lib/activity-config";
+import { normalizeDeliveryOffer } from "@/lib/delivery-offer";
 
 export const THEME_PRESETS = [
   { key: "saly", label: "Rouge & blanc", primary: "#E5242A", secondary: "#111111", accent: "#E5242A", background: "#FFFFFF", text: "#111111", button_color: "#E5242A" },
@@ -110,7 +111,7 @@ export function sectionsOf(business) {
       key: def.key,
       label: def.label,
       title: match?.title ?? def.title,
-      active: match ? match.active !== false : !["infos", "categories", "whatsapp"].includes(def.key),
+      active: match ? match.active !== false : !["infos", "whatsapp"].includes(def.key),
       order: match?.order ?? i,
     };
   }).sort((a, b) => a.order - b.order);
@@ -356,7 +357,7 @@ export function pageDataFromBusiness(
     updates = [],
     stories = [],
     cardLayout = "standard",
-    categoryLayout = "square",
+    categoryLayout = "band",
     promoBadges = true,
     origin = "",
     freePlan = false,
@@ -391,6 +392,7 @@ export function pageDataFromBusiness(
       banner_effect: business.banner_effect || "vignette",
       meta_pixel_id: pixelIdOf(business.meta_pixel_id),
       auto_palette: business.auto_palette === true,
+      delivery_offer: normalizeDeliveryOffer(business.delivery_offer),
       category: business.category,
       city: business.city,
       phone: business.phone,

@@ -25,6 +25,11 @@ import WhatsappCta from "./WhatsappCta";
 import ReviewsSection from "./ReviewsSection";
 import ShopMapCard from "./ShopMapCard";
 import BrandBadge from "./BrandBadge";
+import DeliveryOfferBanner from "./DeliveryOfferBanner";
+import { WhatsAppIcon } from "./PlatformIcon";
+
+// Sur ordinateur : colonne principale (vitrine) + colonne latérale (infos).
+const SIDE_KEYS = new Set(["about", "hours", "location", "infos", "links", "whatsapp", "vcard"]);
 
 function SectionTitle({ title, icon: Icon, theme, action }) {
   return (
@@ -86,7 +91,7 @@ export default function BusinessPageView({ data, preview = false }) {
         ? business.categories
         : Array.from(new Set(products.map((p) => p.category).filter(Boolean)))
       ).map((name) => ({ name, image: "" }))
-  ).slice(0, 8);
+  ).slice(0, 16);
   const categories = categoryItems.map((c) => c.name);
 
   const featured = [...products].sort((a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0));
@@ -205,7 +210,7 @@ export default function BusinessPageView({ data, preview = false }) {
             categories={categories}
             items={categoryItems}
             theme={theme}
-            layout={business.category_layout || "square"}
+            layout={business.category_layout || "band"}
             onSelect={openCategory}
           />
         </section>
@@ -427,6 +432,49 @@ export default function BusinessPageView({ data, preview = false }) {
   };
 
   const content = sections.filter((s) => s.key !== "banner");
+  // L'aperçu de l'éditeur s'affiche dans un cadre étroit : jamais de mise en page « ordinateur ».
+  const wide = !preview;
+  const rendered = content
+    .map((section, index) => ({ key: section.key, index, node: renderSection(section.key) }))
+    .filter((entry) => entry.node);
+  const mainEntries = rendered.filter((entry) => !wide || !SIDE_KEYS.has(entry.key));
+  const sideEntries = wide ? rendered.filter((entry) => SIDE_KEYS.has(entry.key)) : [];
+  const twoColumns = sideEntries.length > 0 && mainEntries.length > 0;
+  const block = (entry) => (
+    <div
+      key={entry.key}
+      className="reveal"
+      style={{ order: entry.index + 1, animationDelay: `${Math.min(entry.index * 55, 330)}ms` }}
+    >
+      {entry.node}
+    </div>
+  );
+
+  const desktopActions = (
+    <>
+      {waHref ? (
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noreferrer"
+          onClick={track("whatsapp")}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-[13.5px] font-bold text-white shadow-[0_14px_28px_-18px_rgba(37,211,102,0.95)] transition-transform hover:-translate-y-0.5"
+        >
+          <WhatsAppIcon className="h-4 w-4" /> Écrire sur WhatsApp
+        </a>
+      ) : null}
+      {products.length ? (
+        <button
+          type="button"
+          onClick={() => go("catalogue")}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[13.5px] font-bold transition-transform hover:-translate-y-0.5"
+          style={{ background: theme.primary, color: "#fff" }}
+        >
+          <LayoutGrid className="h-4 w-4" /> Voir le catalogue
+        </button>
+      ) : null}
+    </>
+  );
 
   return (
     <div
@@ -437,30 +485,50 @@ export default function BusinessPageView({ data, preview = false }) {
       <div id="top" />
       <PreviewBar business={business} />
       <MetaPixel business={business} />
-      <BrandBand slug={business.slug} showCart={!preview} />
+      <BrandBand
+        slug={business.slug}
+        showCart={!preview}
+        nav={wide ? business.nav : []}
+        active={activeNav}
+        onSelect={wide ? go : undefined}
+      />
 
-      {has("banner") && <Banner business={business} theme={theme} />}
+      {has("banner") && <Banner business={business} theme={theme} wide={wide} />}
 
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <IdentityCard business={business} theme={theme} overlap={has("banner")} />
+      <div className={`mx-auto max-w-3xl px-4 sm:px-6 ${wide ? "lg:max-w-6xl lg:px-8" : ""}`}>
+        <IdentityCard business={business} theme={theme} overlap={has("banner")} wide={wide} actions={desktopActions} />
 
-        <div className={`mt-5 space-y-6 sm:mt-7 sm:space-y-8 ${preview ? "pb-3" : "pb-8"}`}>
-          {content.map((section, index) => {
-            const node = renderSection(section.key);
-            if (!node) return null;
-            return (
-              <div key={section.key} className="reveal" style={{ animationDelay: `${Math.min(index * 55, 330)}ms` }}>
-                {node}
+        <DeliveryOfferBanner offer={business.delivery_offer} theme={theme} className={`mt-5 ${wide ? "lg:mt-8" : ""}`} />
+
+        <div
+          className={`mt-5 flex flex-col gap-6 sm:mt-7 sm:gap-8 ${preview ? "pb-3" : "pb-8"} ${
+            twoColumns ? "lg:mt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10" : ""
+          }`}
+        >
+          <div className={twoColumns ? "contents lg:flex lg:min-w-0 lg:flex-col lg:gap-10" : "contents"}>
+            {mainEntries.map(block)}
+            {twoColumns ? (
+              <div style={{ order: 999 }}>
+                <ReviewsSection business={business} theme={theme} preview={preview} />
               </div>
-            );
-          })}
+            ) : null}
+          </div>
+          {twoColumns ? (
+            <aside className="contents lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-6">{sideEntries.map(block)}</aside>
+          ) : null}
         </div>
 
-        <div className={`mt-6 sm:mt-8 ${preview ? "pb-3" : "pb-8"}`}>
-          <ReviewsSection business={business} theme={theme} preview={preview} />
-        </div>
+        {!twoColumns ? (
+          <div className={`mt-6 sm:mt-8 ${preview ? "pb-3" : "pb-8"}`}>
+            <ReviewsSection business={business} theme={theme} preview={preview} />
+          </div>
+        ) : null}
 
-        <footer className={`flex flex-col items-center gap-1.5 pt-2 text-center ${preview ? "pb-4" : "pb-32"}`}>
+        <footer
+          className={`flex flex-col items-center gap-1.5 pt-2 text-center ${preview ? "pb-4" : "pb-32"} ${
+            wide ? "lg:border-t lg:border-black/5 lg:pb-12 lg:pt-8" : ""
+          }`}
+        >
           <BrandBadge style={{ borderColor: `${theme.text}22`, color: theme.text }} />
           <p className="text-[11px] text-muted-foreground">Un scan, toutes vos connexions.</p>
         </footer>

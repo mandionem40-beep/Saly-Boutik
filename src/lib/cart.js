@@ -94,11 +94,12 @@ export const cartTotal = (lines) => (lines || []).reduce((sum, line) => sum + (N
  * Message WhatsApp complet du panier : chaque ligne reprend le produit réel,
  * ses variantes, son prix, sa photo et sa fiche produit, puis le total.
  */
-export function buildOrderMessage({ business, businessName, lines, note, total }) {
+export function buildOrderMessage({ business, businessName, lines, note, total, prepaid = false }) {
   return cartOrderMessage({
     business: business || (businessName ? { name: businessName } : null),
     lines,
     note,
+    prepaid,
     total: total === undefined ? cartTotal(lines) : total,
   });
 }

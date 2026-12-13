@@ -4,6 +4,7 @@
 // produit générique ni un lien temporaire.
 import { currencyCode, formatMoney } from "@/lib/currencies";
 import { optimizedImage } from "@/lib/image-url";
+import { deliveryMessageLines } from "@/lib/delivery-offer";
 
 const SEP = "━━━━━━━━━━━━━━";
 const MAX_CART_ITEMS = 12;
@@ -149,7 +150,7 @@ const cartLineTotal = (line) => (Number(line?.price) || 0) * (Number(line?.quant
  * Message de commande du panier : chaque ligne reprend le produit réel du
  * panier, ses variantes, son prix, sa photo et sa fiche.
  */
-export function cartOrderMessage({ business, lines, note = "", total }) {
+export function cartOrderMessage({ business, lines, note = "", total, prepaid = false }) {
   const currency = currencyCode(business?.currency);
   const items = (Array.isArray(lines) ? lines : []).slice(0, MAX_CART_ITEMS);
   const blocks = items.map((line, index) => {
@@ -185,6 +186,9 @@ export function cartOrderMessage({ business, lines, note = "", total }) {
     "",
     `💰 *TOTAL : ${formatMoney(amount, currency)}*`,
   ];
+  const count = items.reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
+  const delivery = deliveryMessageLines(business?.delivery_offer, count, prepaid);
+  if (delivery.length) parts.push(...delivery);
 
   if (business?.name) parts.push("", `🏪 *Boutique :* ${business.name}`);
   if (shop) parts.push(`🔗 Voir la boutique : ${shop}`);

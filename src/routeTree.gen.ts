@@ -33,7 +33,6 @@ import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/ind
 import { Route as AuthedAdminAbonnementsRouteImport } from './routes/_authed/admin/abonnements'
 import { Route as AuthedAdminAnalytiquesRouteImport } from './routes/_authed/admin/analytiques'
 import { Route as AuthedAdminCarteRouteImport } from './routes/_authed/admin/carte'
-import { Route as AuthedAdminCommandesRouteImport } from './routes/_authed/admin/commandes'
 import { Route as AuthedAdminCommercesRouteImport } from './routes/_authed/admin/commerces'
 import { Route as AuthedAdminMarketingRouteImport } from './routes/_authed/admin/marketing'
 import { Route as AuthedAdminOffresRouteImport } from './routes/_authed/admin/offres'
@@ -63,8 +62,6 @@ import { Route as BSlugContactRouteImport } from './routes/b.$slug_.contact'
 import { Route as MerchantAccessIndexRouteImport } from './routes/merchant.access.index'
 import { Route as MerchantAccessTokenRouteImport } from './routes/merchant.access.$token'
 import { Route as MerchantEspaceStoriesRouteImport } from './routes/merchant.espace_.stories'
-import { Route as AuthedAdminClientsCustomerIdRouteImport } from './routes/_authed/admin/clients_.$customerId'
-import { Route as AuthedAdminCommandesOrderIdRouteImport } from './routes/_authed/admin/commandes_.$orderId'
 import { Route as AuthedAdminCommercesBusinessIdRouteImport } from './routes/_authed/admin/commerces_.$businessId'
 import { Route as ApiManifestBSlugRouteImport } from './routes/api/manifest/b.$slug'
 import { Route as BSlugPProductIdRouteImport } from './routes/b.$slug_.p.$productId'
@@ -186,11 +183,6 @@ const AuthedAdminAnalytiquesRoute = AuthedAdminAnalytiquesRouteImport.update({
 const AuthedAdminCarteRoute = AuthedAdminCarteRouteImport.update({
   id: '/carte',
   path: '/carte',
-  getParentRoute: () => AuthedAdminRoute,
-} as any)
-const AuthedAdminCommandesRoute = AuthedAdminCommandesRouteImport.update({
-  id: '/commandes',
-  path: '/commandes',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedAdminCommercesRoute = AuthedAdminCommercesRouteImport.update({
@@ -343,18 +335,6 @@ const MerchantEspaceStoriesRoute = MerchantEspaceStoriesRouteImport.update({
   path: '/merchant/espace/stories',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthedAdminClientsCustomerIdRoute =
-  AuthedAdminClientsCustomerIdRouteImport.update({
-    id: '/clients_/$customerId',
-    path: '/clients/$customerId',
-    getParentRoute: () => AuthedAdminRoute,
-  } as any)
-const AuthedAdminCommandesOrderIdRoute =
-  AuthedAdminCommandesOrderIdRouteImport.update({
-    id: '/commandes_/$orderId',
-    path: '/commandes/$orderId',
-    getParentRoute: () => AuthedAdminRoute,
-  } as any)
 const AuthedAdminCommercesBusinessIdRoute =
   AuthedAdminCommercesBusinessIdRouteImport.update({
     id: '/commerces_/$businessId',
@@ -405,7 +385,6 @@ export interface FileRoutesByFullPath {
   '/admin/abonnements': typeof AuthedAdminAbonnementsRoute
   '/admin/analytiques': typeof AuthedAdminAnalytiquesRoute
   '/admin/carte': typeof AuthedAdminCarteRoute
-  '/admin/commandes': typeof AuthedAdminCommandesRoute
   '/admin/commerces': typeof AuthedAdminCommercesRoute
   '/admin/marketing': typeof AuthedAdminMarketingRoute
   '/admin/offres': typeof AuthedAdminOffresRoute
@@ -436,8 +415,6 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthedAdminIndexRoute
   '/espace/': typeof MerchantEspaceIndexRoute
   '/merchant/access/': typeof MerchantAccessIndexRoute
-  '/admin/clients/$customerId': typeof AuthedAdminClientsCustomerIdRoute
-  '/admin/commandes/$orderId': typeof AuthedAdminCommandesOrderIdRoute
   '/admin/commerces/$businessId': typeof AuthedAdminCommercesBusinessIdRoute
   '/api/manifest/b/$slug': typeof ApiManifestBSlugRoute
   '/b/$slug/p/$productId': typeof BSlugPProductIdRoute
@@ -464,7 +441,6 @@ export interface FileRoutesByTo {
   '/admin/abonnements': typeof AuthedAdminAbonnementsRoute
   '/admin/analytiques': typeof AuthedAdminAnalytiquesRoute
   '/admin/carte': typeof AuthedAdminCarteRoute
-  '/admin/commandes': typeof AuthedAdminCommandesRoute
   '/admin/commerces': typeof AuthedAdminCommercesRoute
   '/admin/marketing': typeof AuthedAdminMarketingRoute
   '/admin/offres': typeof AuthedAdminOffresRoute
@@ -495,8 +471,6 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthedAdminIndexRoute
   '/espace': typeof MerchantEspaceIndexRoute
   '/merchant/access': typeof MerchantAccessIndexRoute
-  '/admin/clients/$customerId': typeof AuthedAdminClientsCustomerIdRoute
-  '/admin/commandes/$orderId': typeof AuthedAdminCommandesOrderIdRoute
   '/admin/commerces/$businessId': typeof AuthedAdminCommercesBusinessIdRoute
   '/api/manifest/b/$slug': typeof ApiManifestBSlugRoute
   '/b/$slug/p/$productId': typeof BSlugPProductIdRoute
@@ -528,7 +502,6 @@ export interface FileRoutesById {
   '/_authed/admin/abonnements': typeof AuthedAdminAbonnementsRoute
   '/_authed/admin/analytiques': typeof AuthedAdminAnalytiquesRoute
   '/_authed/admin/carte': typeof AuthedAdminCarteRoute
-  '/_authed/admin/commandes': typeof AuthedAdminCommandesRoute
   '/_authed/admin/commerces': typeof AuthedAdminCommercesRoute
   '/_authed/admin/marketing': typeof AuthedAdminMarketingRoute
   '/_authed/admin/offres': typeof AuthedAdminOffresRoute
@@ -559,8 +532,6 @@ export interface FileRoutesById {
   '/_authed/admin/': typeof AuthedAdminIndexRoute
   '/_merchant/espace/': typeof MerchantEspaceIndexRoute
   '/merchant/access/': typeof MerchantAccessIndexRoute
-  '/_authed/admin/clients_/$customerId': typeof AuthedAdminClientsCustomerIdRoute
-  '/_authed/admin/commandes_/$orderId': typeof AuthedAdminCommandesOrderIdRoute
   '/_authed/admin/commerces_/$businessId': typeof AuthedAdminCommercesBusinessIdRoute
   '/api/manifest/b/$slug': typeof ApiManifestBSlugRoute
   '/b/$slug_/p/$productId': typeof BSlugPProductIdRoute
@@ -590,7 +561,6 @@ export interface FileRouteTypes {
     | '/admin/abonnements'
     | '/admin/analytiques'
     | '/admin/carte'
-    | '/admin/commandes'
     | '/admin/commerces'
     | '/admin/marketing'
     | '/admin/offres'
@@ -621,8 +591,6 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/espace/'
     | '/merchant/access/'
-    | '/admin/clients/$customerId'
-    | '/admin/commandes/$orderId'
     | '/admin/commerces/$businessId'
     | '/api/manifest/b/$slug'
     | '/b/$slug/p/$productId'
@@ -649,7 +617,6 @@ export interface FileRouteTypes {
     | '/admin/abonnements'
     | '/admin/analytiques'
     | '/admin/carte'
-    | '/admin/commandes'
     | '/admin/commerces'
     | '/admin/marketing'
     | '/admin/offres'
@@ -680,8 +647,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/espace'
     | '/merchant/access'
-    | '/admin/clients/$customerId'
-    | '/admin/commandes/$orderId'
     | '/admin/commerces/$businessId'
     | '/api/manifest/b/$slug'
     | '/b/$slug/p/$productId'
@@ -712,7 +677,6 @@ export interface FileRouteTypes {
     | '/_authed/admin/abonnements'
     | '/_authed/admin/analytiques'
     | '/_authed/admin/carte'
-    | '/_authed/admin/commandes'
     | '/_authed/admin/commerces'
     | '/_authed/admin/marketing'
     | '/_authed/admin/offres'
@@ -743,8 +707,6 @@ export interface FileRouteTypes {
     | '/_authed/admin/'
     | '/_merchant/espace/'
     | '/merchant/access/'
-    | '/_authed/admin/clients_/$customerId'
-    | '/_authed/admin/commandes_/$orderId'
     | '/_authed/admin/commerces_/$businessId'
     | '/api/manifest/b/$slug'
     | '/b/$slug_/p/$productId'
@@ -953,13 +915,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminCarteRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
-    '/_authed/admin/commandes': {
-      id: '/_authed/admin/commandes'
-      path: '/commandes'
-      fullPath: '/admin/commandes'
-      preLoaderRoute: typeof AuthedAdminCommandesRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
     '/_authed/admin/commerces': {
       id: '/_authed/admin/commerces'
       path: '/commerces'
@@ -1163,20 +1118,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchantEspaceStoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authed/admin/clients_/$customerId': {
-      id: '/_authed/admin/clients_/$customerId'
-      path: '/clients/$customerId'
-      fullPath: '/admin/clients/$customerId'
-      preLoaderRoute: typeof AuthedAdminClientsCustomerIdRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
-    '/_authed/admin/commandes_/$orderId': {
-      id: '/_authed/admin/commandes_/$orderId'
-      path: '/commandes/$orderId'
-      fullPath: '/admin/commandes/$orderId'
-      preLoaderRoute: typeof AuthedAdminCommandesOrderIdRouteImport
-      parentRoute: typeof AuthedAdminRoute
-    }
     '/_authed/admin/commerces_/$businessId': {
       id: '/_authed/admin/commerces_/$businessId'
       path: '/commerces/$businessId'
@@ -1219,7 +1160,6 @@ interface AuthedAdminRouteChildren {
   AuthedAdminAbonnementsRoute: typeof AuthedAdminAbonnementsRoute
   AuthedAdminAnalytiquesRoute: typeof AuthedAdminAnalytiquesRoute
   AuthedAdminCarteRoute: typeof AuthedAdminCarteRoute
-  AuthedAdminCommandesRoute: typeof AuthedAdminCommandesRoute
   AuthedAdminCommercesRoute: typeof AuthedAdminCommercesRoute
   AuthedAdminMarketingRoute: typeof AuthedAdminMarketingRoute
   AuthedAdminOffresRoute: typeof AuthedAdminOffresRoute
@@ -1228,8 +1168,6 @@ interface AuthedAdminRouteChildren {
   AuthedAdminRelancesRoute: typeof AuthedAdminRelancesRoute
   AuthedAdminUtilisateursRoute: typeof AuthedAdminUtilisateursRoute
   AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
-  AuthedAdminClientsCustomerIdRoute: typeof AuthedAdminClientsCustomerIdRoute
-  AuthedAdminCommandesOrderIdRoute: typeof AuthedAdminCommandesOrderIdRoute
   AuthedAdminCommercesBusinessIdRoute: typeof AuthedAdminCommercesBusinessIdRoute
   AuthedAdminCommercesBusinessIdPersonnaliserRoute: typeof AuthedAdminCommercesBusinessIdPersonnaliserRoute
   AuthedAdminCommercesBusinessIdStatistiquesRoute: typeof AuthedAdminCommercesBusinessIdStatistiquesRoute
@@ -1239,7 +1177,6 @@ const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminAbonnementsRoute: AuthedAdminAbonnementsRoute,
   AuthedAdminAnalytiquesRoute: AuthedAdminAnalytiquesRoute,
   AuthedAdminCarteRoute: AuthedAdminCarteRoute,
-  AuthedAdminCommandesRoute: AuthedAdminCommandesRoute,
   AuthedAdminCommercesRoute: AuthedAdminCommercesRoute,
   AuthedAdminMarketingRoute: AuthedAdminMarketingRoute,
   AuthedAdminOffresRoute: AuthedAdminOffresRoute,
@@ -1248,8 +1185,6 @@ const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminRelancesRoute: AuthedAdminRelancesRoute,
   AuthedAdminUtilisateursRoute: AuthedAdminUtilisateursRoute,
   AuthedAdminIndexRoute: AuthedAdminIndexRoute,
-  AuthedAdminClientsCustomerIdRoute: AuthedAdminClientsCustomerIdRoute,
-  AuthedAdminCommandesOrderIdRoute: AuthedAdminCommandesOrderIdRoute,
   AuthedAdminCommercesBusinessIdRoute: AuthedAdminCommercesBusinessIdRoute,
   AuthedAdminCommercesBusinessIdPersonnaliserRoute:
     AuthedAdminCommercesBusinessIdPersonnaliserRoute,

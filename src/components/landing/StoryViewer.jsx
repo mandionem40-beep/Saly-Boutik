@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { Volume2, VolumeX, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { formatMoney } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,13 @@ const TYPE_LABELS = {
   VIDEO: "Vidéo",
   NEW: "Nouveauté",
   STATUS: "Info",
+  TIPS: "Conseil",
 };
+
+function clock(seconds) {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
 
 function sinceLabel(value) {
   if (!value) return "à l'instant";
@@ -54,6 +60,9 @@ export default function StoryViewer({
   pausedRef.current = paused;
 
   const [mounted, setMounted] = useState(false);
+  // Le son reste coupé au départ (lecture automatique autorisée), un appui le remet.
+  const [muted, setMuted] = useState(true);
+  const [timeLeft, setTimeLeft] = useState("");
   const barRef = useRef(null);
   const elapsedRef = useRef(0);
   const videoRef = useRef(null);
@@ -66,6 +75,7 @@ export default function StoryViewer({
   // Progression des images : pilotée en JS pour pouvoir mettre en pause.
   useEffect(() => {
     elapsedRef.current = 0;
+    setTimeLeft("");
     if (barRef.current) barRef.current.style.transform = "scaleX(0)";
     if (!story || story.video_url) return undefined;
 
@@ -164,12 +174,14 @@ export default function StoryViewer({
             ref={videoRef}
             poster={story.image || undefined}
             autoPlay
-            muted
+            muted={muted}
             playsInline
+            preload="metadata"
             onTimeUpdate={(event) => {
               const video = event.currentTarget;
               if (!video.duration || !barRef.current) return;
               barRef.current.style.transform = `scaleX(${Math.min(1, video.currentTime / video.duration)})`;
+              if (video.duration > 20) setTimeLeft(clock(video.duration - video.currentTime));
             }}
             onEnded={() => nextRef.current?.()}
             className="absolute inset-0 h-full w-full object-cover"
@@ -219,6 +231,21 @@ export default function StoryViewer({
               {TYPE_LABELS[story.type] || "Story"} · {sinceLabel(story.starts_at || story.created_date)}
             </span>
           </span>
+          {story.video_url ? (
+            <>
+              {timeLeft ? <span className="text-[10.5px] font-bold tabular-nums text-white/85">{timeLeft}</span> : null}
+              <button
+                type="button"
+                onPointerDown={(event) => event.stopPropagation()}
+                onPointerUp={(event) => event.stopPropagation()}
+                onClick={() => setMuted((m) => !m)}
+                aria-label={muted ? "Activer le son" : "Couper le son"}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur"
+              >
+                {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </button>
+            </>
+          ) : null}
           <button
             type="button"
             onClick={onClose}
@@ -261,7 +288,7 @@ export default function StoryViewer({
             {story.title}
           </h4>
           {story.description ? (
-            <p className="mt-1 line-clamp-3 text-[11.5px] leading-snug text-white/80">{story.description}</p>
+            <p className={cn("mt-1 text-[11.5px] leading-snug text-white/80", story.type === "TIPS" ? "line-clamp-6" : "line-clamp-3")}>{story.description}</p>
           ) : null}
           {story.price || story.promo_price ? (
             <p className="mt-1.5 flex items-baseline gap-1.5">
