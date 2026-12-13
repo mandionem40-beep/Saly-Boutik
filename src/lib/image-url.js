@@ -51,7 +51,9 @@ export function ogImageUrl(url, { width = 1000 } = {}) {
   const [, base, rest] = match;
   const first = rest.split("/")[0];
   if (TRANSFORM_SEGMENT.test(first) && !/^v\d+$/.test(first)) return raw;
-  return `${base}f_jpg,q_auto:good,c_limit,w_${Math.round(width)}/${rest}`;
+  // Extension .jpg : certains robots d'aperçu se fient à l'extension du fichier.
+  const jpgRest = rest.replace(/\.(webp|avif|heic|heif|png|gif)$/i, ".jpg");
+  return `${base}f_jpg,q_auto:good,c_limit,w_${Math.round(width)}/${jpgRest}`;
 }
 
 export function optimizedImage(url, { width = 1600 } = {}) {
