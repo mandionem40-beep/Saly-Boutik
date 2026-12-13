@@ -41,7 +41,7 @@ export default function BrandBand({ slug, showCart = true, nav = [], active = ""
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2.5 lg:max-w-6xl lg:px-8 lg:py-3">
-        <Logo secret withSlogan />
+        <Logo secret withSlogan image />
         {nav?.length && onSelect ? (
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation de la boutique">
             {nav.map((item) => {
