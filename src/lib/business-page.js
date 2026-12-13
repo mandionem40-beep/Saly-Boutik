@@ -4,6 +4,7 @@ import { currencyCode, formatMoney } from "@/lib/currencies";
 import { productOrderMessage } from "@/lib/whatsapp-order";
 import { PLATFORM_BY_KEY, platformKey } from "@/lib/platforms";
 import { activityFor } from "@/lib/activity-config";
+import { normalizeTrustBadges } from "@/lib/trust-badges";
 import { normalizeDeliveryOffer } from "@/lib/delivery-offer";
 
 export const THEME_PRESETS = [
@@ -393,6 +394,7 @@ export function pageDataFromBusiness(
       meta_pixel_id: pixelIdOf(business.meta_pixel_id),
       auto_palette: business.auto_palette === true,
       delivery_offer: normalizeDeliveryOffer(business.delivery_offer),
+      trust_badges: normalizeTrustBadges(business.trust_badges),
       category: business.category,
       city: business.city,
       phone: business.phone,

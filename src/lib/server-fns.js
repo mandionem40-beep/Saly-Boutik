@@ -14,6 +14,7 @@ import { accessState, activeStories, expireStories, periodOf, planForBusiness, s
 import { allowsContentType, allowsPromoBadges, galleryLimit, planValidity } from "@/lib/plan-limits";
 import { activityFor } from "@/lib/activity-config";
 import { currencyCode } from "@/lib/currencies";
+import { normalizeTrustBadges } from "@/lib/trust-badges";
 import { normalizeDeliveryOffer } from "@/lib/delivery-offer";
 import { hasVariants, normalizeOptions, resolveVariant, syncCombinations } from "@/lib/variants";
 import { getRequest } from "@tanstack/react-start/server";
@@ -464,7 +465,7 @@ const MERCHANT_FIELDS = [
   "name", "tagline", "description", "category", "city", "logo", "cover_image", "phone", "whatsapp", "email", "address", "maps_url",
   "hours", "instagram", "facebook", "tiktok", "snapchat", "youtube", "linkedin", "messenger", "telegram", "pinterest", "x_account",
   "primary_color", "secondary_color", "accent_color", "background_color", "text_color", "button_color", "theme_preset", "hours_config",
-  "always_open", "whatsapp_enabled", "currency", "meta_pixel_id", "auto_palette", "delivery_offer",
+  "always_open", "whatsapp_enabled", "currency", "meta_pixel_id", "auto_palette", "delivery_offer", "trust_badges", "banner_badge",
 ];
 
 const HOUR_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -640,6 +641,9 @@ export const updateMyBusiness = createServerFn({ method: "POST" })
     }
     if (clean.auto_palette !== undefined) clean.auto_palette = clean.auto_palette === true;
     if (clean.delivery_offer !== undefined) clean.delivery_offer = normalizeDeliveryOffer(clean.delivery_offer);
+    // Badges de confiance : seulement des badges connus, 4 au maximum.
+    if (clean.trust_badges !== undefined) clean.trust_badges = normalizeTrustBadges(clean.trust_badges);
+    if (clean.banner_badge !== undefined) clean.banner_badge = String(clean.banner_badge || "").replace(/\s+/g, " ").trim().slice(0, 40);
     if (!Object.keys(clean).length) return { ok: true };
     const nextPhone = clean.phone !== undefined ? clean.phone : business.phone;
     const nextWhatsapp = clean.whatsapp !== undefined ? clean.whatsapp : business.whatsapp;

@@ -7,6 +7,20 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import VariantsEditor from "@/components/merchant/variants/VariantsEditor";
 import { saveMerchantProduct } from "@/lib/server-fns";
 
+const DESCRIPTION_TEMPLATE = `Une phrase qui présente le produit et son principal bénéfice.
+
+✅ Ce qu'il fait :
+• Premier bienfait
+• Deuxième bienfait
+
+👉 Conseillé pour : besoin 1, besoin 2, besoin 3
+
+🧪 Composition : ingrédient 1, ingrédient 2, ingrédient 3
+
+📌 Utilisation : comment et quand l'utiliser.
+
+⚠️ Précautions : ce qu'il faut éviter.`;
+
 const inputClass =
   "min-h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-base outline-none focus:border-[#E5242A] sm:text-[13px]";
 
@@ -136,13 +150,29 @@ export default function MerchantProductForm({ businessId, token, product, catego
           </div>
 
           <div>
-            <label className={labelClass}>Description</label>
+            <div className="flex items-center justify-between gap-2">
+              <label className={labelClass}>Description</label>
+              {!form.description.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => set("description")(DESCRIPTION_TEMPLATE)}
+                  className="text-[11px] font-bold text-[#E5242A]"
+                >
+                  Utiliser le modèle
+                </button>
+              ) : null}
+            </div>
             <textarea
               value={form.description}
               onChange={(e) => set("description")(e.target.value)}
-              rows={3}
+              rows={form.description.length > 160 ? 8 : 3}
+              placeholder="Présentez le produit en une phrase, puis ses rubriques."
               className={`mt-1 ${inputClass} py-2`}
             />
+            <p className="mt-1 text-[10.5px] leading-snug text-muted-foreground">
+              Astuce : les rubriques « Ce qu'il fait : », « Conseillé pour : », « Composition : », « Utilisation : » et
+              « Précautions : » s'affichent en sections claires sur la fiche produit.
+            </p>
           </div>
 
           <ImageUpload label="Photo du produit" value={form.image} onChange={set("image")} />

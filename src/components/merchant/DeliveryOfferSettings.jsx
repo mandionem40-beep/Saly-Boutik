@@ -3,7 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { updateMyBusiness } from "@/lib/server-fns";
-import { deliveryHeadline, normalizeDeliveryOffer } from "@/lib/delivery-offer";
+import { deliveryFeeText, deliveryHeadline, normalizeDeliveryOffer } from "@/lib/delivery-offer";
+import { currencyCode } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
 
 function Toggle({ checked, onChange, label, hint }) {
@@ -34,17 +35,21 @@ export default function DeliveryOfferSettings({ business, onSaved }) {
   const [busy, setBusy] = useState(false);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const preview = deliveryHeadline({ ...form, enabled: true });
+  const currency = currencyCode(business?.currency);
+  const feePreview = deliveryFeeText(form, currency);
 
   const submit = async () => {
     setBusy(true);
     try {
       const next = normalizeDeliveryOffer(form);
-      if (form.enabled && !next.enabled) {
+      if (form.enabled && !next.enabled && !(form.min_items_enabled || form.prepaid_enabled)) {
         toast.error("Choisissez au moins une condition pour offrir la livraison.");
         return;
       }
       await save({ data: { patch: { delivery_offer: next } } });
-      toast.success(next.enabled ? "Livraison offerte affichée sur ta boutique." : "Livraison offerte désactivée.");
+      toast.success(
+        next.enabled ? "Livraison offerte affichée sur ta boutique." : next.fee ? "Frais de livraison enregistrés." : "Livraison offerte désactivée."
+      );
       await onSaved?.();
     } catch (err) {
       toast.error(err?.message || "Enregistrement impossible.");
@@ -133,6 +138,27 @@ export default function DeliveryOfferSettings({ business, onSaved }) {
           ) : null}
         </div>
       ) : null}
+
+      <div className="mt-3 rounded-lg border border-[#E5E7EB] px-3 py-2.5">
+        <label className="block text-[12.5px] font-semibold text-[#111]" htmlFor="delivery-fee">
+          {form.enabled ? "Frais de livraison quand l'offre ne s'applique pas" : "Frais de livraison"}
+        </label>
+        <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+          Affichés sur la fiche produit et ajoutés au total du panier. Laisse 0 pour « à confirmer ».
+        </span>
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            id="delivery-fee"
+            inputMode="numeric"
+            value={form.fee ? String(form.fee) : ""}
+            onChange={(e) => set({ fee: Number(e.target.value.replace(/[^\d]/g, "").slice(0, 8)) || 0 })}
+            placeholder="0"
+            className="min-h-10 w-32 rounded-lg border border-[#E5E7EB] px-3 text-base font-semibold outline-none focus:border-[#16A34A] sm:text-[13px]"
+          />
+          <span className="text-[12px] font-semibold text-muted-foreground">{currency}</span>
+        </div>
+        {feePreview ? <p className="mt-1.5 text-[11px] font-semibold text-[#374151]">Aperçu : « {feePreview} »</p> : null}
+      </div>
 
       <button
         type="button"

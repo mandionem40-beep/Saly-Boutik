@@ -1,13 +1,25 @@
 import { Truck } from "lucide-react";
-import { deliveryConditions, deliveryHeadline, normalizeDeliveryOffer } from "@/lib/delivery-offer";
+import { deliveryConditions, deliveryFeeText, deliveryHeadline, normalizeDeliveryOffer } from "@/lib/delivery-offer";
 
 /**
  * Bandeau « Livraison offerte » de la vitrine et des fiches produit.
  * variant : "banner" (bloc complet) ou "chip" (pastille compacte).
  */
-export default function DeliveryOfferBanner({ offer, theme, variant = "banner", className = "" }) {
+export default function DeliveryOfferBanner({ offer, theme, currency, variant = "banner", className = "" }) {
   const settings = normalizeDeliveryOffer(offer);
-  if (!settings.enabled) return null;
+  const feeText = deliveryFeeText(settings, currency);
+  // Sans offre, seule la fiche produit rappelle le prix de la livraison.
+  if (!settings.enabled) {
+    if (variant !== "chip" || !feeText) return null;
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-bold text-[#374151] ${className}`}
+      >
+        <Truck className="h-3.5 w-3.5" />
+        {feeText}
+      </span>
+    );
+  }
   const primary = theme?.primary || "#E5242A";
 
   if (variant === "chip") {
@@ -16,8 +28,11 @@ export default function DeliveryOfferBanner({ offer, theme, variant = "banner", 
         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${className}`}
         style={{ background: "#ECFDF3", color: "#166534", border: "1px solid #BBF7D0" }}
       >
-        <Truck className="h-3.5 w-3.5" />
-        {deliveryHeadline(settings)}
+        <Truck className="h-3.5 w-3.5 shrink-0" />
+        <span>
+          {deliveryHeadline(settings)}
+          {feeText ? <span className="font-semibold opacity-75"> · {feeText.charAt(0).toLowerCase() + feeText.slice(1)}</span> : null}
+        </span>
       </span>
     );
   }
@@ -48,7 +63,8 @@ export default function DeliveryOfferBanner({ offer, theme, variant = "banner", 
               </li>
             ))}
           </ul>
-          {settings.note ? <p className="mt-1.5 text-[11px] leading-snug text-[#166534]/80">{settings.note}</p> : null}
+          {feeText ? <p className="mt-1.5 text-[11px] font-semibold text-[#166534]/80">{feeText}</p> : null}
+          {settings.note ? <p className="mt-1 text-[11px] leading-snug text-[#166534]/80">{settings.note}</p> : null}
         </div>
       </div>
     </div>

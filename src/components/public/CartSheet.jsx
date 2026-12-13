@@ -10,6 +10,7 @@ import { buildOrderMessage, lineKey, whatsappOrderHref } from "@/lib/cart";
 import { verifyCart } from "@/lib/server-fns";
 import { pixelTrack } from "@/lib/meta-pixel";
 import PlatformIcon from "./PlatformIcon";
+import TrustBadges from "./TrustBadges";
 
 const detailsText = (details) =>
   (details || [])
@@ -210,16 +211,31 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
             </div>
 
             {delivery.active ? (
-              <div className="mx-4 mt-2 rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-3">
-                <p className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#166534]">
-                  <Truck className="h-4 w-4" />
+              <div
+                className={`mx-4 mt-2 rounded-xl border p-3 ${
+                  delivery.offer || delivery.free ? "border-[#BBF7D0] bg-[#F0FDF4]" : "border-[#E5E7EB] bg-[#F8F9FA]"
+                }`}
+              >
+                <p
+                  className={`flex items-center gap-1.5 text-[12px] font-extrabold ${
+                    delivery.offer || delivery.free ? "text-[#166534]" : "text-[#111]"
+                  }`}
+                >
+                  <Truck className="h-4 w-4 shrink-0" />
                   {delivery.free
                     ? "Livraison offerte sur cette commande 🎉"
-                    : deliveryOffer.min_items_enabled
+                    : delivery.offer && deliveryOffer.min_items_enabled
                       ? `Plus que ${delivery.remaining} produit${delivery.remaining > 1 ? "s" : ""} pour la livraison offerte`
-                      : "Livraison offerte si vous payez avant la commande"}
+                      : delivery.offer
+                        ? "Livraison offerte si vous payez avant la commande"
+                        : `Livraison : ${formatMoney(delivery.fee, business.currency)}`}
                 </p>
-                {deliveryOffer.min_items_enabled ? (
+                {delivery.offer && !delivery.free && delivery.fee ? (
+                  <p className="mt-1 text-[11px] font-medium text-[#166534]/80">
+                    Sinon, la livraison coûte {formatMoney(delivery.fee, business.currency)}.
+                  </p>
+                ) : null}
+                {delivery.offer && deliveryOffer.min_items_enabled ? (
                   <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white">
                     <span
                       className="block h-full rounded-full bg-[#16A34A] transition-all duration-500"
@@ -227,7 +243,7 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
                     />
                   </span>
                 ) : null}
-                {deliveryOffer.prepaid_enabled ? (
+                {delivery.offer && deliveryOffer.prepaid_enabled ? (
                   <label className="mt-2 flex cursor-pointer items-center gap-2 text-[11.5px] font-semibold text-[#14532D]">
                     <input
                       type="checkbox"
@@ -240,6 +256,8 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
                 ) : null}
               </div>
             ) : null}
+
+            <TrustBadges badges={business.trust_badges} theme={theme} variant="strip" className="mx-4 mt-2" />
 
             {shownIssues.length > 0 ? (
               <div className="mx-4 mt-2 rounded-lg bg-[#FEF2F2] p-2.5">
@@ -264,9 +282,27 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
             ) : null}
 
             <div className="sticky bottom-0 mt-3 border-t border-[#F1F2F4] bg-white px-4 py-3">
+              {delivery.active ? (
+                <div className="mb-1 space-y-0.5 text-[12px] text-muted-foreground">
+                  <div className="flex items-center justify-between">
+                    <span>Sous-total</span>
+                    <span>{formatMoney(cart.total, business.currency)}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Livraison</span>
+                    {delivery.free ? (
+                      <span className="font-bold text-[#16A34A]">Offerte</span>
+                    ) : delivery.fee ? (
+                      <span>{formatMoney(delivery.fee, business.currency)}</span>
+                    ) : (
+                      <span>À confirmer</span>
+                    )}
+                  </div>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between text-[13px] font-bold text-[#111]">
                 <span>Total</span>
-                <span>{formatMoney(cart.total, business.currency)}</span>
+                <span>{formatMoney(cart.total + delivery.cost, business.currency)}</span>
               </div>
               <button
                 type="button"

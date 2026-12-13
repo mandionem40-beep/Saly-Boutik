@@ -187,7 +187,7 @@ export function cartOrderMessage({ business, lines, note = "", total, prepaid = 
     `💰 *TOTAL : ${formatMoney(amount, currency)}*`,
   ];
   const count = items.reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
-  const delivery = deliveryMessageLines(business?.delivery_offer, count, prepaid);
+  const delivery = deliveryMessageLines(business?.delivery_offer, count, prepaid, { currency, total: amount });
   if (delivery.length) parts.push(...delivery);
 
   if (business?.name) parts.push("", `🏪 *Boutique :* ${business.name}`);

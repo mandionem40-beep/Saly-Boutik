@@ -20,6 +20,8 @@ import PreviewBar from "./PreviewBar";
 import MetaPixel from "./MetaPixel";
 import ProductActions from "./ProductActions";
 import DeliveryOfferBanner from "./DeliveryOfferBanner";
+import ProductDescription from "./ProductDescription";
+import TrustBadges from "./TrustBadges";
 import ProductCard from "./ProductCard";
 import ProductGallery from "./ProductGallery";
 import ProductOptions from "./ProductOptions";
@@ -304,7 +306,13 @@ export default function ProductDetailView({ data }) {
                 ) : null}
               </div>
 
-              <DeliveryOfferBanner offer={business.delivery_offer} theme={theme} variant="chip" className="mt-2.5" />
+              <DeliveryOfferBanner
+                offer={business.delivery_offer}
+                theme={theme}
+                currency={business.currency}
+                variant="chip"
+                className="mt-2.5"
+              />
 
               {product.location ? (
                 <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted-foreground">
@@ -338,22 +346,20 @@ export default function ProductDetailView({ data }) {
                 />
               </div>
 
+              <TrustBadges
+                badges={business.trust_badges}
+                theme={theme}
+                variant="grid"
+                whatsappHref={businessWhatsappHref(business)}
+                className="mt-3.5"
+              />
+
               <div className="mt-3">
                 <ProductShare business={business} product={product} theme={theme} />
               </div>
             </div>
 
-            {product.description && (
-              <div
-                className="sb-rise rounded-[22px] bg-white p-4 shadow-[0_18px_44px_-34px_rgba(17,17,17,0.8)]"
-                style={{ border: `1px solid ${theme.primary}1F`, "--d": 2 }}
-              >
-                <p className="text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">Description</p>
-                <p className="mt-1.5 whitespace-pre-line break-words text-[13px] leading-relaxed [overflow-wrap:anywhere]" style={{ color: theme.text }}>
-                  {product.description}
-                </p>
-              </div>
-            )}
+            <ProductDescription product={product} theme={theme} />
 
             {(product.details || []).length > 0 && (
               <div className="grid grid-cols-2 gap-2">

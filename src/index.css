@@ -632,6 +632,12 @@ html {
 
 /* Apparitions en cascade (sections, fiches) */
 .sb-rise { opacity: 0; transform: translateY(18px); animation: sbRise 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: calc(var(--d, 0) * 90ms); }
+
+/* Badges de confiance : reflet qui passe sur l'icône */
+.sb-trust-icon::after { content: ""; position: absolute; inset: -40% auto -40% -60%; width: 40%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: sbTrustShine 4.5s ease-in-out infinite; animation-delay: calc(var(--d, 0) * 400ms + 1s); }
+@keyframes sbTrustShine { 0%, 70% { left: -60%; } 100% { left: 140%; } }
+/* Description produit : sections qui apparaissent l'une après l'autre */
+.sb-desc-section { animation: sbRise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--d, 0) * 70ms); }
 .sb-chip { transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease; }
 .sb-chip[data-active="1"] { transform: translateY(-1px) scale(1.04); box-shadow: 0 10px 20px -12px var(--chip-glow, rgba(0, 0, 0, 0.5)); }
 .sb-search:focus-within { box-shadow: 0 0 0 4px var(--search-ring, rgba(0, 0, 0, 0.06)); }
@@ -672,7 +678,7 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .pc, .pc[data-in="1"] { transform: none; opacity: 1; filter: none; transition: none; }
-  .pc-badge::after, .sb-blob, .sb-kenburns, .sb-rise, .sb-sticky, .sb-gallery-img, .pc-media { animation: none !important; }
+  .pc-badge::after, .sb-trust-icon::after, .sb-desc-section, .sb-blob, .sb-kenburns, .sb-rise, .sb-sticky, .sb-gallery-img, .pc-media { animation: none !important; }
   .sb-rise { opacity: 1; transform: none; }
 }
 

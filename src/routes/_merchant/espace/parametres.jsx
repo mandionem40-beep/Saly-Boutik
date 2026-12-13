@@ -10,6 +10,7 @@ import PlanCountdown from "@/components/merchant/PlanCountdown";
 import CurrencySettings from "@/components/merchant/CurrencySettings";
 import MetaPixelSettings from "@/components/merchant/MetaPixelSettings";
 import DeliveryOfferSettings from "@/components/merchant/DeliveryOfferSettings";
+import TrustBadgesSettings from "@/components/merchant/TrustBadgesSettings";
 
 export const Route = createFileRoute("/_merchant/espace/parametres")({
   ssr: false,
@@ -65,6 +66,8 @@ function MerchantSettings() {
       />
 
       <DeliveryOfferSettings business={business} onSaved={reload} />
+
+      <TrustBadgesSettings business={business} onSaved={reload} />
 
       <CurrencySettings business={business} productsCount={data.products?.length || 0} onSaved={reload} />
 
