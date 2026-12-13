@@ -40,7 +40,7 @@ export default function PublicHeader({ transparent = false }) {
             scrolled ? "shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)]" : "shadow-[0_10px_30px_-24px_rgba(17,17,17,0.35)]"
           )}
         >
-          <Logo secret />
+          <Logo secret image />
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
             {NAV.map((item) => (
@@ -63,7 +63,7 @@ export default function PublicHeader({ transparent = false }) {
             </Link>
             <Link
               to="/creer"
-              className="inline-flex min-h-10 items-center rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#C81D23]"
+              className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg bg-[#E5242A] px-3 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#C81D23] sm:px-4 sm:text-[13px]"
             >
               Créer ma boutique
             </Link>
@@ -89,7 +89,7 @@ export default function PublicHeader({ transparent = false }) {
           />
           <div className="absolute inset-x-3 top-3 rounded-2xl bg-white p-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <Logo secret />
+              <Logo secret image />
               <button
                 type="button"
                 onClick={() => setOpen(false)}

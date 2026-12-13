@@ -5,7 +5,8 @@ import { optimizedImage } from "@/lib/image-url";
 /**
  * Identité du commerce : logo, nom, badge de vérification réel, slogan et
  * localisation. Bloc centré, sans carte : le logo chevauche la couverture
- * quand elle existe, sinon l'ensemble prend simplement sa place.
+ * quand elle existe, sinon l'ensemble prend simplement sa place. Sur
+ * ordinateur, seul le logo chevauche la couverture : le nom reste en dessous.
  */
 export default function IdentityCard({ business, theme, overlap = true, wide = false, actions = null }) {
   const initials = (business.name || "SQ")
@@ -22,13 +23,13 @@ export default function IdentityCard({ business, theme, overlap = true, wide = f
   return (
     <div
       className={`relative z-10 flex flex-col items-center text-center ${overlap ? "-mt-11" : "mt-5"} ${lg(
-        "lg:flex-row lg:items-end lg:gap-6 lg:text-left"
-      )} ${overlap ? lg("lg:-mt-16") : ""}`}
+        "lg:flex-row lg:items-start lg:gap-6 lg:text-left"
+      )} ${overlap ? lg("lg:mt-0") : ""}`}
     >
       <div
         className={`flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-[24px] bg-white sm:h-20 sm:w-20 ${lg(
           "lg:h-32 lg:w-32 lg:rounded-[32px]"
-        )}`}
+        )} ${overlap ? lg("lg:-mt-16") : ""}`}
         style={{
           border: `1px solid ${theme.primary}1A`,
           boxShadow: `0 0 0 5px ${theme.background}, 0 18px 34px -26px rgba(17,17,17,0.9)`,
@@ -43,7 +44,7 @@ export default function IdentityCard({ business, theme, overlap = true, wide = f
         )}
       </div>
 
-      <div className={`flex min-w-0 flex-col items-center ${lg("lg:flex-1 lg:items-start lg:pb-1")}`}>
+      <div className={`flex min-w-0 flex-col items-center ${lg("lg:flex-1 lg:items-start lg:pt-4")}`}>
       <div className={`mt-3 flex items-center justify-center gap-1.5 px-2 ${lg("lg:mt-0 lg:justify-start lg:px-0")}`}>
         <p
           className={`min-w-0 truncate font-display text-[21px] font-extrabold leading-tight sm:text-[23px] ${lg("lg:text-[34px]")}`}
@@ -77,7 +78,7 @@ export default function IdentityCard({ business, theme, overlap = true, wide = f
       )}
       </div>
 
-      {wide && actions ? <div className="hidden shrink-0 items-center gap-2 pb-1 lg:flex">{actions}</div> : null}
+      {wide && actions ? <div className="hidden shrink-0 items-center gap-2 pt-5 lg:flex">{actions}</div> : null}
     </div>
   );
 }

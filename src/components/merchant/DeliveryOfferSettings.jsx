@@ -26,7 +26,7 @@ function Toggle({ checked, onChange, label, hint }) {
 
 /**
  * Livraison offerte : le commerçant choisit ses conditions (nombre de produits
- * achetés et/ou paiement avant la commande). Affiché aussitôt sur la vitrine,
+ * achetés et/ou paiement immédiat). Affiché aussitôt sur la vitrine,
  * les fiches produit, le panier et dans le message WhatsApp.
  */
 export default function DeliveryOfferSettings({ business, onSaved }) {
@@ -117,8 +117,8 @@ export default function DeliveryOfferSettings({ business, onSaved }) {
           <Toggle
             checked={form.prepaid_enabled}
             onChange={(v) => set({ prepaid_enabled: v })}
-            label="Si le client paie avant la commande"
-            hint="Le client coche « Je paie avant la commande » dans son panier."
+            label="Si le client paie maintenant"
+            hint="Crée l'urgence : le client coche « Je paie maintenant » dans son panier et la livraison devient offerte."
           />
           <div>
             <label className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">

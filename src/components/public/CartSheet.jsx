@@ -227,7 +227,7 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
                     : delivery.offer && deliveryOffer.min_items_enabled
                       ? `Plus que ${delivery.remaining} produit${delivery.remaining > 1 ? "s" : ""} pour la livraison offerte`
                       : delivery.offer
-                        ? "Livraison offerte si vous payez avant la commande"
+                        ? "Payez maintenant : la livraison est offerte ⚡"
                         : `Livraison : ${formatMoney(delivery.fee, business.currency)}`}
                 </p>
                 {delivery.offer && !delivery.free && delivery.fee ? (
@@ -244,14 +244,14 @@ export default function CartSheet({ business, cart, open, onOpenChange }) {
                   </span>
                 ) : null}
                 {delivery.offer && deliveryOffer.prepaid_enabled ? (
-                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-[11.5px] font-semibold text-[#14532D]">
+                  <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-lg border border-[#86EFAC] bg-white px-2.5 py-2 text-[12px] font-bold text-[#14532D]">
                     <input
                       type="checkbox"
                       checked={prepaid}
                       onChange={(e) => setPrepaid(e.target.checked)}
                       className="h-4 w-4 accent-[#16A34A]"
                     />
-                    Je paie avant la commande (livraison offerte)
+                    Je paie maintenant et ma livraison est offerte
                   </label>
                 ) : null}
               </div>

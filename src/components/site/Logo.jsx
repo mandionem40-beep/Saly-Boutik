@@ -39,7 +39,7 @@ export function Wordmark({ className, light = false, markClassName }) {
 }
 
 // Un clic sur le logo ramène à l'accueil ; quatre clics rapprochés ouvrent la connexion.
-export default function Logo({ className, light = false, withSlogan = false, to = "/", secret = false }) {
+export default function Logo({ className, light = false, withSlogan = false, to = "/", secret = false, image = false }) {
   const navigate = useNavigate();
   const clicks = useRef(0);
   const timer = useRef(null);
@@ -61,14 +61,28 @@ export default function Logo({ className, light = false, withSlogan = false, to 
     }, 700);
   };
 
+  // Logo officiel complet (sac + « Saly » + « Boutik ») pour le bandeau du site.
+  const mark = image ? (
+    <img
+      src="/brand/saly-boutik-logo-bandeau.png?v=1"
+      alt={BRAND.name}
+      width={720}
+      height={142}
+      className="h-7 w-auto select-none sm:h-9"
+      draggable={false}
+    />
+  ) : (
+    <Wordmark light={light} />
+  );
+
   const content = (
     <span className={cn("inline-flex flex-col gap-1", className)}>
       {secret ? (
         <button type="button" onClick={handleSecretClick} aria-label={BRAND.name} className="inline-flex text-left">
-          <Wordmark light={light} />
+          {mark}
         </button>
       ) : (
-        <Wordmark light={light} />
+        mark
       )}
       {withSlogan && (
         <span className={cn("text-[11px] font-medium", light ? "text-white/70" : "text-muted-foreground")}>

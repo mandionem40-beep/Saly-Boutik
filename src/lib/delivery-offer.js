@@ -2,7 +2,7 @@
 // fiches produit et le panier, et reprise dans le message WhatsApp.
 // Deux conditions possibles (cumulables) :
 //  - à partir d'un nombre de produits achetés (2 par défaut) ;
-//  - si le client paie avant la commande (paiement à l'avance).
+//  - si le client paie maintenant (paiement immédiat, crée l'urgence).
 // Frais de livraison (facultatif) : montant payé quand l'offre ne s'applique pas.
 
 import { formatMoney } from "@/lib/currencies";
@@ -36,13 +36,13 @@ export function deliveryOfferActive(raw) {
   return normalizeDeliveryOffer(raw).enabled;
 }
 
-/** Conditions lisibles, ex. ["Dès 2 produits achetés", "Si vous payez avant la commande"]. */
+/** Conditions lisibles, ex. ["Dès 2 produits achetés", "Si vous payez maintenant"]. */
 export function deliveryConditions(raw) {
   const offer = normalizeDeliveryOffer(raw);
   if (!offer.enabled) return [];
   const list = [];
   if (offer.min_items_enabled) list.push(`Dès ${offer.min_items} produits achetés`);
-  if (offer.prepaid_enabled) list.push("Si vous payez avant la commande");
+  if (offer.prepaid_enabled) list.push("Si vous payez maintenant");
   return list;
 }
 
@@ -52,7 +52,7 @@ export function deliveryHeadline(raw) {
   if (!offer.enabled) return "";
   const parts = [];
   if (offer.min_items_enabled) parts.push(`dès ${offer.min_items} produits`);
-  if (offer.prepaid_enabled) parts.push("en payant avant la commande");
+  if (offer.prepaid_enabled) parts.push("si vous payez maintenant");
   return `Livraison offerte ${parts.join(" ou ")}`;
 }
 
@@ -80,7 +80,7 @@ export function cartDeliveryStatus(raw, count, prepaid = false) {
     remaining,
     fee: offer.fee,
     cost: free ? 0 : offer.fee,
-    reason: byItems ? `${offer.min_items} produits ou plus` : byPrepaid ? "paiement avant la commande" : "",
+    reason: byItems ? `${offer.min_items} produits ou plus` : byPrepaid ? "paiement immédiat" : "",
   };
 }
 
@@ -89,7 +89,7 @@ export function deliveryMessageLines(raw, count, prepaid = false, { currency, to
   const status = cartDeliveryStatus(raw, count, prepaid);
   if (!status.active) return [];
   const lines = [];
-  if (prepaid && status.offer) lines.push("💳 *Paiement :* je paie avant la commande");
+  if (prepaid && status.offer) lines.push("💳 *Paiement :* je paie maintenant");
   if (status.free) lines.push(`🚚 *Livraison offerte* (${status.reason})`);
   else if (status.fee) {
     lines.push(`🚚 *Livraison :* ${formatMoney(status.fee, currency)}`);

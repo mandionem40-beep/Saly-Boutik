@@ -499,18 +499,29 @@ export default function BusinessPageView({ data, preview = false }) {
       <div className={`mx-auto max-w-3xl px-4 sm:px-6 ${wide ? "lg:max-w-6xl lg:px-8" : ""}`}>
         <IdentityCard business={business} theme={theme} overlap={has("banner")} wide={wide} actions={desktopActions} />
 
-        <DeliveryOfferBanner
-          offer={business.delivery_offer}
-          theme={theme}
-          currency={business.currency}
-          className={`mt-5 ${wide ? "lg:mt-8" : ""}`}
-        />
-        <TrustBadges
-          badges={business.trust_badges}
-          theme={theme}
-          whatsappHref={businessWhatsappHref(business)}
-          className={business.delivery_offer?.enabled ? "mt-3" : `mt-5 ${wide ? "lg:mt-8" : ""}`}
-        />
+        {business.delivery_offer?.enabled || business.trust_badges?.length ? (
+          <div
+            className={`mt-5 grid gap-3 ${wide ? "lg:mt-8" : ""} ${
+              business.delivery_offer?.enabled && business.trust_badges?.length
+                ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch"
+                : ""
+            }`}
+          >
+            <DeliveryOfferBanner
+              offer={business.delivery_offer}
+              theme={theme}
+              currency={business.currency}
+              className="h-full"
+            />
+            <TrustBadges
+              badges={business.trust_badges}
+              theme={theme}
+              variant="grid"
+              whatsappHref={businessWhatsappHref(business)}
+              className={business.delivery_offer?.enabled ? "" : "sm:grid-cols-4"}
+            />
+          </div>
+        ) : null}
 
         <div
           className={`mt-5 flex flex-col gap-6 sm:mt-7 sm:gap-8 ${preview ? "pb-3" : "pb-8"} ${
