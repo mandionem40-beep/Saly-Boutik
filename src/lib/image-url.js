@@ -39,6 +39,21 @@ export function cloudinarySrcSet(url, { eco = false } = {}) {
   return widths.map((w) => `${cloudinaryUrl(url, { width: w, eco })} ${w}w`).join(", ");
 }
 
+/**
+ * Image d'aperçu de lien (WhatsApp, Facebook…) : JPEG classique, taille
+ * raisonnable et adresse directe, pour que l'aperçu s'affiche à coup sûr.
+ */
+export function ogImageUrl(url, { width = 1000 } = {}) {
+  const raw = cloudinaryOriginal(String(url || "").trim());
+  if (!raw) return "";
+  const match = CLOUDINARY.exec(raw);
+  if (!match || /\/video\/upload\//.test(match[1])) return optimizedImage(raw);
+  const [, base, rest] = match;
+  const first = rest.split("/")[0];
+  if (TRANSFORM_SEGMENT.test(first) && !/^v\d+$/.test(first)) return raw;
+  return `${base}f_jpg,q_auto:good,c_limit,w_${Math.round(width)}/${rest}`;
+}
+
 export function optimizedImage(url, { width = 1600 } = {}) {
   const raw = String(url || "").trim();
   if (!raw) return raw;

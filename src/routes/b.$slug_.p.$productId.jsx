@@ -2,6 +2,8 @@ import { shopAppHead } from "@/lib/shop-app";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getPublicProduct } from "@/lib/server-fns";
 import { absoluteUrl, productPhotoUrl } from "@/lib/whatsapp-order";
+import { ogImageUrl } from "@/lib/image-url";
+import { BRAND } from "@/lib/brand";
 import { formatMoney } from "@/lib/currencies";
 import ProductDetailView from "@/components/public/ProductDetailView";
 
@@ -32,7 +34,7 @@ function baseHead({ loaderData }) {
 
   const origin = b.origin || "";
   const url = absoluteUrl(`/b/${b.slug}/p/${p.id}`, origin);
-  const photo = productPhotoUrl(b, p);
+  const photo = absoluteUrl(ogImageUrl(p.image || (Array.isArray(p.images) ? p.images[0] : "")), origin) || productPhotoUrl(b, p) || BRAND.ogImage;
   const title = `${p.name} — ${b.name}`;
   const price = p.on_quote || !Number.isFinite(Number(p.price)) ? "" : formatMoney(p.price, b.currency);
   const stock = p.stock_status === "out_of_stock" ? "Rupture de stock" : "Disponible";
@@ -51,6 +53,7 @@ function baseHead({ loaderData }) {
             { property: "og:image", content: photo },
             { property: "og:image:alt", content: p.name },
             { property: "og:image:secure_url", content: photo },
+            { property: "og:image:type", content: "image/jpeg" },
           ]
         : []),
       {

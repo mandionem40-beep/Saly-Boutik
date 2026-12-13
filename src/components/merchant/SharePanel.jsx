@@ -28,7 +28,7 @@ export default function SharePanel({ business, qr, pageUrl }) {
   const nativeShare = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: business?.name || "Ma boutique", text: message, url: pageUrl });
+        await navigator.share({ title: business?.name || "Ma boutique", text: message });
         return;
       }
       await copy();
@@ -40,7 +40,7 @@ export default function SharePanel({ business, qr, pageUrl }) {
   const shareOrCopy = async (note) => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: business?.name || "Ma boutique", text: message, url: pageUrl });
+        await navigator.share({ title: business?.name || "Ma boutique", text: message });
         return;
       } catch {
         return;

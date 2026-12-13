@@ -3,6 +3,9 @@ const LOGO =
   "https://base44.app/api/apps/6b01b765c3a1aa836ab0f75a/files/mp/public/6b01b765c3a1aa836ab0f75a/d2bd53112cee8ad59af4efd03068e3bf_sally-boutik-logo.png";
 // Icône hébergée sur le site (sac rouge en volume + S blanc épais) : rapide et toujours disponible.
 const ICON = "/icons/mark.png?v=6";
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://salyboutik.vercel.app";
+// Image des aperçus de lien (WhatsApp, Facebook…) : l'icône rouge officielle.
+const OG_IMAGE = `${SITE_URL.replace(/\/$/, "")}/brand/og-saly-boutik.jpg?v=1`;
 
 export const BRAND = {
   name: "Saly Boutik",
@@ -13,7 +16,8 @@ export const BRAND = {
   redDark: "#C81D23",
   black: "#111111",
   white: "#FFFFFF",
-  siteUrl: import.meta.env.VITE_SITE_URL || "https://salyboutik.vercel.app",
+  siteUrl: SITE_URL,
+  ogImage: OG_IMAGE,
   logo: LOGO,
   logoLarge: LOGO,
   cover: LOGO,

@@ -85,7 +85,6 @@ export function productOrderMessage({
   const hasPrice = !product?.on_quote && Number.isFinite(price) && price >= 0;
   const oldPrice = Number(product?.old_price);
   const promo = hasPrice && Number.isFinite(oldPrice) && oldPrice > price;
-  const photo = productPhotoUrl(business, product);
   const link = productUrlOf(business, product);
   const shop = shopUrlOf(business);
 
@@ -127,11 +126,11 @@ export function productOrderMessage({
   const description = shortText(product?.description);
   if (description) rows.push("", `📝 *Description :* ${description}`);
 
-  if (photo) rows.push("", "🖼️ *Photo du produit :*", photo);
-  if (link) rows.push("", "🔗 *Voir le produit :*", link);
   if (business?.name) rows.push("", `🏪 *Boutique :* ${business.name}`);
-  if (shop) rows.push("🔗 *Voir la boutique :*", shop);
   if (String(note || "").trim()) rows.push("", `📝 *Précisions :* ${shortText(note, 300)}`);
+  // Un seul lien dans tout le message : WhatsApp en affiche l'aperçu (photo du produit).
+  const single = link || shop;
+  if (single && !template.includes("{lien}")) rows.push("", `🔗 *${link ? "Voir le produit" : "Voir la boutique"} :*`, single);
 
   return [
     "🛍️ *NOUVELLE DEMANDE DE COMMANDE*",
@@ -167,8 +166,6 @@ export function cartOrderMessage({ business, lines, note = "", total, prepaid = 
       `• Prix unitaire : ${formatMoney(unit, currency)}`,
       `• Sous-total : ${formatMoney(unit * qty, currency)}`
     );
-    if (line.image) rows.push(`• Photo : ${line.image}`);
-    if (line.url) rows.push(`• Fiche produit : ${line.url}`);
     return rows.join("\n");
   });
 
@@ -191,8 +188,12 @@ export function cartOrderMessage({ business, lines, note = "", total, prepaid = 
   if (delivery.length) parts.push(...delivery);
 
   if (business?.name) parts.push("", `🏪 *Boutique :* ${business.name}`);
-  if (shop) parts.push(`🔗 Voir la boutique : ${shop}`);
   if (String(note || "").trim()) parts.push("", `📝 *Précisions :* ${shortText(note, 300)}`);
+  // Un seul lien : la fiche du produit s'il n'y en a qu'un (aperçu avec sa photo),
+  // sinon la boutique. WhatsApp affiche alors l'aperçu avec l'image.
+  const distinct = [...new Set(items.map((line) => line.url).filter(Boolean))];
+  const single = distinct.length === 1 ? distinct[0] : shop;
+  if (single) parts.push("", `🔗 ${distinct.length === 1 ? "Voir le produit" : "Voir la boutique"} : ${single}`);
 
   parts.push("", "Merci de confirmer la disponibilité et les modalités de livraison.");
   return parts.join("\n");
