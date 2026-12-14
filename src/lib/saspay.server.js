@@ -15,6 +15,13 @@ import {
 // auprès de l'API SasPay avant tout effet.
 const PROD_BASE = "https://api.saspay.me/api/v1";
 const TEST_BASE = "https://sandbox-api.saspay.me/api/v1";
+
+// Une clé de test en PRODUCTION (ou l'inverse) est refusée : évite un vrai débit par erreur.
+function keyMatchesEnv(key, env) {
+  const k = String(key || "");
+  if (env === "prod") return !k.startsWith("sk_test_");
+  return !k.startsWith("sk_live_");
+}
 const WEBHOOK_TOLERANCE_S = 300;
 const MIN_AMOUNT = 200;
 
@@ -29,9 +36,10 @@ export async function saspayConfig(base44, settingsArg) {
     apiKey: credentials.apiKey,
     webhookSecret: credentials.webhookSecret,
     env,
-    baseUrl: env === "prod" ? PROD_BASE : TEST_BASE,
+    baseUrl: String(secrets.get(env === "prod" ? "SASPAY_BASE_URL" : "SASPAY_TEST_BASE_URL") || "").trim() || (env === "prod" ? PROD_BASE : TEST_BASE),
+    keyMismatch: !keyMatchesEnv(credentials.apiKey, env),
     enabled: settings?.payments_enabled !== false && !disabled,
-    configured: credentialsComplete("SASPAY", credentials) && !disabled,
+    configured: credentialsComplete("SASPAY", credentials) && !disabled && keyMatchesEnv(credentials.apiKey, env),
     urls: providerUrls(record),
   };
 }
@@ -75,6 +83,14 @@ async function call(config, path, init = {}) {
 const decimal = (value) => Number(value).toFixed(2);
 
 export async function createSaspayCheckout(config, options) {
+  if (config.keyMismatch) {
+    throw Object.assign(
+      new Error(config.env === "prod"
+        ? "Clé de test (sk_test_) utilisée en PRODUCTION : mettez la clé sk_live_."
+        : "Clé live (sk_live_) utilisée en TEST : mettez la clé sk_test_ ou passez en PRODUCTION."),
+      { status: 400 }
+    );
+  }
   if (!config.configured) {
     throw Object.assign(new Error("Le paiement SasPay n'est pas encore configuré."), { status: 503 });
   }
@@ -124,6 +140,19 @@ export async function getSaspaySession(config, sessionId) {
     transactionId: String(data.transaction_id || ""),
     transactionStatus: String(data.transaction_status || "").toUpperCase(),
     reference: String(data.transaction_reference || ""),
+  };
+}
+
+// Vérification d'un paiement (source de vérité) : seul SUCCESS autorise la livraison.
+export async function verifySaspayPayment(config, paymentId) {
+  const data = await call(config, `/payments/${encodeURIComponent(paymentId)}/verify/`);
+  return {
+    id: String(data.id || paymentId),
+    status: String(data.status || "").toUpperCase(),
+    amount: Number(data.amount),
+    netAmount: Number(data.net_amount),
+    charged: Number(data.charged),
+    currency: String(data.currency || "").toUpperCase(),
   };
 }
 

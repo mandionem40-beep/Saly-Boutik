@@ -50,7 +50,7 @@ export const PAYMENT_PROVIDERS = [
     ],
     verification: "Webhook signé HMAC-SHA256 (refusé après 5 min), puis session re-vérifiée auprès de SasPay.",
     setup:
-      "Dans SasPay : créez une clé API avec le droit d'encaisser (PAYIN), puis dans Webhooks ajoutez l'adresse ci-dessous avec l'événement « transaction.success » et copiez le secret affiché (il n'est montré qu'une fois). TEST = sandbox SasPay, PRODUCTION = argent réel.",
+      "Sur app.saspay.me (section Développeur) : créez une clé API (sk_test_ pour TEST, sk_live_ pour PRODUCTION), puis un webhook vers l'adresse ci-dessous avec les événements « transaction.success », « transaction.failed » et « transaction.cancelled ». Copiez le secret de signature tout de suite : il n'est affiché qu'une fois.",
   },
   {
     id: "WAVE",

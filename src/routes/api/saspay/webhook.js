@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getSaspaySession, saspayConfig, verifySaspaySignature } from "@/lib/saspay.server";
+import { getSaspaySession, saspayConfig, verifySaspayPayment, verifySaspaySignature } from "@/lib/saspay.server";
 import { loadPaymentSettings } from "@/lib/paytech.server";
 import { confirmOrderPayment } from "@/lib/payment-confirm.server";
 
@@ -77,20 +77,27 @@ export const Route = createFileRoute("/api/saspay/webhook")({
         if (event === "transaction.success") {
           const sessionId = String(payment?.provider_reference || "").trim();
           if (!sessionId) return new Response("OK", { status: 200 });
+          // 1) Le paiement lui-même doit être SUCCESS chez SasPay.
+          const verified = await verifySaspayPayment(config, transactionId).catch(() => null);
+          if (verified && verified.status !== "SUCCESS") return new Response("OK", { status: 200 });
+          // 2) Et il doit appartenir à la session créée pour cette commande.
           const session = await getSaspaySession(config, sessionId).catch(() => null);
           if (!session) return new Response("Unverifiable", { status: 502 });
           if (session.status !== "PAID" || session.transactionStatus !== "SUCCESS") {
             return new Response("OK", { status: 200 });
           }
+          if (session.transactionId && session.transactionId !== transactionId) {
+            return new Response("OK", { status: 200 });
+          }
 
-          const currency = String(data.currency || "XOF").toUpperCase();
+          const currency = String(verified?.currency || data.currency || "XOF").toUpperCase();
           await confirmOrderPayment(base44, {
             order,
             payment,
             provider: "SASPAY",
             token: sessionId,
             // Autre devise que le FCFA : jamais validé automatiquement.
-            amount: currency !== "XOF" ? -1 : Number(data.amount) || -1,
+            amount: currency !== "XOF" ? -1 : (Number.isFinite(verified?.amount) && verified.amount > 0 ? verified.amount : Number(data.amount)) || -1,
             methodLabel: networkLabel(data.network),
             env: config.env,
             payerPhone: String(data.msisdn || ""),
