@@ -57,6 +57,7 @@ import { Route as ApiMediaTicketRouteImport } from './routes/api/media/ticket'
 import { Route as ApiMerchantSessionRouteImport } from './routes/api/merchant/session'
 import { Route as ApiPaydunyaIpnRouteImport } from './routes/api/paydunya/ipn'
 import { Route as ApiPaytechIpnRouteImport } from './routes/api/paytech/ipn'
+import { Route as ApiSaspayWebhookRouteImport } from './routes/api/saspay/webhook'
 import { Route as BSlugCatalogueRouteImport } from './routes/b.$slug_.catalogue'
 import { Route as BSlugContactRouteImport } from './routes/b.$slug_.contact'
 import { Route as MerchantAccessIndexRouteImport } from './routes/merchant.access.index'
@@ -310,6 +311,11 @@ const ApiPaytechIpnRoute = ApiPaytechIpnRouteImport.update({
   path: '/api/paytech/ipn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSaspayWebhookRoute = ApiSaspayWebhookRouteImport.update({
+  id: '/api/saspay/webhook',
+  path: '/api/saspay/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BSlugCatalogueRoute = BSlugCatalogueRouteImport.update({
   id: '/b/$slug_/catalogue',
   path: '/b/$slug/catalogue',
@@ -408,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/api/merchant/session': typeof ApiMerchantSessionRoute
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
+  '/api/saspay/webhook': typeof ApiSaspayWebhookRoute
   '/b/$slug/catalogue': typeof BSlugCatalogueRoute
   '/b/$slug/contact': typeof BSlugContactRoute
   '/merchant/access/$token': typeof MerchantAccessTokenRoute
@@ -464,6 +471,7 @@ export interface FileRoutesByTo {
   '/api/merchant/session': typeof ApiMerchantSessionRoute
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
+  '/api/saspay/webhook': typeof ApiSaspayWebhookRoute
   '/b/$slug/catalogue': typeof BSlugCatalogueRoute
   '/b/$slug/contact': typeof BSlugContactRoute
   '/merchant/access/$token': typeof MerchantAccessTokenRoute
@@ -525,6 +533,7 @@ export interface FileRoutesById {
   '/api/merchant/session': typeof ApiMerchantSessionRoute
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
+  '/api/saspay/webhook': typeof ApiSaspayWebhookRoute
   '/b/$slug_/catalogue': typeof BSlugCatalogueRoute
   '/b/$slug_/contact': typeof BSlugContactRoute
   '/merchant/access/$token': typeof MerchantAccessTokenRoute
@@ -584,6 +593,7 @@ export interface FileRouteTypes {
     | '/api/merchant/session'
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
+    | '/api/saspay/webhook'
     | '/b/$slug/catalogue'
     | '/b/$slug/contact'
     | '/merchant/access/$token'
@@ -640,6 +650,7 @@ export interface FileRouteTypes {
     | '/api/merchant/session'
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
+    | '/api/saspay/webhook'
     | '/b/$slug/catalogue'
     | '/b/$slug/contact'
     | '/merchant/access/$token'
@@ -700,6 +711,7 @@ export interface FileRouteTypes {
     | '/api/merchant/session'
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
+    | '/api/saspay/webhook'
     | '/b/$slug_/catalogue'
     | '/b/$slug_/contact'
     | '/merchant/access/$token'
@@ -736,6 +748,7 @@ export interface RootRouteChildren {
   ApiMerchantSessionRoute: typeof ApiMerchantSessionRoute
   ApiPaydunyaIpnRoute: typeof ApiPaydunyaIpnRoute
   ApiPaytechIpnRoute: typeof ApiPaytechIpnRoute
+  ApiSaspayWebhookRoute: typeof ApiSaspayWebhookRoute
   BSlugCatalogueRoute: typeof BSlugCatalogueRoute
   BSlugContactRoute: typeof BSlugContactRoute
   MerchantAccessTokenRoute: typeof MerchantAccessTokenRoute
@@ -1083,6 +1096,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPaytechIpnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/saspay/webhook': {
+      id: '/api/saspay/webhook'
+      path: '/api/saspay/webhook'
+      fullPath: '/api/saspay/webhook'
+      preLoaderRoute: typeof ApiSaspayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/b/$slug_/catalogue': {
       id: '/b/$slug_/catalogue'
       path: '/b/$slug/catalogue'
@@ -1277,6 +1297,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMerchantSessionRoute: ApiMerchantSessionRoute,
   ApiPaydunyaIpnRoute: ApiPaydunyaIpnRoute,
   ApiPaytechIpnRoute: ApiPaytechIpnRoute,
+  ApiSaspayWebhookRoute: ApiSaspayWebhookRoute,
   BSlugCatalogueRoute: BSlugCatalogueRoute,
   BSlugContactRoute: BSlugContactRoute,
   MerchantAccessTokenRoute: MerchantAccessTokenRoute,

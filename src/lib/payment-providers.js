@@ -40,6 +40,19 @@ export const PAYMENT_PROVIDERS = [
       "Dans Chariow : créez une clé API (droits checkout et lecture des ventes), un produit par forfait au même prix (à relier dans Offres), puis un Pulse « Vente réussie » vers l'adresse de notification ci-dessous.",
   },
   {
+    id: "SASPAY",
+    label: "SasPay",
+    available: true,
+    currency: "XOF",
+    fields: [
+      { key: "apiKey", label: "CLÉ API (sk_live_… ou sk_test_…)" },
+      { key: "webhookSecret", label: "SECRET DU WEBHOOK" },
+    ],
+    verification: "Webhook signé HMAC-SHA256 (refusé après 5 min), puis session re-vérifiée auprès de SasPay.",
+    setup:
+      "Dans SasPay : créez une clé API avec le droit d'encaisser (PAYIN), puis dans Webhooks ajoutez l'adresse ci-dessous avec l'événement « transaction.success » et copiez le secret affiché (il n'est montré qu'une fois). TEST = sandbox SasPay, PRODUCTION = argent réel.",
+  },
+  {
     id: "WAVE",
     label: "Wave",
     available: false,

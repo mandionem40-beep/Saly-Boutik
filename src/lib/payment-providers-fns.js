@@ -14,6 +14,7 @@ import { encryptCredentials } from "@/lib/payment-vault.server";
 import { createPaydunyaCheckout, paydunyaConfig } from "@/lib/paydunya.server";
 import { createPaytechCheckout, loadPaymentSettings, paytechConfig } from "@/lib/paytech.server";
 import { chariowConfig, checkChariowStore } from "@/lib/chariow.server";
+import { checkSaspayKeys, saspayConfig } from "@/lib/saspay.server";
 import { envSettingKey, ipnUrlFor, normalizeProvider } from "@/lib/payments.server";
 
 const envPatch = (provider, env) => {
@@ -201,6 +202,10 @@ export const testPaymentProvider = createServerFn({ method: "POST" })
           cancel_url: `${origin}/admin/parametres`,
           custom_field: Buffer.from(JSON.stringify({ test: true })).toString("base64"),
         });
+      } else if (data.provider === "SASPAY") {
+        const config = await saspayConfig(base44, settings);
+        if (!config.configured) throw new Error("Clé API ou secret du webhook SasPay manquant.");
+        await checkSaspayKeys(config, origin);
       } else if (data.provider === "CHARIOW") {
         const config = await chariowConfig(base44, settings);
         if (!config.configured) throw new Error("Clé API ou secret Pulse Chariow manquant.");

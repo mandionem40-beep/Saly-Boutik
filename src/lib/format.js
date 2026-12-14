@@ -48,6 +48,8 @@ export const PAYMENT_PROVIDERS = [
   { value: "PAYTECH", label: "PayTech" },
   { value: "MANUAL", label: "Manuel" },
   { value: "PAYDUNYA", label: "PayDunya" },
+  { value: "CHARIOW", label: "Chariow" },
+  { value: "SASPAY", label: "SasPay" },
 ];
 
 export function paymentProviderLabel(value) {

@@ -139,7 +139,7 @@ export default function PaymentProviderCard({ provider, onChanged }) {
         </div>
 
         <div>
-          <label className={labelClass}>{provider.id === "CHARIOW" ? "URL du Pulse (à coller dans Chariow)" : "URL de notification IPN"}</label>
+          <label className={labelClass}>{provider.id === "CHARIOW" ? "URL du Pulse (à coller dans Chariow)" : provider.id === "SASPAY" ? "URL du webhook (à coller dans SasPay)" : "URL de notification IPN"}</label>
           <div className="mt-1 flex items-center gap-2">
             <input value={ipnUrl} onChange={(e) => setIpnUrl(e.target.value)} placeholder={provider.autoIpnUrl} className={`${urlInput} min-w-0 flex-1`} />
             <button

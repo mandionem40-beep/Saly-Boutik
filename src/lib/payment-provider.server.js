@@ -39,6 +39,12 @@ function envCredentials(providerId) {
       pulseSecret: String(secrets.get("CHARIOW_PULSE_SECRET") || "").trim(),
     };
   }
+  if (providerId === "SASPAY") {
+    return {
+      apiKey: String(secrets.get("SASPAY_API_KEY") || "").trim(),
+      webhookSecret: String(secrets.get("SASPAY_WEBHOOK_SECRET") || "").trim(),
+    };
+  }
   return {};
 }
 

@@ -4,6 +4,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { requireUser } from "@/lib/auth-middleware";
 import { loadPaymentSettings } from "@/lib/paytech.server";
 import { checkChariowStore } from "@/lib/chariow.server";
+import { checkSaspayKeys } from "@/lib/saspay.server";
 import {
   createPaymentCheckout,
   envSettingKey,
@@ -280,6 +281,13 @@ export const getPaytechStatus = createServerFn({ method: "GET" })
         hasPulseSecret: Boolean(config.chariow.pulseSecret),
         ipnUrl: ipnUrlFor("CHARIOW", origin),
       },
+      saspay: {
+        configured: config.saspay.configured,
+        env: config.saspay.env,
+        hasApiKey: Boolean(config.saspay.apiKey),
+        hasWebhookSecret: Boolean(config.saspay.webhookSecret),
+        ipnUrl: ipnUrlFor("SASPAY", origin),
+      },
     };
   });
 
@@ -289,7 +297,7 @@ export const savePaytechSettings = createServerFn({ method: "POST" })
     z.object({
       enabled: z.boolean(),
       env: z.enum(["test", "prod"]),
-      provider: z.enum(["PAYTECH", "PAYDUNYA", "CHARIOW"]).optional(),
+      provider: z.enum(["PAYTECH", "PAYDUNYA", "CHARIOW", "SASPAY"]).optional(),
     })
   )
   .handler(async ({ data, context }) => {
@@ -327,12 +335,18 @@ export const testPaytechConnection = createServerFn({ method: "POST" })
         new Error(
           config.provider === "PAYDUNYA"
             ? "Clés PayDunya manquantes : ajoutez PAYDUNYA_MASTER_KEY, PAYDUNYA_PRIVATE_KEY et PAYDUNYA_TOKEN dans les variables d'environnement."
+            : config.provider === "SASPAY"
+            ? "Clés SasPay manquantes : renseignez la clé API et le secret du webhook dans Paramètres."
             : config.provider === "CHARIOW"
             ? "Clés Chariow manquantes : renseignez la clé API et le secret Pulse dans Paramètres."
             : "Clés PayTech manquantes : ajoutez PAYTECH_API_KEY et PAYTECH_API_SECRET dans les variables d'environnement."
         ),
         { status: 400 }
       );
+    }
+    if (config.provider === "SASPAY") {
+      const session = await checkSaspayKeys(config.saspay, requestOrigin());
+      return { ok: true, provider: config.provider, env: config.env, token: session.token };
     }
     if (config.provider === "CHARIOW") {
       const store = await checkChariowStore(config.chariow);

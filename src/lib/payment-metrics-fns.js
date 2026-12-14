@@ -20,7 +20,7 @@ function methodLabel(payment) {
   const fromProvider = String(payment.provider_method || "").trim();
   if (fromProvider) return fromProvider;
   const code = String(payment.method || "").toUpperCase();
-  if (!code || code === "PAYTECH" || code === "PAYDUNYA") return "";
+  if (!code || ["PAYTECH", "PAYDUNYA", "CHARIOW", "SASPAY"].includes(code)) return "";
   return METHOD_LABELS[code] || code;
 }
 
