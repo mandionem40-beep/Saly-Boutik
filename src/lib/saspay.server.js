@@ -82,6 +82,20 @@ async function call(config, path, init = {}) {
 
 const decimal = (value) => Number(value).toFixed(2);
 
+// Message précis quand SasPay n'est pas prêt (sans jamais afficher une clé).
+export function saspayProblem(config) {
+  const key = String(config.apiKey || "");
+  if (!key) return "Clé API SasPay manquante : collez la clé sk_test_ (TEST) ou sk_live_ (PRODUCTION).";
+  if (!String(config.webhookSecret || "")) return "Secret du webhook SasPay manquant : créez le webhook dans SasPay et collez son secret de signature.";
+  if (!/^sk_(test|live)_/.test(key)) return "La clé API SasPay doit commencer par sk_test_ ou sk_live_. Vérifiez que vous avez collé la clé secrète (et non la clé publique).";
+  if (config.keyMismatch) {
+    return config.env === "prod"
+      ? "Clé de test (sk_test_) en PRODUCTION : collez la clé sk_live_ ou repassez en TEST."
+      : "Clé live (sk_live_) en TEST : passez l'environnement en PRODUCTION ou collez la clé sk_test_.";
+  }
+  return "";
+}
+
 export async function createSaspayCheckout(config, options) {
   if (config.keyMismatch) {
     throw Object.assign(

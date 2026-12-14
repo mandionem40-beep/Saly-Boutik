@@ -14,7 +14,7 @@ import { encryptCredentials } from "@/lib/payment-vault.server";
 import { createPaydunyaCheckout, paydunyaConfig } from "@/lib/paydunya.server";
 import { createPaytechCheckout, loadPaymentSettings, paytechConfig } from "@/lib/paytech.server";
 import { chariowConfig, checkChariowStore } from "@/lib/chariow.server";
-import { checkSaspayKeys, saspayConfig } from "@/lib/saspay.server";
+import { checkSaspayKeys, saspayConfig, saspayProblem } from "@/lib/saspay.server";
 import { envSettingKey, ipnUrlFor, normalizeProvider } from "@/lib/payments.server";
 
 const envPatch = (provider, env) => {
@@ -204,7 +204,9 @@ export const testPaymentProvider = createServerFn({ method: "POST" })
         });
       } else if (data.provider === "SASPAY") {
         const config = await saspayConfig(base44, settings);
-        if (!config.configured) throw new Error("Clé API ou secret du webhook SasPay manquant.");
+        const problem = saspayProblem(config);
+        if (problem) throw new Error(problem);
+        if (!config.configured) throw new Error("SasPay est désactivé : réactivez-le avant de tester.");
         await checkSaspayKeys(config, origin);
       } else if (data.provider === "CHARIOW") {
         const config = await chariowConfig(base44, settings);
