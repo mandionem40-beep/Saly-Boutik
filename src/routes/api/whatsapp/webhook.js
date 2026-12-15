@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { agentConfig } from "@/lib/wa-agent/config.server";
 import { handleEvent } from "@/lib/wa-agent/agent.server";
-import { parseWebhook, verifyMetaSignature } from "@/lib/wa-agent/whatsapp.server";
+import { parseEvolutionWebhook, parseWebhook, verifyMetaSignature } from "@/lib/wa-agent/whatsapp.server";
 
 // Webhook WhatsApp de l'agent commercial (Bio Nora).
 // GET  : vérification par Meta (hub.challenge).
@@ -55,7 +55,8 @@ export const Route = createFileRoute("/api/whatsapp/webhook")({
           return new Response("Bad request", { status: 400 });
         }
 
-        const events = parseWebhook(payload);
+        // Evolution API (direct ou relayé par n8n) ou format Meta/360dialog.
+        const events = payload?.event && payload?.instance !== undefined ? parseEvolutionWebhook(payload) : parseWebhook(payload);
         if (!events.length) return new Response("OK", { status: 200 });
 
         const base44 = context?.getBase44 ? context.getBase44() : null;

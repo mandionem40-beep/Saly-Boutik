@@ -59,7 +59,7 @@ async function handleInbound(config, event, base44) {
     return;
   }
 
-  await wa.markReadTyping(config, event.messageId);
+  await wa.markReadTyping(config, event.messageId, event.waId);
 
   // Vocal : transcription tout de suite (le texte sert à l'IA).
   let isVoice = false;

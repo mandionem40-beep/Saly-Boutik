@@ -52,6 +52,24 @@ export async function subscribeApp(config) {
   return data;
 }
 
+// ---------- Evolution API (QR code, sans Meta) ----------
+const isEvo = (config) => config.provider === "evolution";
+const evoMedia = new Map(); // id local → { base64, mime } (médias à envoyer)
+
+async function evo(config, path, body) {
+  const response = await fetch(`${config.apiBase}${path}/${encodeURIComponent(config.evoInstance)}`, {
+    method: "POST",
+    headers: { apikey: config.token, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const msg = data?.response?.message || data?.message || data?.error || `Evolution ${response.status}`;
+    throw new WhatsAppError(String(Array.isArray(msg) ? msg.join(" ") : msg).slice(0, 300), 0, response.status);
+  }
+  return data?.key?.id || data?.id || null;
+}
+
 async function post(config, path, body) {
   await ensurePhoneId(config);
   const response = await fetch(endpoint(config, path), {
@@ -72,24 +90,37 @@ const outId = (data) => data?.messages?.[0]?.id || null;
 export async function sendText(config, to, text) {
   const body = String(text || "").slice(0, 4000);
   if (!body.trim()) return null;
+  if (isEvo(config)) return evo(config, "/message/sendText", { number: to, text: body });
   return outId(await post(config, "/messages", { recipient_type: "individual", to, type: "text", text: { body, preview_url: true } }));
 }
 
 export async function sendImage(config, to, link, caption) {
+  if (isEvo(config)) return evo(config, "/message/sendMedia", { number: to, mediatype: "image", media: link, caption: String(caption || "").slice(0, 1000) });
   return outId(await post(config, "/messages", { to, type: "image", image: { link, caption: String(caption || "").slice(0, 1000) } }));
 }
 
 export async function sendImageById(config, to, mediaId, caption) {
+  if (isEvo(config)) {
+    const m = evoMedia.get(mediaId);
+    if (!m) throw new WhatsAppError("Média introuvable", 0, 404);
+    return evo(config, "/message/sendMedia", { number: to, mediatype: "image", mimetype: m.mime, media: m.base64, caption: String(caption || "").slice(0, 1000) });
+  }
   return outId(await post(config, "/messages", { to, type: "image", image: { id: mediaId, caption: String(caption || "").slice(0, 1000) } }));
 }
 
 export async function sendAudio(config, to, mediaId, voice = true) {
+  if (isEvo(config)) {
+    const m = evoMedia.get(mediaId);
+    if (!m) throw new WhatsAppError("Média introuvable", 0, 404);
+    return evo(config, "/message/sendWhatsAppAudio", { number: to, audio: m.base64 });
+  }
   // voice: true → affiché comme une note vocale (fichier OGG/Opus).
   const audio = voice ? { id: mediaId, voice: true } : { id: mediaId };
   return outId(await post(config, "/messages", { to, type: "audio", audio }));
 }
 
 export async function sendTemplate(config, to, name, params = []) {
+  if (isEvo(config)) return sendText(config, to, params.join("\n"));
   return outId(
     await post(config, "/messages", {
       to,
@@ -106,8 +137,12 @@ export async function sendTemplate(config, to, name, params = []) {
 }
 
 // Accusé de lecture + « en train d'écrire… » pendant que l'agent prépare la réponse.
-export async function markReadTyping(config, messageId) {
+export async function markReadTyping(config, messageId, to) {
   if (!messageId) return;
+  if (isEvo(config)) {
+    if (to) await evo(config, "/chat/sendPresence", { number: to, presence: "composing", delay: 3000 }).catch(() => null);
+    return;
+  }
   const body = { status: "read", message_id: messageId };
   if (config.provider === "meta") body.typing_indicator = { type: "text" };
   await post(config, "/messages", body).catch(() => null);
@@ -115,6 +150,12 @@ export async function markReadTyping(config, messageId) {
 
 // Téléchargement d'un média reçu (note vocale, image).
 export async function downloadMedia(config, mediaId) {
+  // Evolution : le média arrive déjà dans le webhook (base64), rangé sous un id local.
+  if (isEvo(config)) {
+    const m = evoMedia.get(mediaId);
+    if (!m) throw new WhatsAppError("Média non reçu dans le webhook (activer base64)", 0, 404);
+    return { buffer: Buffer.from(m.base64, "base64"), mime: m.mime };
+  }
   const metaUrl = config.provider === "360dialog" ? `${config.apiBase}/${mediaId}` : `${config.apiBase}/${mediaId}`;
   const info = await fetch(metaUrl, { headers: authHeaders(config) }).then((r) => r.json());
   let url = String(info?.url || "");
@@ -126,6 +167,11 @@ export async function downloadMedia(config, mediaId) {
 }
 
 export async function uploadMedia(config, buffer, mime, filename) {
+  if (isEvo(config)) {
+    const id = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    evoMedia.set(id, { base64: Buffer.from(buffer).toString("base64"), mime });
+    return id;
+  }
   await ensurePhoneId(config);
   const form = new FormData();
   form.append("messaging_product", "whatsapp");
@@ -150,6 +196,52 @@ export function verifyMetaSignature(rawBody, header, appSecret) {
 
 // Hors de la fenêtre de 24 h, WhatsApp refuse un message libre (code 131047).
 export const isOutsideWindow = (error) => error instanceof WhatsAppError && [131047, 131026].includes(error.code);
+
+// Webhook Evolution API (événement messages.upsert, médias en base64).
+const jidNumber = (jid) => String(jid || "").split("@")[0].split(":")[0];
+
+export function parseEvolutionWebhook(payload) {
+  const event = String(payload?.event || "").toLowerCase().replace(/_/g, ".");
+  if (event !== "messages.upsert") return [];
+  const items = Array.isArray(payload?.data) ? payload.data : [payload?.data].filter(Boolean);
+  const events = [];
+  for (const d of items) {
+    const key = d?.key || {};
+    const jid = key.remoteJid?.includes("@lid") && key.remoteJidAlt ? key.remoteJidAlt : key.remoteJid;
+    if (!jid || jid.endsWith("@g.us") || jid.includes("status@broadcast") || jid.endsWith("@newsletter")) continue;
+    const waId = jidNumber(jid);
+    const m = d.message || {};
+    const type = d.messageType || Object.keys(m).find((k) => k.endsWith("Message") || k === "conversation") || "";
+    const kind = /audio/i.test(type) ? "audio" : /image/i.test(type) ? "image" : /video/i.test(type) ? "video" : /document/i.test(type) ? "document" : "text";
+    const text = m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || m.videoMessage?.caption || m.buttonsResponseMessage?.selectedDisplayText || m.listResponseMessage?.title || "";
+    let mediaId = "";
+    if (m.base64 && kind !== "text") {
+      mediaId = `in-${key.id}`;
+      const mime = String(m.audioMessage?.mimetype || m.imageMessage?.mimetype || m.videoMessage?.mimetype || m.documentMessage?.mimetype || "").split(";")[0];
+      evoMedia.set(mediaId, { base64: m.base64, mime: mime || (kind === "audio" ? "audio/ogg" : "image/jpeg") });
+    }
+    if (key.fromMe) {
+      // Message envoyé depuis le téléphone (pas par l'agent) → Mandione reprend la main.
+      if (["android", "ios", "desktop"].includes(String(d.source || ""))) {
+        events.push({ type: "echo", waId, messageId: String(key.id || ""), kind, text });
+      }
+      continue;
+    }
+    const ref = m.extendedTextMessage?.contextInfo?.externalAdReply || d.contextInfo?.externalAdReply || null;
+    events.push({
+      type: "inbound",
+      waId,
+      name: d.pushName || "",
+      messageId: String(key.id || ""),
+      timestamp: Number(d.messageTimestamp) || 0,
+      kind,
+      text,
+      mediaId,
+      referral: ref ? { headline: ref.title || "", body: ref.body || "", sourceUrl: ref.sourceUrl || "" } : null,
+    });
+  }
+  return events;
+}
 
 // Webhook → liste simple d'événements.
 export function parseWebhook(payload) {

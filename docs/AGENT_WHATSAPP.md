@@ -44,6 +44,15 @@ Optionnel : `WA_AGENT_ENABLED=false` (coupe l'agent), `WA_HUMAN_PAUSE_HOURS` (8 
 
 Après avoir ajouté les variables : **Redeploy** dans Vercel.
 
+## Option sans Meta : Evolution API + n8n (WA_PROVIDER=evolution)
+
+Serveur gratuit (Oracle Cloud Always Free) installé automatiquement par un script cloud-init :
+Evolution API (WhatsApp relié par QR code), n8n (flux « Bio Nora — WhatsApp vers agent IA ») et HTTPS (Caddy + sslip.io).
+Evolution → n8n → `https://salyboutik.vercel.app/api/whatsapp/webhook?token=<WA_VERIFY_TOKEN>` → l'agent répond via Evolution.
+
+Variables Vercel : `WA_PROVIDER=evolution`, `WA_EVO_URL=https://evo.<IP>.sslip.io`, `WA_TOKEN=<clé Evolution>`,
+`WA_EVO_INSTANCE=bionora` (par défaut). Attention : connexion non officielle (risque de blocage du numéro par WhatsApp).
+
 ## Option gratuite : API Meta directe (WA_PROVIDER=meta)
 
 Le numéro Bio Nora (+221 75 576 70 63) est en coexistence dans le compte WhatsApp Business « Bio Nora »

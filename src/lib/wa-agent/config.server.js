@@ -12,7 +12,8 @@ const env = (name, fallback = "") => {
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
 export function agentConfig() {
-  const provider = env("WA_PROVIDER", "meta").toLowerCase() === "360dialog" ? "360dialog" : "meta";
+  const raw = env("WA_PROVIDER", "meta").toLowerCase();
+  const provider = ["360dialog", "evolution"].includes(raw) ? raw : "meta";
   const graphVersion = env("WA_GRAPH_VERSION", "v23.0");
   return {
     enabled: env("WA_AGENT_ENABLED", "true") !== "false",
@@ -28,7 +29,14 @@ export function agentConfig() {
     displayPhone: digits(env("WA_DISPLAY_PHONE", "221755767063")),
     verifyToken: env("WA_VERIFY_TOKEN"),
     appSecret: env("WA_APP_SECRET"), // Meta uniquement : vérifie la signature des webhooks.
-    apiBase: provider === "360dialog" ? env("WA_360_BASE", "https://waba-v2.360dialog.io") : `https://graph.facebook.com/${graphVersion}`,
+    apiBase:
+      provider === "360dialog"
+        ? env("WA_360_BASE", "https://waba-v2.360dialog.io")
+        : provider === "evolution"
+          ? env("WA_EVO_URL").replace(/\/+$/, "")
+          : `https://graph.facebook.com/${graphVersion}`,
+    // Evolution API (passerelle WhatsApp par QR code, hébergée sur ton serveur, reliée via n8n ou en direct)
+    evoInstance: env("WA_EVO_INSTANCE", "bionora"),
     teamTemplate: env("WA_TEAM_TEMPLATE", "nouvelle_commande"),
     templateLang: env("WA_TEMPLATE_LANG", "fr"),
     // Équipe et propriétaire
@@ -55,6 +63,7 @@ export function agentConfig() {
 export function missingConfig(config = agentConfig()) {
   const missing = [];
   if (!config.token) missing.push("WA_TOKEN");
+  if (config.provider === "evolution" && !config.apiBase) missing.push("WA_EVO_URL");
   if (config.provider === "meta" && !config.phoneNumberId && !config.wabaId) missing.push("WA_PHONE_NUMBER_ID");
   if (!config.verifyToken) missing.push("WA_VERIFY_TOKEN");
   if (!config.anthropicKey) missing.push("ANTHROPIC_API_KEY");
