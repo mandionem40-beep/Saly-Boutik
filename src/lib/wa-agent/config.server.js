@@ -22,6 +22,10 @@ export function agentConfig() {
     // WhatsApp
     token: env("WA_TOKEN"), // Meta : jeton d'utilisateur système. 360dialog : clé D360-API-KEY.
     phoneNumberId: env("WA_PHONE_NUMBER_ID"),
+    // Compte WhatsApp Business « Bio Nora » (portefeuille bionora_officiel) et numéro affiché :
+    // sert à retrouver tout seul l'identifiant du numéro (API Meta directe).
+    wabaId: env("WA_WABA_ID", "1089732683835826"),
+    displayPhone: digits(env("WA_DISPLAY_PHONE", "221755767063")),
     verifyToken: env("WA_VERIFY_TOKEN"),
     appSecret: env("WA_APP_SECRET"), // Meta uniquement : vérifie la signature des webhooks.
     apiBase: provider === "360dialog" ? env("WA_360_BASE", "https://waba-v2.360dialog.io") : `https://graph.facebook.com/${graphVersion}`,
@@ -48,7 +52,7 @@ export function agentConfig() {
 export function missingConfig(config = agentConfig()) {
   const missing = [];
   if (!config.token) missing.push("WA_TOKEN");
-  if (config.provider === "meta" && !config.phoneNumberId) missing.push("WA_PHONE_NUMBER_ID");
+  if (config.provider === "meta" && !config.phoneNumberId && !config.wabaId) missing.push("WA_PHONE_NUMBER_ID");
   if (!config.verifyToken) missing.push("WA_VERIFY_TOKEN");
   if (!config.anthropicKey) missing.push("ANTHROPIC_API_KEY");
   if (!config.teamNumbers.length) missing.push("BIONORA_TEAM_WHATSAPP");

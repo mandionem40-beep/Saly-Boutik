@@ -284,7 +284,7 @@ async function confirmOrder(ctx, { order_id }) {
       const checkout = await createSaspayCheckout(sas, {
         amount: Number(order.total),
         description: `Commande ${config.brandName} ${order.order_number}`,
-        successUrl: `${config.publicUrl}/merci`,
+        successUrl: `${config.publicUrl}/paiement/merci`,
         customData: { kind: "wa_order", wa_order_id: order.id, order_number: order.order_number },
         customer: { email: config.paymentEmail || business.email || "", name: order.customer_name || "Client", countryCode: "SN" },
       });

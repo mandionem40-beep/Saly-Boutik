@@ -21,7 +21,39 @@ export class WhatsAppError extends Error {
   }
 }
 
+// API Meta directe : l'identifiant du numéro est retrouvé depuis le compte WhatsApp
+// Business (une fois par instance) quand WA_PHONE_NUMBER_ID n'est pas renseigné.
+let cachedPhoneId = "";
+export async function listPhoneNumbers(config) {
+  const url = `${config.apiBase}/${config.wabaId}/phone_numbers?fields=id,display_phone_number,verified_name,status,platform_type,code_verification_status`;
+  const response = await fetch(url, { headers: authHeaders(config) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new WhatsAppError(String(data?.error?.message || `Meta ${response.status}`).slice(0, 300), Number(data?.error?.code) || 0, response.status);
+  return data?.data || [];
+}
+
+export async function ensurePhoneId(config) {
+  if (config.provider !== "meta" || config.phoneNumberId) return;
+  if (!cachedPhoneId) {
+    const numbers = await listPhoneNumbers(config);
+    const digitsOf = (v) => String(v || "").replace(/\D/g, "");
+    const match = numbers.find((n) => digitsOf(n.display_phone_number) === config.displayPhone) || numbers[0];
+    if (!match) throw new WhatsAppError("Aucun numéro trouvé dans le compte WhatsApp Business.", 0, 404);
+    cachedPhoneId = String(match.id);
+  }
+  config.phoneNumberId = cachedPhoneId;
+}
+
+// Abonne l'app Meta au compte WhatsApp Business : sans ça, aucun message n'arrive.
+export async function subscribeApp(config) {
+  const response = await fetch(`${config.apiBase}/${config.wabaId}/subscribed_apps`, { method: "POST", headers: authHeaders(config) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new WhatsAppError(String(data?.error?.message || `Meta ${response.status}`).slice(0, 300), Number(data?.error?.code) || 0, response.status);
+  return data;
+}
+
 async function post(config, path, body) {
+  await ensurePhoneId(config);
   const response = await fetch(endpoint(config, path), {
     method: "POST",
     headers: { ...authHeaders(config), "Content-Type": "application/json" },
@@ -90,6 +122,7 @@ export async function downloadMedia(config, mediaId) {
 }
 
 export async function uploadMedia(config, buffer, mime, filename) {
+  await ensurePhoneId(config);
   const form = new FormData();
   form.append("messaging_product", "whatsapp");
   form.append("type", mime);

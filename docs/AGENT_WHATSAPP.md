@@ -41,6 +41,21 @@ Optionnel : `WA_AGENT_ENABLED=false` (coupe l'agent), `WA_HUMAN_PAUSE_HOURS` (8 
 
 Après avoir ajouté les variables : **Redeploy** dans Vercel.
 
+## Option gratuite : API Meta directe (WA_PROVIDER=meta)
+
+Le numéro Bio Nora (+221 75 576 70 63) est en coexistence dans le compte WhatsApp Business « Bio Nora »
+(ID 1089732683835826, portefeuille bionora_officiel). L'agent retrouve seul l'identifiant du numéro.
+
+1. developers.facebook.com/apps → Créer une app (cas d'usage WhatsApp), portefeuille bionora_officiel.
+2. business.facebook.com → Paramètres → Utilisateurs système → ajouter un admin, lui attribuer l'app et le
+   compte WhatsApp « Bio Nora » (contrôle total), générer un jeton sans expiration avec
+   whatsapp_business_messaging + whatsapp_business_management → Vercel `WA_TOKEN`.
+3. App → Paramètres → Général → Clé secrète → Vercel `WA_APP_SECRET`.
+4. App → WhatsApp → Configuration → Webhook : URL ci-dessous + `WA_VERIFY_TOKEN`, cocher `messages`
+   et `smb_message_echoes`. Passer l'app en mode « Live » (politique : https://salyboutik.vercel.app/confidentialite).
+5. Ouvrir `https://salyboutik.vercel.app/api/whatsapp/setup?token=<WA_VERIFY_TOKEN>` : abonne l'app au compte
+   et affiche ce qui manque.
+
 ## Adresse du webhook
 
 - 360dialog : `https://salyboutik.vercel.app/api/whatsapp/webhook?token=<WA_VERIFY_TOKEN>`
