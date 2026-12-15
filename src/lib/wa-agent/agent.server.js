@@ -156,7 +156,7 @@ async function respond(config, contact, { isVoice, image, referral, base44 }) {
 
   const openOrders = await store.openOrders(contact.wa_id);
   const system = systemPrompt({ brand: config.brandName, business, products, contact, referral, openOrders });
-  const ctx = { config, contact, business, products, base44, sentPhotos: false, handedOff: false };
+  const ctx = { config, contact, business, products, base44, image, sentPhotos: false, handedOff: false };
 
   let finalText = "";
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
@@ -225,6 +225,8 @@ async function runTool(ctx, name, input) {
       return cancelOrder(ctx, input);
     case "handoff_to_human":
       return handoff(ctx, input);
+    case "forward_payment_proof":
+      return forwardPaymentProof(ctx, input);
     default:
       return { error: `Outil inconnu : ${name}` };
   }
@@ -290,11 +292,20 @@ async function confirmOrder(ctx, { order_id }) {
         saspay_session_id: link.provider === "saspay" ? link.id : null,
         payment_url: link.url,
       });
-      const label = link.provider === "wave" ? "Wave" : "Wave / Orange Money";
-      const expiry = link.provider === "wave" ? "\n(lien valable 30 minutes)" : "";
-      const linkText = `💳 Lien de paiement ${label} — ${fcfa(updated.total)} :\n${link.url}${expiry}`;
+      let linkText;
+      if (link.provider === "wave_manual") {
+        linkText = `💳 Paiement Wave — montant à payer : ${fcfa(updated.total)}\n${link.url}\nAprès le paiement, envoyez-nous la capture d'écran ici 🙏 (commande ${updated.order_number})`;
+      } else {
+        const label = link.provider === "wave" ? "Wave" : "Wave / Orange Money";
+        const expiry = link.provider === "wave" ? "\n(lien valable 30 minutes)" : "";
+        linkText = `💳 Lien de paiement ${label} — ${fcfa(updated.total)} :\n${link.url}${expiry}`;
+      }
       const id = await wa.sendText(config, contact.wa_id, linkText);
       await store.saveMessage({ wa_id: contact.wa_id, direction: "out", kind: "text", body: linkText, wa_message_id: id, processed: true });
+      if (link.provider === "wave_manual") {
+        await sendToTeam(config, updated);
+        return { ok: true, payment_link_sent: true, provider: link.provider, consigne: "Dis au client que le lien Wave est envoyé, qu'il paie le montant exact puis envoie la capture d'écran ici. La commande est déjà transmise à l'équipe." };
+      }
       return { ok: true, payment_link_sent: true, provider: link.provider, consigne: "Dis au client que le lien vient d'être envoyé et que l'équipe livre dès réception du paiement. S'il le lien expire, propose d'en renvoyer un ou le paiement à la livraison." };
     } catch (error) {
       log("lien de paiement :", error.message);
@@ -305,6 +316,21 @@ async function confirmOrder(ctx, { order_id }) {
   const confirmed = await store.updateOrder(order.id, { status: "confirmed" });
   await sendToTeam(config, confirmed);
   return { ok: true, sent_to_team: true, consigne: "Remercie le client : l'équipe va l'appeler pour organiser la livraison." };
+}
+
+// Capture de paiement Wave envoyée par le client → transmise à l'équipe et au propriétaire.
+async function forwardPaymentProof({ config, contact, image }, { order_id }) {
+  const order = await store.getOrder(order_id);
+  if (!order || order.wa_id !== contact.wa_id) return { error: "Commande introuvable pour ce client." };
+  if (!image?.buffer) return { error: "Aucune capture reçue dans le dernier message." };
+  const mediaId = await wa.uploadMedia(config, image.buffer, image.mime?.startsWith("image/") ? image.mime : "image/jpeg", "capture.jpg");
+  const caption = `🧾 Capture de paiement Wave — commande ${order.order_number}\n👤 ${order.customer_name || ""} — ${fcfa(order.total)}\nÀ vérifier sur le compte Wave marchand.`;
+  const targets = [...new Set([...config.teamNumbers, config.ownerNumber].filter(Boolean))];
+  for (const number of targets) {
+    await wa.sendImageById(config, number, mediaId, caption).catch((error) => log("capture :", error.message));
+  }
+  await store.updateOrder(order.id, { notes: [order.notes, "Capture de paiement reçue"].filter(Boolean).join(" | ") });
+  return { ok: true, consigne: "Remercie le client : la capture est transmise, l'équipe vérifie le paiement et organise la livraison." };
 }
 
 // Wave Business en priorité (argent directement sur ton compte Wave marchand), sinon SasPay.
@@ -318,6 +344,9 @@ async function createPaymentLink(config, business, base44, order) {
       errorUrl: `${config.publicUrl}/paiement/annule`,
     });
     return { provider: "wave", id: session.id, url: session.url };
+  }
+  if (config.waveMerchantLink) {
+    return { provider: "wave_manual", id: null, url: config.waveMerchantLink };
   }
   const sas = await saspayConfig(base44);
   const checkout = await createSaspayCheckout(sas, {

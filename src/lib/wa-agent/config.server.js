@@ -43,6 +43,8 @@ export function agentConfig() {
     voiceId: env("ELEVENLABS_VOICE_ID", "OFUMrP8Wu80tRpkijy78"), // voix Noa
     ttsModel: env("ELEVENLABS_TTS_MODEL", "eleven_v3"),
     sttModel: env("ELEVENLABS_STT_MODEL", "scribe_v2"),
+    // Lien de paiement du compte Wave marchand (sans API) : le client y paie le montant indiqué.
+    waveMerchantLink: env("WAVE_MERCHANT_LINK"),
     // Paiement en ligne (SasPay) : email technique exigé par SasPay.
     paymentEmail: env("WA_PAYMENT_EMAIL"),
     publicUrl: env("PUBLIC_SITE_URL", "https://salyboutik.vercel.app"),

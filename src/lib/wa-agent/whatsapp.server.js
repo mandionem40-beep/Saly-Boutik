@@ -79,6 +79,10 @@ export async function sendImage(config, to, link, caption) {
   return outId(await post(config, "/messages", { to, type: "image", image: { link, caption: String(caption || "").slice(0, 1000) } }));
 }
 
+export async function sendImageById(config, to, mediaId, caption) {
+  return outId(await post(config, "/messages", { to, type: "image", image: { id: mediaId, caption: String(caption || "").slice(0, 1000) } }));
+}
+
 export async function sendAudio(config, to, mediaId, voice = true) {
   // voice: true → affiché comme une note vocale (fichier OGG/Opus).
   const audio = voice ? { id: mediaId, voice: true } : { id: mediaId };

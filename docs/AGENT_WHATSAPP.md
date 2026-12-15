@@ -34,7 +34,8 @@ Données : tables Supabase `wa_contact`, `wa_message`, `wa_order`.
 | `ELEVENLABS_VOICE_ID` | optionnel : voix Noa (OFUMrP8Wu80tRpkijy78) par défaut |
 | `BIONORA_TEAM_WHATSAPP` | numéro(s) de l'équipe Bio Nora, format 2217XXXXXXXX (plusieurs : séparés par des virgules) |
 | `WA_OWNER_WHATSAPP` | ton numéro perso pour les alertes, format 2217XXXXXXXX |
-| `WAVE_API_KEY` | clé API Wave Business (business.wave.com → Développeurs) : les liens de paiement passent par ton Wave marchand |
+| `WAVE_MERCHANT_LINK` | lien de paiement de ton compte Wave marchand (sans API) : le client paie puis envoie la capture, transmise à l'équipe et à toi |
+| `WAVE_API_KEY` | (si un jour tu as l'API) clé API Wave Business (business.wave.com → Développeurs) : les liens de paiement passent par ton Wave marchand |
 | `WAVE_WEBHOOK_SECRET` | secret du webhook Wave (URL : https://salyboutik.vercel.app/api/wave/webhook, événements checkout) |
 | `WA_PAYMENT_EMAIL` | seulement si Wave n'est pas configuré (repli SasPay) |
 

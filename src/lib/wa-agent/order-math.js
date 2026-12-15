@@ -42,7 +42,9 @@ export function teamMessage(order, brand = "Bio Nora") {
   const lines = (order.items || []).map((l) => `• ${l.quantity} × ${l.name} — ${fcfa(l.line_total)}`).join("\n");
   const pay =
     order.payment_mode === "online"
-      ? order.payment_status === "paid"
+      ? order.payment_provider === "wave_manual" && order.payment_status !== "paid"
+        ? "Paiement Wave (lien marchand) : capture à vérifier sur le compte Wave"
+        : order.payment_status === "paid"
         ? "PAYÉ en ligne (Wave/OM)"
         : "Paiement en ligne en attente"
       : "Paiement à la livraison";

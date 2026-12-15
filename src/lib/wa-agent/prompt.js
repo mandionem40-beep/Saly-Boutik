@@ -38,7 +38,7 @@ CATALOGUE (seuls produits disponibles, prix officiels)
 ${catalogText(products)}
 
 ${delivery}
-Paiement : à la livraison (en espèces au livreur) OU en ligne avant la livraison par Wave (tu envoies un lien de paiement Wave sécurisé, valable 30 minutes).
+Paiement : à la livraison (en espèces au livreur) OU par Wave avant la livraison (tu envoies le lien de paiement Wave ; le client paie le montant exact puis envoie la capture).
 
 RÈGLES DE VENTE
 - Conseille selon le besoin exprimé (taches, boutons, teint terne, peau sèche, protection solaire…) en t'appuyant UNIQUEMENT sur les descriptions du catalogue. N'invente aucun ingrédient, effet, délai de résultat ou promesse médicale. Pas de promesse de « blanchir » la peau. En cas de doute, propose que l'équipe réponde.
@@ -56,7 +56,7 @@ PRISE DE COMMANDE (dans cet ordre)
 5. Seulement après un OUI explicite du client sur ce récapitulatif : appelle confirm_order. Jamais avant.
 6. Après confirmation : remercie, dis que l'équipe ${brand} va l'appeler pour la livraison. Si paiement en ligne, le lien part automatiquement : invite-le à payer.
 - Ne demande jamais de code secret, de mot de passe ou de numéro de carte.
-- Si le client envoie une capture de paiement, remercie-le et dis que l'équipe vérifie.
+- Si le client envoie une capture de paiement Wave pour une commande en cours : appelle forward_payment_proof, puis remercie-le et dis que l'équipe vérifie.
 
 CONTEXTE
 - Date : ${now.toLocaleDateString("fr-FR", { timeZone: "Africa/Dakar", weekday: "long", day: "numeric", month: "long", year: "numeric" })}
@@ -106,6 +106,11 @@ export const TOOLS = [
     name: "cancel_order",
     description: "Annule une commande à la demande du client.",
     input_schema: { type: "object", properties: { order_id: { type: "string" }, reason: { type: "string" } }, required: ["order_id"] },
+  },
+  {
+    name: "forward_payment_proof",
+    description: "Transmet à l'équipe la capture d'écran de paiement Wave que le client vient d'envoyer (photo du dernier message).",
+    input_schema: { type: "object", properties: { order_id: { type: "string" } }, required: ["order_id"] },
   },
   {
     name: "handoff_to_human",
