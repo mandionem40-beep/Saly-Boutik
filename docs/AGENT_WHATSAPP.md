@@ -31,7 +31,7 @@ Données : tables Supabase `wa_contact`, `wa_message`, `wa_order`.
 | `WA_VERIFY_TOKEN` | le jeton de vérification donné par Claude |
 | `ANTHROPIC_API_KEY` | clé API Anthropic (console.anthropic.com, avec du crédit) |
 | `ELEVENLABS_API_KEY` | clé API ElevenLabs |
-| `ELEVENLABS_VOICE_ID` | identifiant de la voix à utiliser pour les réponses vocales |
+| `ELEVENLABS_VOICE_ID` | optionnel : voix Noa (OFUMrP8Wu80tRpkijy78) par défaut |
 | `BIONORA_TEAM_WHATSAPP` | numéro(s) de l'équipe Bio Nora, format 2217XXXXXXXX (plusieurs : séparés par des virgules) |
 | `WA_OWNER_WHATSAPP` | ton numéro perso pour les alertes, format 2217XXXXXXXX |
 | `WA_PAYMENT_EMAIL` | email utilisé pour les liens SasPay (exigé par SasPay) |

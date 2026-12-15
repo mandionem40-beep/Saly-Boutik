@@ -36,7 +36,7 @@ export function agentConfig() {
     model: env("WA_AGENT_MODEL", "claude-sonnet-5-5"),
     // Voix (ElevenLabs)
     elevenKey: env("ELEVENLABS_API_KEY"),
-    voiceId: env("ELEVENLABS_VOICE_ID"),
+    voiceId: env("ELEVENLABS_VOICE_ID", "OFUMrP8Wu80tRpkijy78"), // voix Noa
     ttsModel: env("ELEVENLABS_TTS_MODEL", "eleven_v3"),
     sttModel: env("ELEVENLABS_STT_MODEL", "scribe_v2"),
     // Paiement en ligne (SasPay) : email technique exigé par SasPay.
