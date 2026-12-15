@@ -294,7 +294,7 @@ async function confirmOrder(ctx, { order_id }) {
       });
       let linkText;
       if (link.provider === "wave_manual") {
-        linkText = `💳 Paiement Wave — montant à payer : ${fcfa(updated.total)}\n${link.url}\nAprès le paiement, envoyez-nous la capture d'écran ici 🙏 (commande ${updated.order_number})`;
+        linkText = `💳 Paiement Wave — ${fcfa(updated.total)} (commande ${updated.order_number})\nTouchez ce lien pour payer avec l'appli Wave :\n${link.url}\nLe paiement s'affiche au nom « ${config.waveMerchantName} ». Après le paiement, envoyez-nous la capture d'écran ici 🙏`;
       } else {
         const label = link.provider === "wave" ? "Wave" : "Wave / Orange Money";
         const expiry = link.provider === "wave" ? "\n(lien valable 30 minutes)" : "";
@@ -346,7 +346,9 @@ async function createPaymentLink(config, business, base44, order) {
     return { provider: "wave", id: session.id, url: session.url };
   }
   if (config.waveMerchantLink) {
-    return { provider: "wave_manual", id: null, url: config.waveMerchantLink };
+    // Le montant exact est pré-rempli dans le lien (?amount=), le client n'a qu'à valider.
+    const sep = config.waveMerchantLink.includes("?") ? "&" : "?";
+    return { provider: "wave_manual", id: null, url: `${config.waveMerchantLink}${sep}amount=${Math.round(Number(order.total))}` };
   }
   const sas = await saspayConfig(base44);
   const checkout = await createSaspayCheckout(sas, {

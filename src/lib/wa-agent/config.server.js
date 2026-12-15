@@ -44,7 +44,8 @@ export function agentConfig() {
     ttsModel: env("ELEVENLABS_TTS_MODEL", "eleven_v3"),
     sttModel: env("ELEVENLABS_STT_MODEL", "scribe_v2"),
     // Lien de paiement du compte Wave marchand (sans API) : le client y paie le montant indiqué.
-    waveMerchantLink: env("WAVE_MERCHANT_LINK"),
+    waveMerchantLink: env("WAVE_MERCHANT_LINK", "https://pay.wave.com/m/M_kEOsrSNLgJEY/c/sn/"),
+    waveMerchantName: env("WAVE_MERCHANT_NAME", "madione jus"),
     // Paiement en ligne (SasPay) : email technique exigé par SasPay.
     paymentEmail: env("WA_PAYMENT_EMAIL"),
     publicUrl: env("PUBLIC_SITE_URL", "https://salyboutik.vercel.app"),
