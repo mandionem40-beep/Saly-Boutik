@@ -1,0 +1,56 @@
+// Agent WhatsApp IA (Bio Nora) : configuration par variables d'environnement Vercel.
+// Aucune clé n'est écrite dans le code. Deux façons de brancher WhatsApp :
+//  - "meta"      : API Cloud de Meta en direct (graph.facebook.com)
+//  - "360dialog" : fournisseur agréé, nécessaire pour garder le numéro dans l'appli
+//                  WhatsApp Business (mode « coexistence »). Même format de messages.
+
+const env = (name, fallback = "") => {
+  const value = typeof process !== "undefined" ? process.env?.[name] : undefined;
+  return value === undefined || value === null || value === "" ? fallback : String(value).trim();
+};
+
+const digits = (value) => String(value || "").replace(/\D/g, "");
+
+export function agentConfig() {
+  const provider = env("WA_PROVIDER", "meta").toLowerCase() === "360dialog" ? "360dialog" : "meta";
+  const graphVersion = env("WA_GRAPH_VERSION", "v23.0");
+  return {
+    enabled: env("WA_AGENT_ENABLED", "true") !== "false",
+    provider,
+    businessSlug: env("WA_BUSINESS_SLUG", "bionora"),
+    brandName: env("WA_BRAND_NAME", "Bio Nora"),
+    // WhatsApp
+    token: env("WA_TOKEN"), // Meta : jeton d'utilisateur système. 360dialog : clé D360-API-KEY.
+    phoneNumberId: env("WA_PHONE_NUMBER_ID"),
+    verifyToken: env("WA_VERIFY_TOKEN"),
+    appSecret: env("WA_APP_SECRET"), // Meta uniquement : vérifie la signature des webhooks.
+    apiBase: provider === "360dialog" ? env("WA_360_BASE", "https://waba-v2.360dialog.io") : `https://graph.facebook.com/${graphVersion}`,
+    teamTemplate: env("WA_TEAM_TEMPLATE", "nouvelle_commande"),
+    templateLang: env("WA_TEMPLATE_LANG", "fr"),
+    // Équipe et propriétaire
+    teamNumbers: env("BIONORA_TEAM_WHATSAPP").split(",").map(digits).filter(Boolean),
+    ownerNumber: digits(env("WA_OWNER_WHATSAPP")),
+    humanPauseHours: Number(env("WA_HUMAN_PAUSE_HOURS", "8")) || 8,
+    // IA (Claude)
+    anthropicKey: env("ANTHROPIC_API_KEY"),
+    model: env("WA_AGENT_MODEL", "claude-sonnet-5-5"),
+    // Voix (ElevenLabs)
+    elevenKey: env("ELEVENLABS_API_KEY"),
+    voiceId: env("ELEVENLABS_VOICE_ID"),
+    ttsModel: env("ELEVENLABS_TTS_MODEL", "eleven_v3"),
+    sttModel: env("ELEVENLABS_STT_MODEL", "scribe_v2"),
+    // Paiement en ligne (SasPay) : email technique exigé par SasPay.
+    paymentEmail: env("WA_PAYMENT_EMAIL"),
+    publicUrl: env("PUBLIC_SITE_URL", "https://salyboutik.vercel.app"),
+  };
+}
+
+export function missingConfig(config = agentConfig()) {
+  const missing = [];
+  if (!config.token) missing.push("WA_TOKEN");
+  if (config.provider === "meta" && !config.phoneNumberId) missing.push("WA_PHONE_NUMBER_ID");
+  if (!config.verifyToken) missing.push("WA_VERIFY_TOKEN");
+  if (!config.anthropicKey) missing.push("ANTHROPIC_API_KEY");
+  if (!config.teamNumbers.length) missing.push("BIONORA_TEAM_WHATSAPP");
+  return missing;
+}

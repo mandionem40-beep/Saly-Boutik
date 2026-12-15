@@ -58,6 +58,7 @@ import { Route as ApiMerchantSessionRouteImport } from './routes/api/merchant/se
 import { Route as ApiPaydunyaIpnRouteImport } from './routes/api/paydunya/ipn'
 import { Route as ApiPaytechIpnRouteImport } from './routes/api/paytech/ipn'
 import { Route as ApiSaspayWebhookRouteImport } from './routes/api/saspay/webhook'
+import { Route as ApiWhatsappWebhookRouteImport } from './routes/api/whatsapp/webhook'
 import { Route as BSlugCatalogueRouteImport } from './routes/b.$slug_.catalogue'
 import { Route as BSlugContactRouteImport } from './routes/b.$slug_.contact'
 import { Route as MerchantAccessIndexRouteImport } from './routes/merchant.access.index'
@@ -316,6 +317,11 @@ const ApiSaspayWebhookRoute = ApiSaspayWebhookRouteImport.update({
   path: '/api/saspay/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWhatsappWebhookRoute = ApiWhatsappWebhookRouteImport.update({
+  id: '/api/whatsapp/webhook',
+  path: '/api/whatsapp/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BSlugCatalogueRoute = BSlugCatalogueRouteImport.update({
   id: '/b/$slug_/catalogue',
   path: '/b/$slug/catalogue',
@@ -415,6 +421,7 @@ export interface FileRoutesByFullPath {
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
   '/api/saspay/webhook': typeof ApiSaspayWebhookRoute
+  '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/b/$slug/catalogue': typeof BSlugCatalogueRoute
   '/b/$slug/contact': typeof BSlugContactRoute
   '/merchant/access/$token': typeof MerchantAccessTokenRoute
@@ -472,6 +479,7 @@ export interface FileRoutesByTo {
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
   '/api/saspay/webhook': typeof ApiSaspayWebhookRoute
+  '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/b/$slug/catalogue': typeof BSlugCatalogueRoute
   '/b/$slug/contact': typeof BSlugContactRoute
   '/merchant/access/$token': typeof MerchantAccessTokenRoute
@@ -534,6 +542,7 @@ export interface FileRoutesById {
   '/api/paydunya/ipn': typeof ApiPaydunyaIpnRoute
   '/api/paytech/ipn': typeof ApiPaytechIpnRoute
   '/api/saspay/webhook': typeof ApiSaspayWebhookRoute
+  '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/b/$slug_/catalogue': typeof BSlugCatalogueRoute
   '/b/$slug_/contact': typeof BSlugContactRoute
   '/merchant/access/$token': typeof MerchantAccessTokenRoute
@@ -594,6 +603,7 @@ export interface FileRouteTypes {
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
     | '/api/saspay/webhook'
+    | '/api/whatsapp/webhook'
     | '/b/$slug/catalogue'
     | '/b/$slug/contact'
     | '/merchant/access/$token'
@@ -651,6 +661,7 @@ export interface FileRouteTypes {
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
     | '/api/saspay/webhook'
+    | '/api/whatsapp/webhook'
     | '/b/$slug/catalogue'
     | '/b/$slug/contact'
     | '/merchant/access/$token'
@@ -712,6 +723,7 @@ export interface FileRouteTypes {
     | '/api/paydunya/ipn'
     | '/api/paytech/ipn'
     | '/api/saspay/webhook'
+    | '/api/whatsapp/webhook'
     | '/b/$slug_/catalogue'
     | '/b/$slug_/contact'
     | '/merchant/access/$token'
@@ -749,6 +761,7 @@ export interface RootRouteChildren {
   ApiPaydunyaIpnRoute: typeof ApiPaydunyaIpnRoute
   ApiPaytechIpnRoute: typeof ApiPaytechIpnRoute
   ApiSaspayWebhookRoute: typeof ApiSaspayWebhookRoute
+  ApiWhatsappWebhookRoute: typeof ApiWhatsappWebhookRoute
   BSlugCatalogueRoute: typeof BSlugCatalogueRoute
   BSlugContactRoute: typeof BSlugContactRoute
   MerchantAccessTokenRoute: typeof MerchantAccessTokenRoute
@@ -1103,6 +1116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSaspayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/whatsapp/webhook': {
+      id: '/api/whatsapp/webhook'
+      path: '/api/whatsapp/webhook'
+      fullPath: '/api/whatsapp/webhook'
+      preLoaderRoute: typeof ApiWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/b/$slug_/catalogue': {
       id: '/b/$slug_/catalogue'
       path: '/b/$slug/catalogue'
@@ -1298,6 +1318,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPaydunyaIpnRoute: ApiPaydunyaIpnRoute,
   ApiPaytechIpnRoute: ApiPaytechIpnRoute,
   ApiSaspayWebhookRoute: ApiSaspayWebhookRoute,
+  ApiWhatsappWebhookRoute: ApiWhatsappWebhookRoute,
   BSlugCatalogueRoute: BSlugCatalogueRoute,
   BSlugContactRoute: BSlugContactRoute,
   MerchantAccessTokenRoute: MerchantAccessTokenRoute,

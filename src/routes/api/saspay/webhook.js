@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getSaspaySession, saspayConfig, verifySaspayPayment, verifySaspaySignature } from "@/lib/saspay.server";
 import { loadPaymentSettings } from "@/lib/paytech.server";
 import { confirmOrderPayment } from "@/lib/payment-confirm.server";
+import { handleSaspayWaOrder } from "@/lib/wa-agent/agent.server";
 
 const rows = (result) => (Array.isArray(result) ? result : result?.items || []);
 
@@ -55,6 +56,20 @@ export const Route = createFileRoute("/api/saspay/webhook")({
         const data = payload?.data && typeof payload.data === "object" ? payload.data : {};
         const transactionId = String(data.id || "").trim();
         const meta = data.metadata && typeof data.metadata === "object" ? data.metadata : {};
+        // Commande prise par l'agent WhatsApp (Bio Nora…) : traitée à part.
+        const kind = String(meta.kind || meta.KIND || "").toLowerCase();
+        if (kind === "wa_order" && transactionId) {
+          await handleSaspayWaOrder(config, {
+            event,
+            transactionId,
+            meta: { wa_order_id: meta.wa_order_id || meta.WA_ORDER_ID },
+            verify: verifySaspayPayment,
+            getSession: getSaspaySession,
+            dataAmount: data.amount,
+          });
+          return new Response("OK", { status: 200 });
+        }
+
         const orderNumber = String(meta.order_number || "").trim();
         const orderId = String(meta.order_id || "").trim();
         if (!transactionId || (!orderNumber && !orderId)) return new Response("OK", { status: 200 });

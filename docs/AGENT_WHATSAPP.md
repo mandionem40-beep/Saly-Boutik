@@ -1,0 +1,63 @@
+# Agent WhatsApp IA — Bio Nora
+
+L'agent répond 24 h/24 aux clients WhatsApp (pubs Facebook / Instagram), en texte ou en vocal (wolof ou français) :
+conseil produit, photos avec prix, prise de commande, total exact, envoi de la commande à l'équipe Bio Nora,
+lien de paiement Wave / Orange Money (SasPay) ou paiement à la livraison.
+
+Il tourne sur Vercel (code sur GitHub, dans Saly Boutik) : rien à laisser allumé sur un ordinateur.
+
+## Comment ça marche
+
+1. Un client écrit (ou envoie un vocal) → WhatsApp appelle `https://salyboutik.vercel.app/api/whatsapp/webhook`.
+2. Vocal → transcription ElevenLabs Scribe (wolof compris).
+3. Claude répond avec le catalogue Bio Nora de la base Saly Boutik (prix, descriptions, règle de livraison).
+4. Le total est toujours calculé par le serveur : livraison 2 000 F, **offerte dès 2 produits** (réglage `delivery_offer` de la boutique). Aucune autre remise.
+5. Le client confirme → la commande part sur le WhatsApp de l'équipe Bio Nora (paiement à la livraison),
+   ou le client reçoit un lien SasPay ; dès que SasPay confirme le paiement, la commande part à l'équipe.
+6. Si le client a parlé en vocal, l'agent répond en vocal avec ta voix ElevenLabs (+ le texte quand il y a des prix ou un lien).
+7. Si **tu** réponds toi-même depuis l'appli WhatsApp Business, l'agent se tait 8 h pour ce client.
+8. Cas délicats (réclamation, allergie, hors Dakar…) → l'agent te prévient sur ton WhatsApp et se met en pause pour ce client.
+
+Données : tables Supabase `wa_contact`, `wa_message`, `wa_order`.
+
+## Variables Vercel (Settings → Environment Variables), à coller toi-même
+
+| Variable | Valeur |
+|---|---|
+| `WA_PROVIDER` | `360dialog` (pour garder ton numéro actuel dans l'appli) ou `meta` |
+| `WA_TOKEN` | 360dialog : la clé API (D360-API-KEY). Meta : jeton permanent d'utilisateur système |
+| `WA_PHONE_NUMBER_ID` | Meta uniquement : identifiant du numéro |
+| `WA_APP_SECRET` | Meta uniquement : clé secrète de l'app (signature des webhooks) |
+| `WA_VERIFY_TOKEN` | le jeton de vérification donné par Claude |
+| `ANTHROPIC_API_KEY` | clé API Anthropic (console.anthropic.com, avec du crédit) |
+| `ELEVENLABS_API_KEY` | clé API ElevenLabs |
+| `ELEVENLABS_VOICE_ID` | identifiant de la voix à utiliser pour les réponses vocales |
+| `BIONORA_TEAM_WHATSAPP` | numéro(s) de l'équipe Bio Nora, format 2217XXXXXXXX (plusieurs : séparés par des virgules) |
+| `WA_OWNER_WHATSAPP` | ton numéro perso pour les alertes, format 2217XXXXXXXX |
+| `WA_PAYMENT_EMAIL` | email utilisé pour les liens SasPay (exigé par SasPay) |
+
+Optionnel : `WA_AGENT_ENABLED=false` (coupe l'agent), `WA_HUMAN_PAUSE_HOURS` (8 par défaut),
+`WA_AGENT_MODEL` (claude-sonnet-5-5 par défaut), `ELEVENLABS_TTS_MODEL` (eleven_v3), `WA_TEAM_TEMPLATE` (nouvelle_commande).
+
+Après avoir ajouté les variables : **Redeploy** dans Vercel.
+
+## Adresse du webhook
+
+- 360dialog : `https://salyboutik.vercel.app/api/whatsapp/webhook?token=<WA_VERIFY_TOKEN>`
+- Meta : URL `https://salyboutik.vercel.app/api/whatsapp/webhook`, jeton de vérification = `WA_VERIFY_TOKEN`,
+  champs à cocher : `messages` (et `smb_message_echoes` en coexistence).
+
+## Modèle de message pour l'équipe
+
+WhatsApp n'autorise un message libre que dans les 24 h qui suivent le dernier message reçu de ce numéro.
+Pour que les commandes arrivent toujours à l'équipe, crée dans WhatsApp Manager un modèle :
+
+- Nom : `nouvelle_commande` — Catégorie : **Utilité** — Langue : **Français**
+- Corps : `Nouvelle commande Bio Nora : {{1}}`
+
+## Tester
+
+1. Écris « Salam » au numéro depuis un autre téléphone.
+2. Demande les produits, commande 2 produits (livraison offerte), confirme par « oui ».
+3. L'équipe doit recevoir la commande ; la ligne apparaît dans la table `wa_order`.
+4. Envoie un vocal en wolof : la réponse doit revenir en vocal.
