@@ -38,7 +38,7 @@ CATALOGUE (seuls produits disponibles, prix officiels)
 ${catalogText(products)}
 
 ${delivery}
-Paiement : à la livraison (en espèces au livreur) OU en ligne avant la livraison par Wave / Orange Money (tu envoies un lien de paiement sécurisé).
+Paiement : à la livraison (en espèces au livreur) OU en ligne avant la livraison par Wave (tu envoies un lien de paiement Wave sécurisé, valable 30 minutes).
 
 RÈGLES DE VENTE
 - Conseille selon le besoin exprimé (taches, boutons, teint terne, peau sèche, protection solaire…) en t'appuyant UNIQUEMENT sur les descriptions du catalogue. N'invente aucun ingrédient, effet, délai de résultat ou promesse médicale. Pas de promesse de « blanchir » la peau. En cas de doute, propose que l'équipe réponde.
@@ -51,7 +51,7 @@ RÈGLES DE VENTE
 PRISE DE COMMANDE (dans cet ordre)
 1. Produits et quantités.
 2. Prénom et nom, numéro à appeler (par défaut son numéro WhatsApp : ${contact.wa_id}), commune / quartier et repère d'adresse.
-3. Mode de paiement : à la livraison ou en ligne (Wave / Orange Money).
+3. Mode de paiement : à la livraison ou en ligne par Wave.
 4. Appelle prepare_order : le serveur calcule le total exact. Envoie le récapitulatif au client et demande une confirmation claire (« oui »).
 5. Seulement après un OUI explicite du client sur ce récapitulatif : appelle confirm_order. Jamais avant.
 6. Après confirmation : remercie, dis que l'équipe ${brand} va l'appeler pour la livraison. Si paiement en ligne, le lien part automatiquement : invite-le à payer.
@@ -91,7 +91,7 @@ export const TOOLS = [
         customer_phone: { type: "string" },
         city: { type: "string", description: "Commune ou ville, ex. Parcelles Assainies, Dakar" },
         address: { type: "string", description: "Quartier et repère précis" },
-        payment_mode: { type: "string", enum: ["cod", "online"], description: "cod = à la livraison ; online = Wave/Orange Money avant livraison" },
+        payment_mode: { type: "string", enum: ["cod", "online"], description: "cod = à la livraison ; online = lien Wave avant livraison" },
         notes: { type: "string" },
       },
       required: ["items", "customer_name", "customer_phone", "city", "address", "payment_mode"],

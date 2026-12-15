@@ -5,6 +5,7 @@ import * as store from "./store.server.js";
 import { synthesize, transcribe } from "./voice.server.js";
 import * as wa from "./whatsapp.server.js";
 import { createSaspayCheckout, saspayConfig } from "@/lib/saspay.server";
+import { createWaveCheckout, getWaveCheckout, waveConfig } from "./wave.server.js";
 
 // Agent commercial WhatsApp : reçoit un message, réfléchit avec Claude,
 // répond (texte et/ou vocal), prépare et transmet les commandes.
@@ -280,19 +281,21 @@ async function confirmOrder(ctx, { order_id }) {
 
   if (order.payment_mode === "online") {
     try {
-      const sas = await saspayConfig(base44);
-      const checkout = await createSaspayCheckout(sas, {
-        amount: Number(order.total),
-        description: `Commande ${config.brandName} ${order.order_number}`,
-        successUrl: `${config.publicUrl}/paiement/merci`,
-        customData: { kind: "wa_order", wa_order_id: order.id, order_number: order.order_number },
-        customer: { email: config.paymentEmail || business.email || "", name: order.customer_name || "Client", countryCode: "SN" },
+      const link = await createPaymentLink(config, business, base44, order);
+      const updated = await store.updateOrder(order.id, {
+        status: "confirmed",
+        payment_status: "pending",
+        payment_provider: link.provider,
+        payment_session_id: link.id,
+        saspay_session_id: link.provider === "saspay" ? link.id : null,
+        payment_url: link.url,
       });
-      const updated = await store.updateOrder(order.id, { status: "confirmed", payment_status: "pending", saspay_session_id: checkout.token, payment_url: checkout.redirectUrl });
-      const linkText = `💳 Lien de paiement sécurisé (Wave / Orange Money) — ${fcfa(updated.total)} :\n${checkout.redirectUrl}`;
+      const label = link.provider === "wave" ? "Wave" : "Wave / Orange Money";
+      const expiry = link.provider === "wave" ? "\n(lien valable 30 minutes)" : "";
+      const linkText = `💳 Lien de paiement ${label} — ${fcfa(updated.total)} :\n${link.url}${expiry}`;
       const id = await wa.sendText(config, contact.wa_id, linkText);
       await store.saveMessage({ wa_id: contact.wa_id, direction: "out", kind: "text", body: linkText, wa_message_id: id, processed: true });
-      return { ok: true, payment_link_sent: true, consigne: "Dis au client que le lien vient d'être envoyé et que l'équipe livre dès réception du paiement." };
+      return { ok: true, payment_link_sent: true, provider: link.provider, consigne: "Dis au client que le lien vient d'être envoyé et que l'équipe livre dès réception du paiement. S'il le lien expire, propose d'en renvoyer un ou le paiement à la livraison." };
     } catch (error) {
       log("lien de paiement :", error.message);
       return { error: `Lien de paiement indisponible (${error.message}). Propose le paiement à la livraison.` };
@@ -302,6 +305,45 @@ async function confirmOrder(ctx, { order_id }) {
   const confirmed = await store.updateOrder(order.id, { status: "confirmed" });
   await sendToTeam(config, confirmed);
   return { ok: true, sent_to_team: true, consigne: "Remercie le client : l'équipe va l'appeler pour organiser la livraison." };
+}
+
+// Wave Business en priorité (argent directement sur ton compte Wave marchand), sinon SasPay.
+async function createPaymentLink(config, business, base44, order) {
+  const wave = waveConfig();
+  if (wave.enabled) {
+    const session = await createWaveCheckout(wave, {
+      amount: order.total,
+      reference: order.id,
+      successUrl: `${config.publicUrl}/paiement/merci`,
+      errorUrl: `${config.publicUrl}/paiement/annule`,
+    });
+    return { provider: "wave", id: session.id, url: session.url };
+  }
+  const sas = await saspayConfig(base44);
+  const checkout = await createSaspayCheckout(sas, {
+    amount: Number(order.total),
+    description: `Commande ${config.brandName} ${order.order_number}`,
+    successUrl: `${config.publicUrl}/paiement/merci`,
+    customData: { kind: "wa_order", wa_order_id: order.id, order_number: order.order_number },
+    customer: { email: config.paymentEmail || business.email || "", name: order.customer_name || "Client", countryCode: "SN" },
+  });
+  return { provider: "saspay", id: checkout.token, url: checkout.redirectUrl };
+}
+
+// Webhook Wave : checkout.session.completed / payment_failed (signature déjà vérifiée).
+export async function handleWaveEvent(event) {
+  const data = event?.data || {};
+  const orderId = String(data.client_reference || "");
+  const order = orderId ? await store.getOrder(orderId) : null;
+  if (!order || order.payment_provider !== "wave" || order.payment_session_id !== data.id) return;
+  if (event.type === "checkout.session.completed") {
+    // Double vérification auprès de Wave avant de transmettre la commande.
+    const session = await getWaveCheckout(waveConfig(), data.id).catch(() => null);
+    if (!session || session.payment_status !== "succeeded" || session.currency !== "XOF") return;
+    await markWaOrderPaid(order.id, Number(session.amount));
+  } else if (event.type === "checkout.session.payment_failed") {
+    await markWaOrderFailed(order.id);
+  }
 }
 
 async function cancelOrder({ contact }, { order_id, reason }) {
