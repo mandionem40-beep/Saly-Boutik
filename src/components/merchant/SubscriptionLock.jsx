@@ -69,13 +69,13 @@ export default function SubscriptionLock({ subscription, variant = "banner" }) {
         <div className="mt-5 flex flex-col items-center gap-2">
           <Link
             to="/espace/publier"
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#E5242A] px-5 text-[13px] font-bold text-white"
+            className="btn-brand inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[13px] font-bold text-white"
           >
             {config.cta}
           </Link>
           <Link
             to="/espace"
-            className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#E5E7EB] px-4 text-[12.5px] font-semibold text-[#111]"
+            className="btn-glass inline-flex min-h-10 items-center justify-center rounded-full border border-[#E5E7EB] px-4 text-[12.5px] font-semibold text-[#111]"
           >
             Retour à mon espace
           </Link>

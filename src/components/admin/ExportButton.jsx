@@ -23,7 +23,7 @@ export default function ExportButton({ filename = "export.csv", rows = [], label
       type="button"
       onClick={download}
       disabled={!rows.length}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] font-semibold text-[#111] transition-colors hover:bg-[#F8F9FA] disabled:opacity-40"
+      className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111] disabled:opacity-40"
     >
       <Download className="h-3.5 w-3.5" /> {label}
     </button>

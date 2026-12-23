@@ -20,7 +20,7 @@ export default function PreviewBar({ business }) {
       </span>
       <Link
         to="/espace"
-        className="ml-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full bg-[#E5242A] px-3 text-[11.5px] font-bold text-white"
+        className="btn-brand ml-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-bold text-white"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Retour à mon espace
       </Link>

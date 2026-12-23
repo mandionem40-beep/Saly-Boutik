@@ -22,7 +22,7 @@ export default function WhatsappCta({ business, theme, onTrack }) {
       target="_blank"
       rel="noreferrer"
       onClick={onTrack}
-      className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl text-[14px] font-extrabold shadow-[0_18px_36px_-22px_rgba(8,123,255,0.95)] transition-transform duration-150 active:scale-[0.98]"
+      className="flex min-h-[54px] btn-themed w-full items-center justify-center gap-2.5 rounded-full text-[14px] font-extrabold"
       style={{
         background: `linear-gradient(120deg, ${theme.button_color}, ${theme.primary})`,
         color: contrastText(theme.button_color),

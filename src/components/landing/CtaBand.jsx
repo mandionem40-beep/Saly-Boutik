@@ -17,7 +17,7 @@ export default function CtaBand() {
             </p>
             <Link
               to="/creer"
-              className="btn-sheen mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-6 text-[15px] font-bold text-[#E5242A] shadow-lg transition-transform hover:-translate-y-0.5"
+              className="btn-light btn-sheen mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold text-[#E5242A]"
             >
               Créer ma boutique maintenant <ArrowRight className="h-4 w-4" />
             </Link>

@@ -93,7 +93,7 @@ export default function PaletteStudio({ logo, cover, name, activity, theme, onAp
           type="button"
           onClick={regenerate}
           disabled={loading}
-          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[11.5px] font-semibold text-white disabled:opacity-60"
+          className="btn-brand inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold text-white disabled:opacity-60"
         >
           {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
           Générer d'autres palettes
@@ -140,7 +140,7 @@ export default function PaletteStudio({ logo, cover, name, activity, theme, onAp
       <button
         type="button"
         onClick={() => setTuning((value) => !value)}
-        className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[11.5px] font-semibold text-[#111]"
+        className="btn-glass mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[11.5px] font-semibold text-[#111]"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />
         {tuning ? "Masquer les réglages" : "Personnaliser les couleurs"}

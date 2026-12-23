@@ -97,7 +97,7 @@ export default function AdminShell({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA]">
+    <div className="app-canvas min-h-screen">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center border-r border-[#E5E7EB] bg-white lg:flex">
         <Link
           to="/"
@@ -156,7 +156,7 @@ export default function AdminShell({ children }) {
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Ouvrir le menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] lg:hidden"
+              className="btn-glass inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E7EB] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -169,7 +169,7 @@ export default function AdminShell({ children }) {
             <Link
               to="/admin/paiements"
               aria-label="Paiements à vérifier"
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#111] hover:bg-[#F8F9FA]"
+              className="relative btn-glass inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E7EB] text-[#111] hover:bg-[#F8F9FA]"
             >
               <Bell className="h-4 w-4" />
               {pendingPayments > 0 && (

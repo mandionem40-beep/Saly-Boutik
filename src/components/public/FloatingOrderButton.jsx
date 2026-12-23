@@ -8,5 +8,5 @@ export default function FloatingOrderButton({ business }) {
   const href = businessWhatsappHref(business);
   if (!href) return null;
 
-  return <div className="pointer-events-none fixed inset-x-0 bottom-[calc(66px+env(safe-area-inset-bottom))] z-40 px-3 pb-2 lg:hidden" />;
+  return <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 px-3 pb-2 lg:hidden" />;
 }

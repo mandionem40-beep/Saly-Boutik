@@ -66,7 +66,7 @@ export default function MyStoriesPanel() {
         </p>
         <Link
           to="/espace/forfaits"
-          className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white"
+          className="btn-brand mt-4 inline-flex min-h-11 items-center rounded-full px-4 text-[13px] font-semibold text-white"
         >
           Voir les forfaits
         </Link>
@@ -111,7 +111,7 @@ export default function MyStoriesPanel() {
           type="button"
           onClick={() => setDialog({ story: null })}
           disabled={activeCount >= plan.max_stories}
-          className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white disabled:opacity-40"
+          className="btn-brand mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold text-white disabled:opacity-40"
         >
           <Plus className="h-3.5 w-3.5" /> Ajouter une story
         </button>
@@ -160,7 +160,7 @@ export default function MyStoriesPanel() {
                   <button
                     type="button"
                     onClick={() => setDialog({ story })}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]"
+                    className="btn-glass inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]"
                   >
                     <Pencil className="h-3 w-3" /> Modifier
                   </button>
@@ -171,7 +171,7 @@ export default function MyStoriesPanel() {
                         run(story.id, () => setMerchantStoryStatus({ data: { id: story.id, status: "DISABLED" } }), "Story désactivée")
                       }
                       disabled={busy === story.id}
-                      className="inline-flex min-h-8 items-center rounded-md border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#4A4A4A]"
+                      className="btn-glass inline-flex min-h-8 items-center rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#4A4A4A]"
                     >
                       Désactiver
                     </button>
@@ -191,7 +191,7 @@ export default function MyStoriesPanel() {
                     type="button"
                     onClick={() => remove(story)}
                     disabled={busy === `del-${story.id}`}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#991B1B]"
+                    className="btn-glass inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#991B1B]"
                   >
                     <Trash2 className="h-3 w-3" /> Supprimer
                   </button>

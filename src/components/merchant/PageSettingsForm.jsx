@@ -172,7 +172,7 @@ export default function PageSettingsForm({ business, onSaved }) {
           type="button"
           onClick={save}
           disabled={busy}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+          className="btn-brand inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold text-white disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Enregistrer les
           modifications
@@ -181,7 +181,7 @@ export default function PageSettingsForm({ business, onSaved }) {
           href={pageUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] px-4 text-[13px] font-semibold text-[#111]"
+          className="btn-glass inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] px-4 text-[13px] font-semibold text-[#111]"
         >
           <ExternalLink className="h-4 w-4" /> Prévisualiser
         </a>

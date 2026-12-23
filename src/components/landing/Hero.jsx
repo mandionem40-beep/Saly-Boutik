@@ -65,14 +65,14 @@ export default function Hero({ demo }) {
             <div className="anim-up mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "660ms" }}>
               <Link
                 to="/creer"
-                className="btn-sheen inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-6 text-[15px] font-bold text-[#E5242A] shadow-lg transition-transform hover:-translate-y-0.5"
+                className="btn-light btn-sheen inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold text-[#E5242A]"
               >
                 Créer ma boutique
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#demo"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/40 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-white/10"
+                className="btn-glass-dark inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold text-white"
               >
                 Voir la démo
               </a>
@@ -133,14 +133,14 @@ export default function Hero({ demo }) {
       </div>
 
       <div className="relative mx-auto max-w-6xl px-5 pb-6">
-        <div className="grid gap-4 rounded-2xl bg-white p-4 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.55)] sm:grid-cols-2 lg:grid-cols-4">
+        <div className="surface-card glass-lifted grid gap-4 rounded-[1.75rem] p-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon: Icon, title, text }, i) => (
             <div
               key={title}
               className="anim-up flex items-start gap-3 px-1 py-2"
               style={{ animationDelay: `${1000 + i * 100}ms` }}
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FDECEC] text-[#E5242A]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FDECEC] text-[#E5242A]">
                 <Icon style={{ width: 18, height: 18 }} />
               </span>
               <div>

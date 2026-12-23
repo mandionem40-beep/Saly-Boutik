@@ -177,7 +177,7 @@ export default function PaymentProviderCard({ provider, onChanged }) {
           type="button"
           onClick={onSave}
           disabled={busy === "save"}
-          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+          className="btn-brand inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
         >
           {busy === "save" && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Enregistrer
         </button>
@@ -185,7 +185,7 @@ export default function PaymentProviderCard({ provider, onChanged }) {
           type="button"
           onClick={onTest}
           disabled={busy === "test" || !provider.configured}
-          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111] disabled:opacity-50"
+          className="btn-glass inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111] disabled:opacity-50"
         >
           {busy === "test" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PlugZap className="h-3.5 w-3.5" />}
           Tester

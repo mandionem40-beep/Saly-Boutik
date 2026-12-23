@@ -207,13 +207,13 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
               <span className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F8F9FA]">
                 {form.image ? <Image src={form.image} alt="" fittingType="fit" className="h-full w-full" /> : null}
               </span>
-              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]">
+              <label className="btn-glass inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]">
                 {uploading === "image" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                 Image
                 <input type="file" accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.ico,.avif,.jfif" className="hidden" onChange={(e) => upload(e, "image")} />
               </label>
               {plan.allow_videos && (
-                <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]">
+                <label className="btn-glass inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]">
                   {uploading === "video" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                   Vidéo
                   <input type="file" accept="video/*" className="hidden" onChange={(e) => upload(e, "video")} />
@@ -289,7 +289,7 @@ export default function MerchantStoryForm({ story, plan, products = [], onClose,
           type="button"
           onClick={submit}
           disabled={busy}
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#E5242A] px-4 text-sm font-semibold text-white disabled:opacity-50"
+          className="btn-brand mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-white disabled:opacity-50"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           {story ? "Enregistrer" : "Publier la Story"}

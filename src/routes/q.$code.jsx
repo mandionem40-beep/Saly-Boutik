@@ -23,7 +23,7 @@ function QrRedirectPage() {
         Ce QR Code est introuvable, désactivé, ou la page associée n'est pas encore publiée. Contactez le commerçant pour
         obtenir un lien valide.
       </p>
-      <a href="/" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-[#E5242A] px-5 text-sm font-semibold text-white">
+      <a href="/" className="btn-brand mt-6 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold text-white">
         Découvrir Saly Boutik
       </a>
     </div>

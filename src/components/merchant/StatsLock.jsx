@@ -16,7 +16,7 @@ export default function StatsLock({ compact = false, linkable = true }) {
       {linkable && (
         <Link
           to="/espace/publier"
-          className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#E5242A] px-4 text-[12.5px] font-bold text-white"
+          className="btn-brand mt-4 inline-flex min-h-10 items-center justify-center rounded-full px-4 text-[12.5px] font-bold text-white"
         >
           Voir le forfait Premium
         </Link>

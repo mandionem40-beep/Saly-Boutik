@@ -324,7 +324,7 @@ export default function PhotoGalleryField({
             type="button"
             onClick={() => replaceRef.current?.click()}
             disabled={busy}
-            className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-[11.5px] font-semibold text-[#111] disabled:opacity-40"
+            className="btn-glass inline-flex min-h-9 items-center gap-1 rounded-full border border-[#E5E7EB] px-2.5 text-[11.5px] font-semibold text-[#111] disabled:opacity-40"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Remplacer
           </button>

@@ -56,7 +56,7 @@ export default function AdminInstallButton() {
       <button
         type="button"
         onClick={install}
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12.5px] font-semibold text-white hover:bg-[#c81f25]"
+        className="btn-brand inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-white"
       >
         <Download className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">Installer Saly Boutik Admin</span>

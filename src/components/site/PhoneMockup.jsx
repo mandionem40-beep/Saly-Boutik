@@ -16,7 +16,7 @@ const LINKS = [
 export default function PhoneMockup({ businessName = "Boutique Awa Fashion", qrValue, className }) {
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
-  const value = qrValue || `${origin || "https://salyboutik.vercel.app"}/`;
+  const value = qrValue || `${origin || "https://salyboutok.vercel.app"}/`;
 
   return (
     <div

@@ -208,7 +208,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
             type="button"
             onClick={renew}
             disabled={Boolean(busy) || !paymentsReady || !billing.monthly_price}
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E5242A] text-[12.5px] font-bold text-white disabled:opacity-50"
+            className="btn-brand mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-[12.5px] font-bold text-white disabled:opacity-50"
           >
             {busy === "renewal" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             {billing.expired ? "Payer le renouvellement" : "Payer la mensualité"} · {formatFcfa(billing.monthly_price)}
@@ -240,7 +240,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
             type="button"
             onClick={publishNow}
             disabled={Boolean(busy)}
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E5242A] text-[12.5px] font-bold text-white disabled:opacity-50"
+            className="btn-brand mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-[12.5px] font-bold text-white disabled:opacity-50"
           >
             {busy === "free" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Rocket className="h-3.5 w-3.5" />}
             Publier ma boutique gratuitement
@@ -267,7 +267,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
               type="button"
               onClick={() => start(confirm)}
               disabled={Boolean(busy)}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#E5242A] text-[12.5px] font-bold text-white disabled:opacity-50"
+              className="btn-brand inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full text-[12.5px] font-bold text-white disabled:opacity-50"
             >
               {busy === confirm.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Confirmer et payer
@@ -276,7 +276,7 @@ export default function PublishPlans({ selectedSlug, payment }) {
               type="button"
               onClick={() => setConfirm(null)}
               disabled={Boolean(busy)}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#E5E7EB] px-4 text-[12.5px] font-semibold text-[#111]"
+              className="btn-glass inline-flex min-h-11 items-center justify-center rounded-full border border-[#E5E7EB] px-4 text-[12.5px] font-semibold text-[#111]"
             >
               Annuler
             </button>

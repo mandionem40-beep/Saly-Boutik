@@ -153,7 +153,7 @@ function PromotionDialog({ business, products, open, onClose, onSaved }) {
               type="button"
               onClick={save}
               disabled={busy}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#E5242A] text-[13px] font-semibold text-white disabled:opacity-50"
+              className="btn-brand inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-semibold text-white disabled:opacity-50"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" />} Créer la promotion
             </button>
@@ -192,7 +192,7 @@ export default function PromotionsPanel({ business, promotions = [], products = 
           type="button"
           onClick={() => setOpen(true)}
           disabled={limitReached || notIncluded}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12.5px] font-semibold text-white disabled:opacity-40"
+          className="btn-brand inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-white disabled:opacity-40"
         >
           <Plus className="h-3.5 w-3.5" /> Créer une promotion
         </button>

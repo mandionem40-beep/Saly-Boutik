@@ -104,7 +104,7 @@ export default function BusinessCatalog({ business }) {
                   type="button"
                   onClick={addUpdate}
                   disabled={busy}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+                  className="btn-brand inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-semibold text-white disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" /> Publier
                 </button>

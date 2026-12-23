@@ -155,7 +155,7 @@ function PaymentsPage() {
                   <button
                     type="button"
                     onClick={() => setDetail(p)}
-                    className="inline-flex min-h-9 items-center rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]"
+                    className="btn-glass inline-flex min-h-9 items-center rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]"
                   >
                     Détails
                   </button>
@@ -172,7 +172,7 @@ function PaymentsPage() {
                     <button
                       type="button"
                       onClick={() => openResolve(p, "refund")}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#5B21B6]"
+                      className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#5B21B6]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" /> Rembourser
                     </button>
@@ -181,7 +181,7 @@ function PaymentsPage() {
                     <button
                       type="button"
                       onClick={() => openResolve(p, "reject")}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#991B1B]"
+                      className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#991B1B]"
                     >
                       <XCircle className="h-3.5 w-3.5" /> Rejeter
                     </button>

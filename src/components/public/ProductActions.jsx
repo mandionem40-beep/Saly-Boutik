@@ -117,8 +117,10 @@ export default function ProductActions({
           className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-3 text-[13.5px] font-extrabold shadow-[0_12px_26px_-14px_rgba(37,211,102,0.95)] transition-transform active:scale-[0.98]"
           style={{ color: contrastText("#25D366") }}
         >
-          <PlatformIcon name="whatsapp" className="h-[18px] w-[18px] shrink-0" />
-          <span className="truncate">{label}</span>
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white">
+            <PlatformIcon name="whatsapp" className="h-[18px] w-[18px]" />
+          </span>
+          <span className="truncate" aria-label={label}>{label.replace(/ sur WhatsApp$/, "")}</span>
         </a>
       ) : (
         <div className="flex h-11 min-w-0 flex-1 items-center justify-center rounded-full bg-[#F4F5F6] px-3 text-[12.5px] font-semibold text-[#6B7280]">

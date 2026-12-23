@@ -33,7 +33,7 @@ export default function MobileSection() {
 
             <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
               {POINTS.map(({ icon: Icon, title, text }) => (
-                <div key={title} className="rounded-xl bg-white/5 p-3.5">
+                <div key={title} className="card-dark rounded-2xl p-3.5">
                   <Icon className="h-4 w-4 text-[#ff6b6f]" />
                   <p className="mt-2 text-[12.5px] font-bold text-white">{title}</p>
                   <p className="mt-0.5 text-[11.5px] leading-snug text-white/55">{text}</p>
@@ -63,7 +63,7 @@ export default function MobileSection() {
               </p>
               <a
                 href={BRAND.siteUrl}
-                className="mt-3 flex min-h-10 items-center justify-center rounded-lg bg-white/10 text-[12px] font-semibold text-white transition-colors hover:bg-white/15"
+                className="mt-3 flex min-h-10 items-center justify-center btn-glass-dark rounded-full text-[12px] font-semibold text-white"
               >
                 {siteHost}
               </a>

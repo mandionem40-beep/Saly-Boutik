@@ -106,7 +106,7 @@ export default function CampaignLinksPanel({ onChanged }) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white disabled:opacity-60"
+          className="btn-brand inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-semibold text-white disabled:opacity-60"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
           Créer

@@ -65,7 +65,7 @@ function BusinessDetailPage() {
             <Link
               to="/admin/commerces/$businessId/personnaliser"
               params={{ businessId }}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#E5242A] px-3 text-[13px] font-semibold text-white"
+              className="btn-brand inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-[13px] font-semibold text-white"
             >
               Personnaliser la page
             </Link>
@@ -73,7 +73,7 @@ function BusinessDetailPage() {
               href={`/b/${business.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] font-semibold text-[#111]"
+              className="btn-glass inline-flex min-h-10 items-center gap-2 rounded-full border border-[#E5E7EB] px-3 text-[13px] font-semibold text-[#111]"
             >
               <ExternalLink className="h-3.5 w-3.5" /> Prévisualiser
             </a>

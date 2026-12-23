@@ -5,13 +5,13 @@ import { cn } from "@/lib/utils";
 const ICONS = { accueil: Home, catalogue: LayoutGrid, whatsapp: WhatsAppIcon, contact: MessageCircle };
 
 /**
- * Navigation inférieure Saly Boutik — couleurs et icônes officielles, non modifiables.
+ * Barre flottante Saly Boutik : couleurs et icônes officielles, non modifiables.
  */
 export default function BottomNav({ nav, active, onSelect }) {
   if (!nav?.length) return null;
   return (
-    <nav className="border-t border-[#EFEFEF] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-26px_rgba(17,17,17,0.7)] backdrop-blur lg:hidden">
-      <div className="mx-auto flex max-w-md items-stretch px-1">
+    <div className="pointer-events-none px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:hidden">
+      <nav aria-label="Navigation de la boutique" className="glass glass-lifted pointer-events-auto mx-auto flex max-w-sm items-stretch gap-1 rounded-full p-1">
         {nav.map((item) => {
           const Icon = ICONS[item.key] || Home;
           const isActive = active === item.key;
@@ -20,25 +20,15 @@ export default function BottomNav({ nav, active, onSelect }) {
               key={item.key}
               type="button"
               onClick={() => onSelect(item.key)}
-              className={cn(
-                "group flex flex-1 flex-col items-center gap-1 py-2 text-[10px] font-semibold transition-colors",
-                isActive ? "text-[#E5242A]" : "text-[#6B7280]"
-              )}
+              className={cn("nav-pill", isActive && "is-active")}
               aria-current={isActive ? "page" : undefined}
             >
-              <span
-                className={cn(
-                  "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                  isActive ? "bg-[#FDECEC]" : "group-hover:bg-[#F5F6F7]"
-                )}
-              >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.5 : 2} />
-              </span>
-              {item.label}
+              <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.5 : 2} />
+              <span className="max-w-full truncate">{item.label}</span>
             </button>
           );
         })}
-      </div>
-    </nav>
+      </nav>
+    </div>
   );
 }

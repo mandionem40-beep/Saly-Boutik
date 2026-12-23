@@ -1,4 +1,5 @@
 import Reveal from "@/components/landing/Reveal";
+import Marquee from "@/components/landing/Marquee";
 import AnimatedHeading from "@/components/landing/AnimatedHeading";
 
 const PROFILES = [
@@ -30,13 +31,15 @@ export default function ForWho() {
           </p>
         </Reveal>
 
-        <div className="flex flex-wrap gap-2">
-          {PROFILES.map((profile, i) => (
-            <Reveal key={profile} delay={i * 40}>
-              <span className="inline-flex rounded-full border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111]">
-                {profile}
-              </span>
-            </Reveal>
+        <div className="min-w-0 space-y-3">
+          {[PROFILES.slice(0, 5), PROFILES.slice(5)].map((row, index) => (
+            <Marquee key={row[0]} reverse={index === 1}>
+              {row.map((profile) => (
+                <span key={profile} className="btn-glass inline-flex whitespace-nowrap rounded-full border border-[#E5E7EB] px-5 py-3 text-[13.5px] font-semibold text-[#111]">
+                  {profile}
+                </span>
+              ))}
+            </Marquee>
           ))}
         </div>
       </div>

@@ -147,7 +147,7 @@ export default function MerchantPromotionForm({ businessId, token, promotion, pr
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#E5242A] text-[13px] font-semibold text-white disabled:opacity-60"
+              className="btn-brand inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold text-white disabled:opacity-60"
             >
               {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Enregistrer

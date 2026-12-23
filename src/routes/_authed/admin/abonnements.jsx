@@ -35,7 +35,7 @@ function SubscriptionsPage() {
         actions={
           <Link
             to="/admin/offres"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] font-semibold text-[#111] hover:bg-[#F8F9FA]"
+            className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]"
           >
             <Settings2 className="h-3.5 w-3.5" /> Gérer les forfaits
           </Link>

@@ -103,7 +103,7 @@ function CancelledPage() {
               type="button"
               onClick={retry}
               disabled={busy || !order?.orderNumber}
-              className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#E5242A] px-5 text-[15px] font-semibold text-white disabled:opacity-60"
+              className="btn-brand mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white disabled:opacity-60"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
               {busy ? "Ouverture du paiement..." : "Réessayer le paiement"}
@@ -113,7 +113,7 @@ function CancelledPage() {
           {order?.orderNumber && (
             <Link
               to="/espace"
-              className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] px-5 text-[13px] font-semibold text-[#111] hover:bg-[#F8F9FA]"
+              className="btn-glass mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#E5E7EB] px-5 text-[13px] font-semibold text-[#111]"
             >
               <ArrowLeft className="h-4 w-4" />
               Mon espace

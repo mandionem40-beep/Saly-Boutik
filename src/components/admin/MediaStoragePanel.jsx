@@ -15,7 +15,7 @@ const labelCls = "block text-[11.5px] font-semibold text-[#4A4A4A]";
 const inputCls =
   "mt-1 h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-[13px] outline-none focus:border-[#111]";
 const btnCls =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111] hover:bg-[#F8F9FA] disabled:opacity-50";
+  "btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111] disabled:opacity-50";
 
 /** Paramètres → Images : stockage Cloudinary (clés, test, transfert des photos). */
 export default function MediaStoragePanel() {

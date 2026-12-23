@@ -45,7 +45,7 @@ function buildTemplates(site) {
   ];
 }
 
-const smallBtn = "inline-flex min-h-8 items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2 text-[11px] font-semibold text-[#111]";
+const smallBtn = "btn-glass inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]";
 const leverLink =
   "flex items-center gap-2.5 rounded-lg border border-[#F0F1F3] bg-[#FAFBFC] p-2.5 text-[12px] font-semibold text-[#111] hover:border-[#E5242A]";
 

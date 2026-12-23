@@ -122,7 +122,7 @@ export default function Demo({ demos }) {
                   to="/b/$slug"
                   params={{ slug }}
                   search={{ demo: "1" }}
-                  className="cta-glow group inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-bold text-[#111] transition-transform hover:-translate-y-0.5"
+                  className="cta-glow group inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#111] transition-transform hover:-translate-y-0.5"
                 >
                   Ouvrir la page complète
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -132,7 +132,7 @@ export default function Demo({ demos }) {
                   params={{ slug }}
                   search={{ demo: "1" }}
                   hash="avis"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-bold text-white transition-colors hover:border-white/40 hover:bg-white/10"
+                  className="btn-glass-dark inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold text-white"
                 >
                   <Star className="h-4 w-4 text-[#E5242A]" />
                   Voir les avis clients
@@ -142,7 +142,7 @@ export default function Demo({ demos }) {
                   params={{ slug }}
                   search={{ demo: "1" }}
                   hash="localisation"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-bold text-white transition-colors hover:border-white/40 hover:bg-white/10"
+                  className="btn-glass-dark inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold text-white"
                 >
                   <MapPin className="h-4 w-4 text-[#E5242A]" />
                   Voir la carte

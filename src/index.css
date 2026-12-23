@@ -688,3 +688,161 @@ html {
 @keyframes sbVipBorder { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 @keyframes sbVipGlow { from { transform: scale(0.9); opacity: 0.7; } to { transform: scale(1.15); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .vip-card, .vip-glow { animation: none; } }
+
+/* ===================================================================
+   Verre et relief : barres flottantes, boutons et cartes de toute l'app
+   =================================================================== */
+@layer components {
+  .glass {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.9));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(17, 17, 17, 0.05), 0 12px 30px -20px rgba(17, 17, 17, 0.45),
+      0 2px 8px -4px rgba(17, 17, 17, 0.14);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+  }
+  .glass-lifted {
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(17, 17, 17, 0.05), 0 22px 44px -20px rgba(17, 17, 17, 0.5),
+      0 3px 10px -4px rgba(17, 17, 17, 0.18);
+  }
+
+  .surface-card {
+    background-image: linear-gradient(180deg, #fff, #fcfcfd);
+    border: 1px solid rgba(17, 17, 17, 0.07);
+    box-shadow: inset 0 1px 0 #fff, 0 22px 40px -34px rgba(17, 17, 17, 0.55);
+  }
+  .card-dark {
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .app-canvas {
+    background: radial-gradient(60rem 30rem at 100% -8rem, rgba(229, 36, 42, 0.08), transparent 70%), #f7f8fa;
+  }
+
+  .btn-brand,
+  .btn-light,
+  .btn-glass,
+  .btn-glass-dark,
+  .btn-themed {
+    touch-action: manipulation;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease, opacity 0.2s ease;
+  }
+  .btn-brand {
+    background-color: #e5242a;
+    background-image: linear-gradient(180deg, #f0474c 0%, #e5242a 48%, #c5161c 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(90, 0, 5, 0.35), 0 14px 26px -14px rgba(197, 22, 28, 0.85);
+  }
+  .btn-light {
+    background-image: linear-gradient(180deg, #fff, #fff1f1);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(229, 36, 42, 0.16), 0 18px 34px -16px rgba(60, 0, 3, 0.75);
+  }
+  .btn-glass {
+    background-color: rgba(255, 255, 255, 0.7);
+    background-image: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.55));
+    box-shadow: inset 0 1px 0 #fff, 0 10px 20px -16px rgba(17, 17, 17, 0.6);
+  }
+  .btn-glass-dark {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  }
+  .btn-themed {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 18px 32px -18px rgba(17, 17, 17, 0.6);
+  }
+  .btn-brand:active,
+  .btn-light:active,
+  .btn-glass:active,
+  .btn-glass-dark:active,
+  .btn-themed:active {
+    transform: scale(0.96);
+    filter: brightness(0.96);
+  }
+  .btn-brand:disabled,
+  .btn-glass:disabled {
+    box-shadow: none;
+    transform: none;
+  }
+  @media (hover: hover) {
+    .btn-brand:hover,
+    .btn-light:hover,
+    .btn-glass:hover,
+    .btn-glass-dark:hover,
+    .btn-themed:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+    .lift {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .lift:hover {
+      transform: translateY(-5px);
+      box-shadow: inset 0 1px 0 #fff, 0 34px 54px -34px rgba(197, 22, 28, 0.5);
+    }
+  }
+
+  .nav-pill {
+    @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold leading-tight text-[#5b616b];
+    min-height: 3.125rem;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
+  }
+  .nav-pill:active {
+    transform: scale(0.94);
+  }
+  .nav-pill.is-active {
+    color: #fff;
+    background-image: linear-gradient(180deg, #f0474c 0%, #e5242a 48%, #c5161c 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 18px -10px rgba(197, 22, 28, 0.9);
+  }
+
+  .menu-in {
+    animation: menuIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .marquee {
+    display: flex;
+    gap: 0.75rem;
+    overflow: hidden;
+    padding-block: 0.375rem 0.75rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-group {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.75rem;
+    animation: marquee 26s linear infinite;
+  }
+  .marquee-group.is-reverse {
+    animation-direction: reverse;
+  }
+  .marquee:hover .marquee-group {
+    animation-play-state: paused;
+  }
+
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: block-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, content-visibility 0.35s allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+}
+@keyframes marquee {
+  to { transform: translateX(calc(-100% - 0.75rem)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-group { animation: none; }
+  .menu-in { animation: none; }
+}

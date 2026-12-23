@@ -190,7 +190,7 @@ export default function BusinessForm({ business, onSaved }) {
             type="button"
             onClick={() => save("PUBLISHED")}
             disabled={saving}
-            className="inline-flex min-h-11 items-center rounded-lg bg-[#E5242A] px-4 text-sm font-semibold text-white disabled:opacity-50"
+            className="btn-brand inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white disabled:opacity-50"
           >
             Publier la page
           </button>
@@ -199,7 +199,7 @@ export default function BusinessForm({ business, onSaved }) {
             type="button"
             onClick={() => save("INACTIVE")}
             disabled={saving}
-            className="inline-flex min-h-11 items-center rounded-lg border border-[#E5E7EB] px-4 text-sm font-semibold text-[#991B1B] disabled:opacity-50"
+            className="btn-glass inline-flex min-h-11 items-center rounded-full border border-[#E5E7EB] px-4 text-sm font-semibold text-[#991B1B] disabled:opacity-50"
           >
             Désactiver
           </button>

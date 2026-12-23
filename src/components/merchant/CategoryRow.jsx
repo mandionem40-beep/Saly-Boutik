@@ -84,7 +84,7 @@ export default function CategoryRow({
         <button
           type="button"
           onClick={onEdit}
-          className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]"
+          className="btn-glass inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]"
         >
           <Pencil className="h-3 w-3" /> Modifier
         </button>
@@ -103,7 +103,7 @@ export default function CategoryRow({
           type="button"
           onClick={onDelete}
           disabled={busy}
-          className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#991B1B]"
+          className="btn-glass inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#991B1B]"
         >
           <Trash2 className="h-3 w-3" /> Supprimer
         </button>

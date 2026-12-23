@@ -19,7 +19,7 @@ const STATUS = {
 
 function BusinessAvatar({ business, className }) {
   return (
-    <span className={cn("h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[#F1F2F4]", className)}>
+    <span className={cn("h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[#F1F2F4]", className)}>
       {business.logo ? (
         <img src={business.logo} alt="" className="h-full w-full object-cover" />
       ) : (
@@ -78,14 +78,14 @@ export default function MerchantShell() {
         <div className="mt-6 flex w-full max-w-xs flex-col gap-2">
           <Link
             to="/creer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#E5242A] px-4 text-sm font-semibold text-white"
+            className="btn-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-white"
           >
             Créer ma boutique gratuitement
           </Link>
           <button
             type="button"
             onClick={() => logout()}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#111]"
+            className="btn-glass inline-flex min-h-11 items-center justify-center rounded-full border border-[#E5E7EB] px-4 text-sm font-semibold text-[#111]"
           >
             Se déconnecter
           </button>
@@ -95,7 +95,7 @@ export default function MerchantShell() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] pb-24 lg:pb-0 lg:pl-64">
+    <div className="app-canvas min-h-screen pb-28 lg:pb-0 lg:pl-64">
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-[#E5E7EB] bg-white lg:flex">
         <div className="px-5 py-5">
           <Logo to="/" />
@@ -120,8 +120,8 @@ export default function MerchantShell() {
               key={to}
               to={to}
               className={cn(
-                "flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-[13px] font-semibold transition-colors",
-                isActive(to) ? "bg-[#FDECEC] text-[#E5242A]" : "text-[#4A4A4A] hover:bg-[#F6F7F9] hover:text-[#111]"
+                "flex min-h-11 items-center gap-2.5 rounded-full px-4 text-[13px] font-semibold transition",
+                isActive(to) ? "bg-[#FDECEC] text-[#D11A20] shadow-[inset_0_1px_0_#fff]" : "text-[#4A4A4A] hover:bg-[#F6F7F9] hover:text-[#111]"
               )}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -149,8 +149,8 @@ export default function MerchantShell() {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-4xl items-center gap-2 px-4 py-2.5 lg:px-8">
+      <header className="sticky top-0 z-30 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] lg:px-8">
+        <div className="glass mx-auto flex w-full max-w-4xl items-center gap-2 rounded-full py-1.5 pl-2 pr-1.5 lg:pl-5">
           <BusinessAvatar business={business} className="lg:hidden" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-bold text-[#111]">{business.name}</p>
@@ -160,7 +160,7 @@ export default function MerchantShell() {
             <Link
               to="/b/$slug"
               params={{ slug: business.slug }}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12px] font-semibold text-white"
+              className="btn-brand inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-white"
             >
               <Eye className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Prévisualiser</span>
@@ -184,23 +184,16 @@ export default function MerchantShell() {
         )}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white lg:hidden">
-        <div className="no-scrollbar mx-auto flex max-w-lg items-stretch overflow-x-auto">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:hidden">
+        <nav aria-label="Navigation de l'espace" className="glass glass-lifted pointer-events-auto mx-auto flex max-w-md items-stretch gap-0.5 rounded-full p-1">
           {MERCHANT_ESSENTIALS.map(({ to, label, short, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className={cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2 text-[9px] font-semibold",
-                isActive(to) ? "text-[#E5242A]" : "text-[#8A8F98]"
-              )}
-            >
-              <Icon className="h-[18px] w-[18px]" />
-              <span className="w-full truncate text-center leading-none">{short || label}</span>
+            <Link key={to} to={to} aria-current={isActive(to) ? "page" : undefined} className={cn("nav-pill", isActive(to) && "is-active")}>
+              <Icon className="h-[19px] w-[19px]" />
+              <span className="max-w-full truncate">{short || label}</span>
             </Link>
           ))}
-        </div>
-      </nav>
+        </nav>
+      </div>
     </div>
   );
 }

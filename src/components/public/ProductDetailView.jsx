@@ -430,7 +430,7 @@ export default function ProductDetailView({ data }) {
         </footer>
       </div>
 
-      <div className="sb-sticky fixed inset-x-0 bottom-[calc(66px+env(safe-area-inset-bottom))] z-40 px-3 pb-2 lg:hidden">
+      <div className="sb-sticky fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 px-3 pb-2 lg:hidden">
         <div className="mx-auto max-w-lg rounded-[22px] border border-black/[0.06] bg-white/95 p-2 shadow-[0_20px_44px_-16px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.03] backdrop-blur-xl">
           <ProductActions
             waHref={waHref}

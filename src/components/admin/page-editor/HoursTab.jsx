@@ -83,7 +83,7 @@ export default function HoursTab({ config, onChange }) {
         <button
           type="button"
           onClick={() => updateDay("sun", { closed: true })}
-          className="inline-flex min-h-8 items-center rounded-full border border-[#E5E7EB] px-2.5 text-[11px] font-semibold text-[#111]"
+          className="btn-glass inline-flex min-h-8 items-center rounded-full border border-[#E5E7EB] px-2.5 text-[11px] font-semibold text-[#111]"
         >
           Fermé le dimanche
         </button>
@@ -96,7 +96,7 @@ export default function HoursTab({ config, onChange }) {
               )
             )
           }
-          className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2.5 text-[11px] font-semibold text-[#111]"
+          className="btn-glass inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2.5 text-[11px] font-semibold text-[#111]"
         >
           <Copy className="h-3 w-3" /> Copier le lundi partout
         </button>

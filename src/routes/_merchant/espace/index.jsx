@@ -64,7 +64,7 @@ function MerchantHome() {
         </p>
         <Link
           to="/creer"
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E5242A] px-4 text-[13px] font-bold text-white"
+          className="btn-brand mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-bold text-white"
         >
           Créer ma boutique gratuitement
         </Link>
@@ -156,13 +156,13 @@ function MerchantHome() {
             </a>
             <Link
               to="/espace/partager"
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12.5px] font-semibold text-white"
+              className="btn-brand inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-white"
             >
               <Share2 className="h-3.5 w-3.5" /> Partager
             </Link>
             <Link
               to="/espace/parametres"
-              className="col-span-2 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111]"
+              className="btn-glass col-span-2 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111]"
             >
               Personnaliser
             </Link>
@@ -188,7 +188,7 @@ function MerchantHome() {
             type="button"
             onClick={publish}
             disabled={busy}
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E5242A] px-4 text-[13px] font-bold text-white disabled:opacity-50"
+            className="btn-brand mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-bold text-white disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
             Publier ma boutique gratuitement

@@ -27,10 +27,10 @@ function PlanCard({ plan }) {
   return (
     <div
       className={cn(
-        "relative flex flex-col rounded-2xl border bg-white p-5",
+        "surface-card lift relative flex h-full flex-col rounded-3xl p-5",
         plan.featured
           ? "border-[#E5242A] shadow-[0_30px_60px_-30px_rgba(229,36,42,0.45)] lg:-translate-y-2"
-          : "border-[#E5E7EB] shadow-sm"
+          : ""
       )}
     >
       {plan.featured && (
@@ -60,10 +60,10 @@ function PlanCard({ plan }) {
         search={{ offre: plan.slug || undefined }}
         onClick={() => trackPlatform("plan_selected", { source: "landing", meta: plan.name })}
         className={cn(
-          "mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[13px] font-bold transition-colors",
+          "mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-[13px] font-bold",
           plan.featured
-            ? "bg-[#E5242A] text-white hover:bg-[#C81D23]"
-            : "border border-[#111] text-[#111] hover:bg-[#111] hover:text-white"
+            ? "btn-brand text-white"
+            : "btn-glass border border-[#E5E7EB] text-[#111]"
         )}
       >
         {plan.cta}
@@ -98,7 +98,7 @@ export default function Offers({ offers = [] }) {
 
         <Reveal delay={120} className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {plans.map((plan, i) => (
-            <div key={plan.key} style={{ "--i": i }} className="stagger-item">
+            <div key={plan.key} style={{ "--i": i }} className="stagger-item h-full">
               <PlanCard plan={plan} />
             </div>
           ))}

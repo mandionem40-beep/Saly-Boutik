@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_site")({
 function SiteLayout() {
   const settings = Route.useLoaderData();
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-white">
       <SiteTracker />
       <PublicHeader />
       <main className="flex-1">

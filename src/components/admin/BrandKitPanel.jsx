@@ -36,7 +36,7 @@ export default function BrandKitPanel() {
                 <a
                   href={`/brand/${file.name}.svg`}
                   download
-                  className="inline-flex min-h-8 items-center rounded-md border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]"
+                  className="btn-glass inline-flex min-h-8 items-center rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]"
                 >
                   SVG
                 </a>

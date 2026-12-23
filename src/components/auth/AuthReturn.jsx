@@ -91,7 +91,7 @@ export default function AuthReturn() {
         <p className="font-display text-[16px] font-extrabold text-[#111]">La connexion n'a pas abouti</p>
         <a
           href="/login"
-          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#E5242A] px-5 text-[13px] font-bold text-white"
+          className="btn-brand mt-4 inline-flex min-h-11 items-center rounded-full px-5 text-[13px] font-bold text-white"
         >
           Réessayer
         </a>

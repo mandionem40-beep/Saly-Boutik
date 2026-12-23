@@ -33,7 +33,7 @@ function BusinessStatsPage() {
               href={`/b/${data.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] font-semibold text-[#111]"
+              className="btn-glass inline-flex min-h-10 items-center gap-2 rounded-full border border-[#E5E7EB] px-3 text-[13px] font-semibold text-[#111]"
             >
               <ExternalLink className="h-3.5 w-3.5" /> Page publique
             </a>

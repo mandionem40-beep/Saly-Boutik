@@ -10,7 +10,7 @@ import { downloadQrPng } from "@/lib/qr-download";
 import { createMerchantAccess } from "@/lib/server-fns";
 
 const btn =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] px-2 text-[11.5px] font-semibold text-[#111]";
+  "btn-glass inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] px-2 text-[11.5px] font-semibold text-[#111]";
 
 export default function MerchantLinkPanel({ business }) {
   const [busy, setBusy] = useState(false);
@@ -106,7 +106,7 @@ export default function MerchantLinkPanel({ business }) {
             type="button"
             onClick={() => generateAccess(false)}
             disabled={busy}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[11.5px] font-semibold text-white disabled:opacity-50"
+            className="btn-brand inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold text-white disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Lock className="h-3.5 w-3.5" />}
             Générer / copier le lien
@@ -115,7 +115,7 @@ export default function MerchantLinkPanel({ business }) {
             type="button"
             onClick={() => generateAccess(true)}
             disabled={busy}
-            className="inline-flex min-h-9 items-center rounded-lg border border-[#E5E7EB] px-3 text-[11.5px] font-semibold text-[#991B1B] disabled:opacity-50"
+            className="btn-glass inline-flex min-h-9 items-center rounded-full border border-[#E5E7EB] px-3 text-[11.5px] font-semibold text-[#991B1B] disabled:opacity-50"
           >
             Régénérer
           </button>

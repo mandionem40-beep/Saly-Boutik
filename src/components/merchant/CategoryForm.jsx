@@ -87,7 +87,7 @@ export default function CategoryForm({ businessId, category, onClose, onSaved })
               type="button"
               onClick={submit}
               disabled={busy}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#E5242A] text-[13px] font-semibold text-white disabled:opacity-60"
+              className="btn-brand inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-semibold text-white disabled:opacity-60"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Enregistrer
@@ -95,7 +95,7 @@ export default function CategoryForm({ businessId, category, onClose, onSaved })
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E5E7EB] px-4 text-[13px] font-semibold text-[#111]"
+              className="btn-glass inline-flex min-h-11 items-center justify-center rounded-full border border-[#E5E7EB] px-4 text-[13px] font-semibold text-[#111]"
             >
               Annuler
             </button>

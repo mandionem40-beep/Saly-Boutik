@@ -55,7 +55,7 @@ export default function ProductsPanel({ business, products = [], onChanged, maxP
           type="button"
           onClick={() => setDialog({ product: null })}
           disabled={limitReached}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12.5px] font-semibold text-white disabled:opacity-40"
+          className="btn-brand inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-white disabled:opacity-40"
         >
           <Plus className="h-3.5 w-3.5" /> Ajouter un produit
         </button>

@@ -15,7 +15,7 @@ const STATUS = {
   SUSPENDED: { label: "Suspendu", tone: "bg-[#FEE2E2] text-[#991B1B]" },
 };
 
-const btn = "inline-flex min-h-8 items-center gap-1 rounded-md border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]";
+const btn = "btn-glass inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#111]";
 
 /**
  * Une boutique et son QR Code : le lien public, le QR dynamique et les
@@ -117,7 +117,7 @@ export default function BusinessQrCard({ business, qr, onChanged }) {
               type="button"
               onClick={toggle}
               disabled={busy}
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#991B1B] disabled:opacity-40"
+              className="btn-glass inline-flex min-h-8 items-center gap-1 rounded-full border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#991B1B] disabled:opacity-40"
             >
               <Power className="h-3 w-3" /> {qr.status === "ACTIVE" ? "Désactiver" : "Activer"}
             </button>
@@ -127,7 +127,7 @@ export default function BusinessQrCard({ business, qr, onChanged }) {
             type="button"
             onClick={generate}
             disabled={busy}
-            className="inline-flex min-h-8 items-center gap-1 rounded-md bg-[#E5242A] px-2 text-[11px] font-semibold text-white disabled:opacity-40"
+            className="btn-brand inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-[11px] font-semibold text-white disabled:opacity-40"
           >
             {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />} Générer le QR
           </button>

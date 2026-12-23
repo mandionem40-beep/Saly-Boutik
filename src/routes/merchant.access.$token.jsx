@@ -78,7 +78,7 @@ function MerchantAccessPage() {
             </a>
             <Link
               to="/"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-4 text-[13px] font-semibold text-[#111]"
+              className="btn-glass inline-flex min-h-11 items-center justify-center rounded-full border border-[#E5E7EB] px-4 text-[13px] font-semibold text-[#111]"
             >
               Retour au site
             </Link>

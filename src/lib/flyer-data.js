@@ -5,7 +5,7 @@ export const DEFAULT_FLYER_PHONE = "70 674 46 51";
 export const DEFAULT_FLYER_MESSAGE =
   "Commerçant ? Vous souhaitez votre propre QR Code personnalisé ? Contactez Saly Boutik et connectez votre boutique en un scan !";
 
-const SITE = import.meta.env.VITE_SITE_URL || "https://salyboutik.vercel.app";
+const SITE = import.meta.env.VITE_SITE_URL || "https://salyboutok.vercel.app";
 
 /**
  * Fixed template, variable parts only: the merchant's main QR, the commercial

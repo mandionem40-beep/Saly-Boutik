@@ -70,7 +70,7 @@ export default function SharePanel({ business, qr, pageUrl }) {
   ];
 
   const btn =
-    "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] px-2 text-[12px] font-semibold text-[#111]";
+    "btn-glass inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] px-2 text-[12px] font-semibold text-[#111]";
 
   return (
     <div className="space-y-4">
@@ -126,7 +126,7 @@ export default function SharePanel({ business, qr, pageUrl }) {
         <button
           type="button"
           onClick={() => downloadQrPng(qrValue, `qr-${business?.slug || "boutique"}.png`, 2048)}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#E5242A] px-4 text-[12.5px] font-semibold text-white"
+          className="btn-brand mt-3 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[12.5px] font-semibold text-white"
         >
           <Download className="h-3.5 w-3.5" /> Télécharger mon QR Code
         </button>

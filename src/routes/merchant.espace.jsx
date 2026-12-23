@@ -72,7 +72,7 @@ function MerchantSpacePage() {
           >
             <WhatsAppIcon className="h-4 w-4" /> Contacter Saly Boutik
           </a>
-          <Link to="/" className="inline-flex min-h-11 items-center rounded-lg border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#111]">
+          <Link to="/" className="btn-glass inline-flex min-h-11 items-center rounded-full border border-[#E5E7EB] px-4 text-sm font-semibold text-[#111]">
             Retour au site
           </Link>
         </div>
@@ -106,7 +106,7 @@ function MerchantSpacePage() {
               href={pageUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12px] font-semibold text-white"
+              className="btn-brand inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-white"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Voir ma vitrine</span>

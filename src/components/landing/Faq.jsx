@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import Reveal from "@/components/landing/Reveal";
 import AnimatedHeading from "@/components/landing/AnimatedHeading";
 import { landingPlans } from "@/lib/landing-plans";
@@ -112,15 +112,17 @@ export default function Faq({ offers = [] }) {
         </h2>
       </Reveal>
 
-      <div className="mt-8 space-y-2">
+      <div className="mt-8 space-y-2.5">
         {FAQ.map((item, i) => (
           <Reveal key={item.q} delay={i * 30}>
-            <details className="group rounded-xl border border-[#F0F1F3] bg-white px-4 py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[13.5px] font-bold text-[#111]">
+            <details name="faq" className="faq-item surface-card group rounded-3xl">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-[14px] font-bold text-[#111] [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <ChevronDown className="h-4 w-4 shrink-0 text-[#8A8F98] transition-transform group-open:rotate-180" />
+                <span className="btn-glass grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#E5E7EB] transition duration-300 group-open:rotate-45 group-open:text-[#E5242A]">
+                  <Plus className="h-4 w-4" />
+                </span>
               </summary>
-              <p className="mt-2 text-[13px] leading-relaxed text-[#555]">{item.a}</p>
+              <p className="px-5 pb-5 pr-14 text-[13.5px] leading-relaxed text-[#555]">{item.a}</p>
             </details>
           </Reveal>
         ))}

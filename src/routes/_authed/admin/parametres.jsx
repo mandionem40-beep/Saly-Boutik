@@ -94,7 +94,7 @@ function SettingsPage() {
             type="button"
             onClick={save}
             disabled={busy}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+            className="btn-brand inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-white disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Enregistrer
           </button>

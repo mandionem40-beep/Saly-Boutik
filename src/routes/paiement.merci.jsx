@@ -58,7 +58,7 @@ function ThankYouPage() {
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center sm:p-8">
           <h1 className="font-display text-xl font-extrabold text-[#111]">Aucune commande à afficher</h1>
           <p className="mt-2 text-sm text-muted-foreground">Ouvrez votre commande depuis l'e-mail ou le message de confirmation.</p>
-          <Link to="/creer" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#E5242A] px-5 text-sm font-semibold text-white">
+          <Link to="/creer" className="btn-brand mt-5 inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-semibold text-white">
             Créer ma vitrine
           </Link>
         </div>
@@ -126,14 +126,14 @@ function ThankYouPage() {
                 type="button"
                 onClick={check}
                 disabled={checking}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#E5242A] px-4 text-sm font-semibold text-white disabled:opacity-60"
+                className="btn-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                 Vérifier mon paiement
               </button>
               <Link
                 to="/espace"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#111]"
+                className="btn-glass inline-flex min-h-11 items-center justify-center rounded-full border border-[#E5E7EB] px-4 text-sm font-semibold text-[#111]"
               >
                 Mon espace
               </Link>
@@ -158,7 +158,7 @@ function ThankYouPage() {
             href={waLink(state.whatsapp, `Bonjour Saly Boutik, je reviens vers vous au sujet de ma commande ${state.orderNumber}.`)}
             target="_blank"
             rel="noreferrer"
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#111] px-5 text-sm font-semibold text-[#111] hover:bg-[#111] hover:text-white"
+            className="btn-glass mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#111] px-5 text-sm font-semibold text-[#111]"
           >
             <WhatsAppIcon className="h-4 w-4" />
             Contacter Saly Boutik sur WhatsApp

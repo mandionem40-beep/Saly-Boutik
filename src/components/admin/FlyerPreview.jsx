@@ -45,7 +45,7 @@ export default function FlyerPreview({ business, qrCode, settings }) {
             type="button"
             onClick={() => exportFlyer("png")}
             disabled={!qrCode || !!busy}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-xs font-semibold text-[#111] disabled:opacity-40"
+            className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-xs font-semibold text-[#111] disabled:opacity-40"
           >
             <FileImage className="h-3.5 w-3.5" /> PNG
           </button>

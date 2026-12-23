@@ -3,7 +3,7 @@ const LOGO =
   "https://base44.app/api/apps/6b01b765c3a1aa836ab0f75a/files/mp/public/6b01b765c3a1aa836ab0f75a/d2bd53112cee8ad59af4efd03068e3bf_sally-boutik-logo.png";
 // Icône hébergée sur le site (sac rouge en volume + S blanc épais) : rapide et toujours disponible.
 const ICON = "/icons/mark.png?v=6";
-const SITE_URL = import.meta.env.VITE_SITE_URL || "https://salyboutik.vercel.app";
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://salyboutok.vercel.app";
 // Image des aperçus de lien (WhatsApp, Facebook…) : l'icône rouge officielle.
 const OG_IMAGE = `${SITE_URL.replace(/\/$/, "")}/brand/og-saly-boutik.jpg?v=1`;
 

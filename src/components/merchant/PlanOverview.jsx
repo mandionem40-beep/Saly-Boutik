@@ -100,7 +100,7 @@ export default function PlanOverview({ plan, validity, subscription, order, prod
 
       <Link
         to="/espace/forfaits"
-        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E5242A] text-[13px] font-bold text-white"
+        className="btn-brand mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-[13px] font-bold text-white"
       >
         <Sparkles className="h-4 w-4" /> Voir les forfaits <ArrowRight className="h-4 w-4" />
       </Link>

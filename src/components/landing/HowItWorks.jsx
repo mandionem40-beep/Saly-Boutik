@@ -44,11 +44,11 @@ export default function HowItWorks() {
       <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map(({ icon: Icon, title, text }, i) => (
           <Reveal key={title} delay={i * 80}>
-            <div className="relative h-full rounded-2xl border border-[#F0F1F3] bg-white p-5">
+            <div className="surface-card lift relative h-full rounded-3xl p-5">
               <span className="absolute right-4 top-4 font-display text-[28px] font-extrabold leading-none text-[#F4F5F7]">
                 {i + 1}
               </span>
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#111] text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full btn-brand text-white">
                 <Icon className="h-5 w-5" />
               </span>
               <p className="mt-3 font-display text-[14.5px] font-extrabold text-[#111]">{title}</p>
@@ -61,7 +61,7 @@ export default function HowItWorks() {
       <Reveal delay={120} className="mt-8">
         <Link
           to="/creer"
-          className="btn-sheen inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#E5242A] px-6 text-[15px] font-bold text-white transition-transform hover:-translate-y-0.5"
+          className="btn-brand inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold text-white"
         >
           Créer ma boutique <ArrowRight className="h-4 w-4" />
         </Link>

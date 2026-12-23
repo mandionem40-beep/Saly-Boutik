@@ -90,7 +90,7 @@ export default function MetaPixelSettings({ business, onSaved }) {
             onClick={() => submit("")}
             disabled={busy}
             aria-label="Retirer le pixel"
-            className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#E5E7EB] px-3 text-[#991B1B]"
+            className="btn-glass inline-flex min-h-10 items-center justify-center rounded-full border border-[#E5E7EB] px-3 text-[#991B1B]"
           >
             <Trash2 className="h-4 w-4" />
           </button>

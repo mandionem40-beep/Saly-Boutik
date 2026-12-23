@@ -30,7 +30,7 @@ function ProductsPage() {
       <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 text-center">
         <p className="font-display text-[15px] font-extrabold text-[#111]">Ta boutique n'existe pas encore</p>
         <p className="mt-1 text-[12px] text-muted-foreground">Crée ta boutique en quelques minutes, puis ajoute tes produits.</p>
-        <a href="/creer" className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg bg-[#E5242A] px-4 text-[12.5px] font-semibold text-white">
+        <a href="/creer" className="btn-brand mt-3 inline-flex min-h-10 items-center justify-center rounded-full px-4 text-[12.5px] font-semibold text-white">
           Créer ma boutique
         </a>
       </div>

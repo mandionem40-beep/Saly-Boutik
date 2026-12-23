@@ -82,7 +82,7 @@ export default function MerchantInfoForm({ business, onSaved }) {
       <button
         type="submit"
         disabled={busy}
-        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+        className="btn-brand mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-white disabled:opacity-50"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
         Enregistrer

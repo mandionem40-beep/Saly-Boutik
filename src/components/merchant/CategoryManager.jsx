@@ -119,7 +119,7 @@ export default function CategoryManager() {
             type="button"
             onClick={() => setEditing({ category: null })}
             disabled={max === 0 || categories.length >= max}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12px] font-semibold text-white disabled:opacity-40"
+            className="btn-brand inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-white disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" /> Créer
           </button>

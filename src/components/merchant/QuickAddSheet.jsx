@@ -344,7 +344,7 @@ export default function QuickAddSheet({
                 type="button"
                 onClick={saveBatch}
                 disabled={busy || !rows.length}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#E5242A] text-[13px] font-semibold text-white disabled:opacity-50"
+                className="btn-brand inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold text-white disabled:opacity-50"
               >
                 {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Enregistrer tout
               </button>
@@ -618,7 +618,7 @@ export default function QuickAddSheet({
                 type="button"
                 onClick={() => persist(form, false)}
                 disabled={busy || uploading || galleryBusy}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#E5242A] text-[13px] font-semibold text-white disabled:opacity-50"
+                className="btn-brand inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold text-white disabled:opacity-50"
               >
                 {busy || galleryBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                 {galleryBusy ? "Envoi des photos…" : "Enregistrer"}
@@ -628,7 +628,7 @@ export default function QuickAddSheet({
                   type="button"
                   onClick={() => persist(form, true)}
                   disabled={busy || uploading || galleryBusy}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111] disabled:opacity-50"
+                  className="btn-glass inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111] disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" /> Un autre
                 </button>

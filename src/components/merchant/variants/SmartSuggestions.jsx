@@ -90,7 +90,7 @@ export default function SmartSuggestions({ context, options, setOptions, onAppli
               type="button"
               onClick={readPhoto}
               disabled={reading}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-[11.5px] font-bold text-[#111] disabled:opacity-60"
+              className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-2.5 text-[11.5px] font-bold text-[#111] disabled:opacity-60"
             >
               {reading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Pipette className="h-3.5 w-3.5 text-[#E5242A]" />}
               Lire les couleurs sur la photo

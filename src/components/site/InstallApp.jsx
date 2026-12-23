@@ -87,9 +87,9 @@ export default function InstallApp({
   }
 
   const styles = {
-    solid: "bg-[#E5242A] text-white hover:bg-[#C81D23]",
-    outline: "border border-[#111] text-[#111] hover:bg-[#111] hover:text-white",
-    light: "bg-white/10 text-white hover:bg-white/20",
+    solid: "btn-brand text-white",
+    outline: "btn-glass border border-[#E5E7EB] text-[#111]",
+    light: "btn-glass-dark text-white",
   };
 
   return (
@@ -98,7 +98,7 @@ export default function InstallApp({
         type="button"
         onClick={click}
         className={cn(
-          "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition-colors",
+          "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[13px] font-semibold",
           styles[variant],
           className,
         )}

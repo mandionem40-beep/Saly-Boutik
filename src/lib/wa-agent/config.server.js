@@ -56,7 +56,7 @@ export function agentConfig() {
     waveMerchantName: env("WAVE_MERCHANT_NAME", "madione jus"),
     // Paiement en ligne (SasPay) : email technique exigé par SasPay.
     paymentEmail: env("WA_PAYMENT_EMAIL"),
-    publicUrl: env("PUBLIC_SITE_URL", "https://salyboutik.vercel.app"),
+    publicUrl: env("PUBLIC_SITE_URL", "https://salyboutok.vercel.app"),
   };
 }
 

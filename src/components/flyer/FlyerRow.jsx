@@ -55,7 +55,7 @@ export default function FlyerRow({ row, settings, busy, onPreview, onExport, onS
             <button
               type="button"
               onClick={() => onPreview(row)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]"
+              className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]"
             >
               <Eye className="h-3.5 w-3.5" /> Aperçu
             </button>
@@ -71,7 +71,7 @@ export default function FlyerRow({ row, settings, busy, onPreview, onExport, onS
               type="button"
               onClick={() => onExport(row, "png")}
               disabled={isBusy || !qr}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111] disabled:opacity-40"
+              className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111] disabled:opacity-40"
             >
               <FileImage className="h-3.5 w-3.5" /> PNG
             </button>
@@ -80,7 +80,7 @@ export default function FlyerRow({ row, settings, busy, onPreview, onExport, onS
               onClick={() => onRegenerate(row)}
               disabled={isBusy}
               title="Régénérer le flyer avec le QR actuel"
-              className="inline-flex min-h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#111] disabled:opacity-40"
+              className="btn-glass inline-flex min-h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] text-[#111] disabled:opacity-40"
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
@@ -89,7 +89,7 @@ export default function FlyerRow({ row, settings, busy, onPreview, onExport, onS
                 type="button"
                 onClick={() => onGenerateQr(row)}
                 disabled={isBusy}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[12px] font-semibold text-white disabled:opacity-40"
+                className="btn-brand inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-white disabled:opacity-40"
               >
                 <RefreshCw className="h-3.5 w-3.5" /> Générer le QR
               </button>

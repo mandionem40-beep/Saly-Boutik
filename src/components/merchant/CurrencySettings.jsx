@@ -129,7 +129,7 @@ export default function CurrencySettings({ business, productsCount = 0, onSaved 
         type="button"
         onClick={submit}
         disabled={!changed || saving || (needsConfirm && !confirmed)}
-        className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#E5242A] px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
+        className="btn-brand mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
       >
         {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
         Enregistrer la devise

@@ -190,7 +190,7 @@ export default function PageEditor({ business, draft, products, promotions, upda
               type="button"
               onClick={saveDraft}
               disabled={saving || publishing}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#111] disabled:opacity-50"
+              className="btn-glass inline-flex min-h-11 items-center gap-2 rounded-full border border-[#E5E7EB] px-4 text-sm font-semibold text-[#111] disabled:opacity-50"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Enregistrer le brouillon
@@ -199,7 +199,7 @@ export default function PageEditor({ business, draft, products, promotions, upda
               type="button"
               onClick={publish}
               disabled={saving || publishing}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#E5242A] px-4 text-sm font-semibold text-white disabled:opacity-50"
+              className="btn-brand inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white disabled:opacity-50"
             >
               {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />}
               Publier les modifications

@@ -65,7 +65,7 @@ export default function StoryStudio({ business, qrValue, pageUrl }) {
             type="button"
             onClick={() => run("download")}
             disabled={!!busy}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111] disabled:opacity-50"
+            className="btn-glass inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] px-3 text-[12.5px] font-semibold text-[#111] disabled:opacity-50"
           >
             {busy === "download" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
             Télécharger

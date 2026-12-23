@@ -39,7 +39,7 @@ function MerchantSettings() {
         <p className="mt-1 text-[12px] text-muted-foreground">
           Connectez-vous avec le compte du commerçant, ou créez votre boutique pour accéder aux paramètres.
         </p>
-        <a href="/creer" className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg bg-[#E5242A] px-4 text-[12.5px] font-semibold text-white">
+        <a href="/creer" className="btn-brand mt-3 inline-flex min-h-10 items-center justify-center rounded-full px-4 text-[12.5px] font-semibold text-white">
           Créer ma boutique
         </a>
       </div>
@@ -104,7 +104,7 @@ function MerchantSettings() {
       <button
         type="button"
         onClick={() => logout()}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white text-[13px] font-semibold text-[#111]"
+        className="btn-glass inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#E5E7EB] text-[13px] font-semibold text-[#111]"
       >
         <LogOut className="h-4 w-4" /> Se déconnecter
       </button>

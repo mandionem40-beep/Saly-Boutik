@@ -139,7 +139,7 @@ export default function PrinterSendPanel({ rows, settings, onSent }) {
         </div>
         <Link
           to="/admin/parametres"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]"
+          className="btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[12px] font-semibold text-[#111]"
         >
           <Settings2 className="h-3.5 w-3.5" /> Configurer
         </Link>
@@ -193,7 +193,7 @@ export default function PrinterSendPanel({ rows, settings, onSent }) {
               type="button"
               onClick={start}
               disabled={busy || !selected.length}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+              className="btn-brand inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-white disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               {busy && progress ? `Préparation ${progress.done}/${progress.total}` : "Envoyer à l'imprimeur"}

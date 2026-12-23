@@ -20,7 +20,7 @@ const STATUS = {
 };
 
 const outlineBtn =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-[11.5px] font-semibold disabled:opacity-50";
+  "btn-glass inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3 text-[11.5px] font-semibold disabled:opacity-50";
 
 /**
  * ACCÈS ESPACE COMMERÇANT — lien personnel sécurisé.
@@ -163,7 +163,7 @@ export default function MerchantAccessPanel({ business, onChanged }) {
           type="button"
           onClick={createLink}
           disabled={!!busy}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#E5242A] px-3 text-[11.5px] font-semibold text-white disabled:opacity-50"
+          className="btn-brand inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold text-white disabled:opacity-50"
         >
           {busy === "generate" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
           {state?.created_date ? "Régénérer un lien" : "Générer un lien"}

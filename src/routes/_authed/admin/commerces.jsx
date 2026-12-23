@@ -96,7 +96,7 @@ function BusinessesPage() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#E5242A] px-4 text-[13px] font-semibold text-white hover:bg-[#C81D23]"
+            className="btn-brand inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-white"
           >
             <Plus className="h-3.5 w-3.5" /> Nouveau commerce
           </button>
@@ -157,7 +157,7 @@ function BusinessesPage() {
                       href={`/b/${b.slug}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#E5E7EB] px-2 text-[12px] font-semibold text-[#111]"
+                      className="btn-glass inline-flex min-h-9 items-center gap-1 rounded-full border border-[#E5E7EB] px-2 text-[12px] font-semibold text-[#111]"
                     >
                       <ExternalLink className="h-3 w-3" /> Voir
                     </a>
@@ -222,7 +222,7 @@ function BusinessesPage() {
               type="button"
               onClick={create}
               disabled={saving}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#E5242A] text-sm font-semibold text-white disabled:opacity-50"
+              className="btn-brand inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-white disabled:opacity-50"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Créer
             </button>
